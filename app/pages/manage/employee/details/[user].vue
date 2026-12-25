@@ -1427,9 +1427,11 @@ const onLoadTeam = async (teamId: any) => {
       }
       if (b.TEAM_LIST.length > 0) {
         a.SECTION_LIST.push(b);
-        teamGroup.value.push(a);
       }
     });
+    if (a.SECTION_LIST.length > 0) {
+      teamGroup.value.push(a);
+    }
   });
 };
 
@@ -1455,6 +1457,43 @@ const onSelectEmployeeSearch = async (item: EmployeeModel) => {
   });
 };
 
+// ADD SELECTED POSITIONS, TEAMS, SECTIONS OR BRANCHES
+const onInsertSelected = async (
+  field: "pos_id" | "team_id" | "section_id" | "branch_id",
+  selected: any[]
+) => {
+  if (selected.length <= 0) {
+    nuxtApp.$openAlert("W", nuxtApp.$t("PleaseSelectData"));
+    return;
+  }
+  nuxtApp.$openLoading();
+  const result: any = await orgStore.acInsertOrgManagementList(
+    selected.map((id) => ({
+      id: "",
+      user_name: orgUserSeleted.value?.USER_NAME,
+      branch_id: "",
+      section_id: "",
+      team_id: "",
+      pos_id: "",
+      spacial_user: "",
+      create_user: loginStore.loginUser?.USER_NAME,
+      action: utilStore.getActnoCode.INSERT,
+      [field]: id,
+    }))
+  );
+  nuxtApp.$closeLoading();
+  // Reload after an error too: the items before it are saved, and sending them
+  // again would only answer "Duplicate data"
+  nuxtApp
+    .$openAlert(
+      result.ERROR_CODE == "00" ? "S" : "E",
+      result.ERROR_CODE + ": " + result.ERROR_DESC
+    )
+    .then(async (r: any) => {
+      await onLoadOrgManagementDetail(route.params.user);
+    });
+};
+
 // ADD  POSITION
 const addNewPositionModal = ref(false);
 const addNewPositionSelected = ref<PositionModel[]>([]);
@@ -1467,44 +1506,8 @@ const onOpenAddNewPositionModal = async () => {
   addNewPositionModal.value = true;
 };
 
-const onInsertPosition = async () => {
-  nuxtApp.$openLoading();
-  for (let i = 0; i < addNewPositionSelected.value.length; i++) {
-    const element = addNewPositionSelected.value[i];
-    const body = {
-      id: "",
-      user_name: orgUserSeleted.value?.USER_NAME,
-      branch_id: "",
-      section_id: "",
-      team_id: "",
-      pos_id: element,
-      spacial_user: "",
-      create_user: loginStore.loginUser?.USER_NAME,
-      action: utilStore.getActnoCode.INSERT,
-    };
-    await orgStore
-      .acInsertOrgManagement(body)
-      .then(async (result: ResponseModel) => {
-        nuxtApp.$closeLoading();
-        if (result.ERROR_CODE == "00") {
-          if (i >= addNewPositionSelected.value.length - 1) {
-            nuxtApp.$closeLoading();
-            nuxtApp
-              .$openAlert("S", result.ERROR_CODE + ": " + result.ERROR_DESC)
-              .then(async (r: any) => {
-                addNewPositionModal.value = false;
-                await onLoadOrgManagementDetail(route.params.user);
-              });
-          }
-        } else {
-          i = addNewPositionSelected.value.length;
-          nuxtApp.$closeLoading();
-          nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
-          return;
-        }
-      });
-  }
-};
+const onInsertPosition = () =>
+  onInsertSelected("pos_id", addNewPositionSelected.value);
 
 const onDeletePosition = async (pos_id: number) => {
   nuxtApp
@@ -1650,44 +1653,8 @@ const checkTeamInclude: any = (team_id: number) => {
   return a.length > 0 ? true : false;
 };
 
-const onInsertTeam = async () => {
-  nuxtApp.$openLoading();
-  for (let i = 0; i < addNewTeamSelected.value.length; i++) {
-    const element = addNewTeamSelected.value[i];
-    const body = {
-      id: "",
-      user_name: orgUserSeleted.value?.USER_NAME,
-      branch_id: "",
-      section_id: "",
-      team_id: element,
-      pos_id: "",
-      spacial_user: "",
-      create_user: loginStore.loginUser?.USER_NAME,
-      action: utilStore.getActnoCode.INSERT,
-    };
-
-    await orgStore
-      .acInsertOrgManagement(body)
-      .then(async (result: ResponseModel) => {
-        if (result.ERROR_CODE == "00") {
-          if (i >= addNewTeamSelected.value.length - 1) {
-            nuxtApp.$closeLoading();
-            nuxtApp
-              .$openAlert("S", result.ERROR_CODE + ": " + result.ERROR_DESC)
-              .then(async (r: any) => {
-                addNewPositionModal.value = false;
-                await onLoadOrgManagementDetail(route.params.user);
-              });
-          }
-        } else {
-          i = addNewTeamSelected.value.length;
-          nuxtApp.$closeLoading();
-          nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
-          return;
-        }
-      });
-  }
-};
+const onInsertTeam = () =>
+  onInsertSelected("team_id", addNewTeamSelected.value);
 
 const onDeleteTeam = async (team_id: number) => {
   nuxtApp
@@ -1745,43 +1712,8 @@ const checkSectionInclude: any = (section_id: number) => {
   return a.length > 0 ? true : false;
 };
 
-const onInsertSection = async () => {
-  nuxtApp.$openLoading();
-  for (let i = 0; i < addNewSectionSelected.value.length; i++) {
-    const element = addNewSectionSelected.value[i];
-    const body = {
-      id: "",
-      user_name: orgUserSeleted.value?.USER_NAME,
-      branch_id: "",
-      section_id: element,
-      team_id: "",
-      pos_id: "",
-      spacial_user: "",
-      create_user: loginStore.loginUser?.USER_NAME,
-      action: utilStore.getActnoCode.INSERT,
-    };
-    await orgStore
-      .acInsertOrgManagement(body)
-      .then(async (result: ResponseModel) => {
-        if (result.ERROR_CODE == "00") {
-          if (i >= addNewSectionSelected.value.length - 1) {
-            nuxtApp.$closeLoading();
-            nuxtApp
-              .$openAlert("S", result.ERROR_CODE + ": " + result.ERROR_DESC)
-              .then(async (r: any) => {
-                addNewPositionModal.value = false;
-                await onLoadOrgManagementDetail(route.params.user);
-              });
-          }
-        } else {
-          i = addNewTeamSelected.value.length;
-          nuxtApp.$closeLoading();
-          nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
-          return;
-        }
-      });
-  }
-};
+const onInsertSection = () =>
+  onInsertSelected("section_id", addNewSectionSelected.value);
 
 const onDeleteSection = async (section_id: number) => {
   nuxtApp
@@ -1837,43 +1769,8 @@ const checkBranchInclude: any = (branch_id: number) => {
   return a.length > 0 ? true : false;
 };
 
-const onInsertBranch = async () => {
-  nuxtApp.$openLoading();
-  for (let i = 0; i < addNewBranchSelected.value.length; i++) {
-    const element = addNewBranchSelected.value[i];
-    const body = {
-      id: "",
-      user_name: orgUserSeleted.value?.USER_NAME,
-      branch_id: element,
-      section_id: "",
-      team_id: "",
-      pos_id: "",
-      spacial_user: "",
-      create_user: loginStore.loginUser?.USER_NAME,
-      action: utilStore.getActnoCode.INSERT,
-    };
-    await orgStore
-      .acInsertOrgManagement(body)
-      .then(async (result: ResponseModel) => {
-        if (result.ERROR_CODE == "00") {
-          if (i >= addNewBranchSelected.value.length - 1) {
-            nuxtApp.$closeLoading();
-            nuxtApp
-              .$openAlert("S", result.ERROR_CODE + ": " + result.ERROR_DESC)
-              .then(async (r: any) => {
-                addNewPositionModal.value = false;
-                await onLoadOrgManagementDetail(route.params.user);
-              });
-          }
-        } else {
-          i = addNewTeamSelected.value.length;
-          nuxtApp.$closeLoading();
-          nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
-          return;
-        }
-      });
-  }
-};
+const onInsertBranch = () =>
+  onInsertSelected("branch_id", addNewBranchSelected.value);
 
 const onDeleteBranch = async (branch_id: number) => {
   nuxtApp

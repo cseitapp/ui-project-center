@@ -1,6 +1,9 @@
+import type { AuthTokens } from "./jwtAuth";
+
 export type StoredAuthSession = {
   user: Record<string, unknown> & { USER_NAME: string };
   expiresAt: number;
+  tokens: AuthTokens;
 };
 
 export function createAuthSessionStore() {

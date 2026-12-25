@@ -29,7 +29,7 @@ function appWith(handler) {
 
 async function login(upstreamResult) {
   globalThis.$fetch = async (url, options) => {
-    assert.equal(url, `${runtime.projectCenterPath}/api/login`);
+    assert.equal(url, `${runtime.projectCenterPath}/api/auth/login`);
     assert.equal(options.headers["x-api-key"], runtime.projectCenterApiKey);
     return upstreamResult;
   };
@@ -52,6 +52,7 @@ test("successful login strips upstream credentials and creates a sealed session"
       FULL_NAME_EN: "Test User",
       PASSWORD: "must-not-leak",
       TOKEN: "must-not-leak",
+      ACCESS_TOKEN: "access-secret", REFRESH_TOKEN: "refresh-secret", EXPIRES_IN: 1800,
     }, { USER_NAME: "other", TOKEN: "extra-record-secret" }],
   });
   assert.equal(response.status, 200);
@@ -89,7 +90,7 @@ test("session endpoint requires a live server session", async () => {
 
   const loginResponse = await login({
     ERROR_CODE: "00",
-    DATA: [{ USER_NAME: "CSE153", ROLE_CODE: "GENERAL", PASSWORD: "secret" }],
+    DATA: [{ USER_NAME: "CSE153", ROLE_CODE: "GENERAL", PASSWORD: "secret", ACCESS_TOKEN: "access-secret", REFRESH_TOKEN: "refresh-secret", EXPIRES_IN: 1800 }],
   });
   const cookie = loginResponse.headers.getSetCookie().find((value) =>
     value.startsWith(`${runtime.authCookieName}=`),
@@ -115,8 +116,13 @@ test("profile is same-origin and never emits wildcard credential CORS", async ()
 test("logout revokes only Community authentication and preserves unrelated cookies", async () => {
   const loginResponse = await login({
     ERROR_CODE: "00",
-    DATA: [{ USER_NAME: "CSE153", ROLE_CODE: "GENERAL" }],
+    DATA: [{ USER_NAME: "CSE153", ROLE_CODE: "GENERAL", ACCESS_TOKEN: "access-secret", REFRESH_TOKEN: "refresh-secret", EXPIRES_IN: 1800 }],
   });
+  const upstreamCalls = [];
+  globalThis.$fetch = async (url, options) => {
+    upstreamCalls.push({ url, authorization: options.headers.Authorization });
+    return { ERROR_CODE: "00", ERROR_DESC: "Successful", DATA: [] };
+  };
   const authCookie = loginResponse.headers.getSetCookie().find((value) =>
     value.startsWith(`${runtime.authCookieName}=`),
   ).split(";")[0];
@@ -126,6 +132,10 @@ test("logout revokes only Community authentication and preserves unrelated cooki
     headers: { cookie: `${authCookie}; theme=dark` },
   }));
   assert.equal(response.status, 200);
+  assert.deepEqual(upstreamCalls, [{
+    url: `${runtime.projectCenterPath}/api/auth/logout`,
+    authorization: "Bearer access-secret",
+  }]);
   const cookies = response.headers.getSetCookie();
   assert.ok(cookies.some((value) =>
     value.startsWith(`${runtime.authCookieName}=`) && /Max-Age=0/.test(value),

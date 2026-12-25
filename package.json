@@ -27,5 +27,8 @@
   "devDependencies": {
     "vite-plugin-vuetify": "^2.1.2",
     "vuetify": "^3.9.5"
+  },
+  "overrides": {
+    "@parcel/watcher-wasm": "npm:@parcel/watcher@^2.5.6"
   }
 }

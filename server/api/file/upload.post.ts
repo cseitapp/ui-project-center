@@ -1,9 +1,13 @@
 import config from "../../utils/config";
+import authorize from "../../utils/authorize";
 import fetchData from "../../utils/fetchData";
 import isAuth from "../../utils/isAuth";
 import isSendError from "../../utils/isSendError";
+import { projectCenterHeaders } from "../../utils/projectCenter";
 
 export default defineEventHandler(async (event) => {
+  await isAuth(event);
+
   const body: any = await readMultipartFormData(event);
   var formData = new FormData();
   body.forEach((element: any) => {
@@ -19,16 +23,11 @@ export default defineEventHandler(async (event) => {
     }
   });
 
-  if (!isAuth) {
-    return;
-  }
+  await authorize(event, "/api/files/upload", { path: formData.get("path") });
 
-  const user = event.context;
   return await fetchData(config().projectCenterPath + "/api/files/upload", {
     method: "POST",
-    headers: {
-      "x-api-key": config().projectCenterApiKey,
-    },
+    headers: projectCenterHeaders(event),
     body: formData,
   })
     .then(async (result: any) => {

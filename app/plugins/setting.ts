@@ -80,7 +80,7 @@ export default defineNuxtPlugin((nuxtApp: any) => {
   });
 
   nuxtApp.provide("profilePath", (filename: String|null,) => {
-    const r = '/api/image/profile/'+filename;
+    const r = '/api/image/profile/'+encodeURIComponent(String(filename));
     return r;
   });
 

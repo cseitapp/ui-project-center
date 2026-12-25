@@ -147,7 +147,7 @@
             <Icon name="mdi-light:delete" class="text-error" />
           </v-btn>
 
-          <v-tooltip text="Reset device code">
+          <v-tooltip text="Reset device code" v-if="loginStore.isAdmin">
             <template v-slot:activator="{ props }">
               <v-btn
                 :variant="'tonal'"
@@ -632,6 +632,11 @@ const onLoadProjectList = async () => {
 };
 
 const goToAddNewItem = async () => {
+  // Nothing of the user edited before may stay in the form
+  userRoleSelected.value = undefined;
+  employeeSelected.value = null;
+  roleSelected.value = undefined;
+  txtSearchUserName.value = "";
   action.value = utilStore.getActnoCode.INSERT;
   addNewModal.value = true;
 };
@@ -704,6 +709,10 @@ const onEditItem = async (item: UserRoleModel) => {
 };
 
 const onInserUpdateItem = async (item: UserRoleModel) => {
+  if (!employeeSelected.value?.USER_NAME || !roleSelected.value?.ROLE_ID) {
+    nuxtApp.$openAlert("W", nuxtApp.$t("PleaseSelectData"));
+    return;
+  }
   var body = {
     id: userRoleSelected.value?.ID,
     user_name: employeeSelected.value?.USER_NAME,

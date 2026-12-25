@@ -14,7 +14,7 @@ export const useUserStore = defineStore("user", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/user/login",
@@ -45,7 +45,7 @@ export const useUserStore = defineStore("user", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/user/login",
@@ -73,7 +73,7 @@ export const useUserStore = defineStore("user", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/login/unlock",
@@ -101,7 +101,7 @@ export const useUserStore = defineStore("user", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "PUT",
             body: {
               path: "/api/login/password/reset",
@@ -129,7 +129,7 @@ export const useUserStore = defineStore("user", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "PUT",
             body: {
               path: "/api/login/password/change",
@@ -157,7 +157,7 @@ export const useUserStore = defineStore("user", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/login/device/reset",

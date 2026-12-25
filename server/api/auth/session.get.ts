@@ -1,9 +1,8 @@
-import { createError, defineEventHandler, setHeader } from "h3";
+import { defineEventHandler, setHeader } from "h3";
+import isAuth from "../../utils/isAuth";
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   setHeader(event, "Cache-Control", "no-store");
-  if (!event.context.auth?.USER_NAME) {
-    throw createError({ statusCode: 401, statusMessage: "Please login" });
-  }
+  await isAuth(event);
   return event.context.auth;
 });

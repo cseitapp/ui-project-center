@@ -40,11 +40,11 @@ const props = defineProps({
 });
 const file = ref<FileInfoModel>(JSON.parse(props.fileItem));
 const fileIcon = (name: string) => {
-  const src = "/api/image/icon/" + name.split(".").pop() + ".png";
+  const src = "/api/image/icon/" + encodeURIComponent(name.split(".").pop() ?? "") + ".png";
   return src;
 };
 const fileLocation = (name: string) => {
-  const src = nuxtApp.$getFilePath(props.filePath + "/" + name);
+  const src = nuxtApp.$getFilePath(props.filePath + "/" + encodeURIComponent(name));
   return src;
 };
 const onOpenFile = () => {

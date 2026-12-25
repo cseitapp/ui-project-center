@@ -40,7 +40,7 @@ async function issueSession(user = {}) {
       PASSWORD: "must-not-leak",
       TOKEN: "must-not-leak",
       ...user,
-    });
+    }, { accessToken: "access", refreshToken: "refresh", accessExpiresAt: Date.now() + 1_800_000 });
     return true;
   }))(new Request("http://localhost/login", { method: "POST" }));
   const cookie = response.headers.getSetCookie().find((value) =>

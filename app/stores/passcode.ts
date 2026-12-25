@@ -16,7 +16,7 @@ export const usePasscodeStore = defineStore("passcode", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/passcode/list",
@@ -47,7 +47,7 @@ export const usePasscodeStore = defineStore("passcode", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/passcode/type",
@@ -78,7 +78,7 @@ export const usePasscodeStore = defineStore("passcode", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/passcode",
@@ -106,7 +106,7 @@ export const usePasscodeStore = defineStore("passcode", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/passcode/update",
@@ -134,7 +134,7 @@ export const usePasscodeStore = defineStore("passcode", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/passcode/change",
@@ -162,7 +162,7 @@ export const usePasscodeStore = defineStore("passcode", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/passcode/reset",
@@ -190,7 +190,7 @@ export const usePasscodeStore = defineStore("passcode", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/passcode/unlock",

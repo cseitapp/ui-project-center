@@ -1,30 +1,13 @@
 import config from "../../../utils/config";
-import fetchData from "../../../utils/fetchData";
-import isSendError from "../../../utils/isSendError";
+import fileUrl from "../../../utils/fileUrl";
+import isAuth from "../../../utils/isAuth";
+import sendImage from "../../../utils/sendImage";
 
 export default defineEventHandler(async (event) => {
-  const filePath = getRouterParam(event, "name");
+  await isAuth(event);
 
-  var url =
-    config().filePath +
-    "/" +
-    config().projectID +
-    "/FILE_ICON/" +
-    filePath;
-  
-  return await fetchData(url, {
-    method: "GET",
+  const name = getRouterParam(event, "name", { decode: true }) ?? "";
+  const url = fileUrl(String(config().projectID), "FILE_ICON", name);
 
-    headers: {
-      //   mode: "cors",
-      //   "access-control-allow-origin": "*",
-      //    'content-type': 'image/jpeg'
-    },
-  })
-    .then(async (result: any) => {
-      return result;
-    })
-    .catch((err: any) => {
-      return isSendError(event, err);
-    });
+  return sendImage(event, url);
 });

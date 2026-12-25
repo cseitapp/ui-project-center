@@ -160,5 +160,8 @@
   "member": "Member",
   "role": "Role",
   "testing": "Testing",
-  "order":"Order"
+  "order":"Order",
+  "noPermission": "You don't have permission to do this",
+  "sessionExpired": "Your session has ended. Please login again",
+  "serviceUnavailable": "Service unavailable. Please try again"
 }

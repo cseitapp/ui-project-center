@@ -78,7 +78,7 @@ export const useProjectStore = defineStore("project", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/project/info",
@@ -110,7 +110,7 @@ export const useProjectStore = defineStore("project", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/project/info",
@@ -138,7 +138,7 @@ export const useProjectStore = defineStore("project", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/project/group",
@@ -170,7 +170,7 @@ export const useProjectStore = defineStore("project", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/project/group",
@@ -198,7 +198,7 @@ export const useProjectStore = defineStore("project", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/project/manager",
@@ -230,7 +230,7 @@ export const useProjectStore = defineStore("project", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/project/manager",

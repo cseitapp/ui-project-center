@@ -10,6 +10,7 @@ import {
 } from "h3";
 import config from "./config";
 import { getAuthSessionStore, type StoredAuthSession } from "./authSessionStore";
+import type { AuthTokens } from "./jwtAuth";
 
 const profileFields = [
   "ROLE_ID", "ROLE_CODE", "EMP_ID", "USER_NAME", "FULL_NAME_LA", "FULL_NAME_EN",
@@ -82,6 +83,7 @@ export function safeCommunityProfile(user: Record<string, unknown>): SafeCommuni
 export async function createAuthSession(
   event: H3Event,
   user: Record<string, unknown>,
+  tokens: AuthTokens,
 ): Promise<SafeCommunityProfile> {
   const options = sessionOptions();
   const profile = safeCommunityProfile(user);
@@ -93,7 +95,7 @@ export async function createAuthSession(
   event.context.sessions = {};
   const id = crypto.randomUUID();
   event.context.sessions[options.name!] = { id, createdAt: now, data: {} };
-  const stored = { user: profile, expiresAt: now + options.maxAge! * 1000 };
+  const stored = { user: profile, tokens, expiresAt: now + options.maxAge! * 1000 };
   await getAuthSessionStore().set(id, stored, options.maxAge!);
   await updateSession(event, options);
   event.context.authSessionId = id;

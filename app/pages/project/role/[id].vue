@@ -300,6 +300,7 @@ const onLoadProjectList = async () => {
 };
 
 const goToAddNewItem = async (id: any) => {
+  roleSelected.value = undefined;
   txtRoleCode.value = "";
   txtNameLa.value = "";
   txtNameEn.value = "";

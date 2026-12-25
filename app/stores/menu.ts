@@ -23,7 +23,7 @@ export const useMenuStore = defineStore("menu", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/menu/role",
@@ -62,7 +62,7 @@ export const useMenuStore = defineStore("menu", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/menu/role",
@@ -95,7 +95,7 @@ export const useMenuStore = defineStore("menu", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/menu",
@@ -141,7 +141,7 @@ export const useMenuStore = defineStore("menu", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/menu",
@@ -170,7 +170,7 @@ export const useMenuStore = defineStore("menu", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/menu/role",

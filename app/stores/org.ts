@@ -32,7 +32,7 @@ export const useOrgStore = defineStore("org", {
         ) => {
           //   const loginStore = useLoginStore();
 
-          $fetch(nuxtApp.$env.serverProjectCenter, {
+          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/branch",
@@ -65,7 +65,7 @@ export const useOrgStore = defineStore("org", {
         ) => {
           //   const loginStore = useLoginStore();
 
-          $fetch(nuxtApp.$env.serverProjectCenter, {
+          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/section",
@@ -98,7 +98,7 @@ export const useOrgStore = defineStore("org", {
         ) => {
           //   const loginStore = useLoginStore();
 
-          $fetch(nuxtApp.$env.serverProjectCenter, {
+          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/team",
@@ -131,7 +131,7 @@ export const useOrgStore = defineStore("org", {
         ) => {
           //   const loginStore = useLoginStore();
 
-          $fetch(nuxtApp.$env.serverProjectCenter, {
+          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/organization",
@@ -163,7 +163,7 @@ export const useOrgStore = defineStore("org", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          $fetch(nuxtApp.$env.serverProjectCenter, {
+          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/position",
@@ -195,7 +195,7 @@ export const useOrgStore = defineStore("org", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/org/management",
@@ -230,7 +230,7 @@ export const useOrgStore = defineStore("org", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/org/management/detail",
@@ -264,7 +264,7 @@ export const useOrgStore = defineStore("org", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "GET",
             params: {
               path: "/api/org/management/list",
@@ -293,13 +293,22 @@ export const useOrgStore = defineStore("org", {
       );
     },
 
+    // Saves one by one and stops at the first refusal, whose result it returns
+    async acInsertOrgManagementList(bodies: Object[]) {
+      let result: ResponseModel | undefined;
+      for (const body of bodies) {
+        result = await this.acInsertOrgManagement(body);
+        if (result.ERROR_CODE != "00") break;
+      }
+      return result;
+    },
     acInsertOrgManagement(body: Object) {
       return new Promise(
         async (
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/org/management",

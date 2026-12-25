@@ -1,0 +1,410 @@
+import assert from "node:assert/strict";
+import test, { beforeEach } from "node:test";
+import { createJiti } from "jiti";
+import * as h3 from "h3";
+
+Object.assign(globalThis, h3);
+const runtime = {
+  authCookieName: "community-session",
+  sessionPassword: "test-only-new-secret-0123456789abcdef0123456789abcdef",
+  cookieLife: 86400,
+  projectCenterPath: "https://project-center.test.invalid",
+  projectCenterApiKey: "test-api-key",
+  projectID: "COMMUNITY",
+  filePath: "https://files.test.invalid/uploads",
+};
+globalThis.useRuntimeConfig = () => runtime;
+const jiti = createJiti(import.meta.url);
+const load = (path) => jiti.import(`../server/${path}`, { default: true });
+const { createAuthSessionStore, setAuthSessionStoreForTests } = await jiti.import("../server/utils/authSessionStore.ts");
+
+const router = h3.createRouter()
+  .post("/login", await load("api/projectCenter/login.post.ts"))
+  .post("/logout", await load("api/projectCenter/logout.post.ts"))
+  .get("/session", await load("api/auth/session.get.ts"))
+  .post("/upload", await load("api/file/upload.post.ts"))
+  .get("/proxy", await load("api/projectCenter/.get.ts"))
+  .post("/proxy", await load("api/projectCenter/.post.ts"))
+  .put("/proxy", await load("api/projectCenter/.put.ts"))
+  .get("/image/menu", await load("api/image/menu/.get.ts"))
+  .get("/image/profile/:name", await load("api/image/profile/[name].get.ts"))
+  .get("/image/icon/:name", await load("api/image/icon/[name].get.ts"));
+const app = h3.createApp();
+app.use(await load("middleware/auth.ts"));
+app.use(router);
+const send = h3.toWebHandler(app);
+
+let calls;
+let upstream;
+beforeEach(() => {
+  setAuthSessionStoreForTests(createAuthSessionStore());
+  calls = [];
+  upstream = {};
+  globalThis.$fetch = async (url, options) => {
+    const path = url.slice(runtime.projectCenterPath.length);
+    calls.push({ path, method: options.method, headers: options.headers, body: options.body, params: options.params });
+    if (upstream[path]) return upstream[path](options);
+    return { ERROR_CODE: "00", ERROR_DESC: "Successful", DATA: [] };
+  };
+});
+
+// header.payload.signature like a real JWT; the last part tells the tokens apart
+const accessToken = (n, role = "ADMIN") =>
+  `h.${Buffer.from(JSON.stringify({ roles: { COMMUNITY: role } })).toString("base64url")}.access-${n}`;
+const tokens = (n, seconds = 1800, role) => ({
+  ACCESS_TOKEN: accessToken(n, role), REFRESH_TOKEN: `refresh-${n}`, EXPIRES_IN: seconds,
+});
+const ok = (data) => ({ ERROR_CODE: "00", ERROR_DESC: "Successful", DATA: [data] });
+
+function request(path, { method = "GET", body, cookie } = {}) {
+  const isForm = body instanceof FormData;
+  return send(new Request(`http://localhost${path}`, {
+    method,
+    headers: {
+      ...(cookie ? { cookie } : {}),
+      ...(body && !isForm ? { "content-type": "application/json" } : {}),
+    },
+    body: isForm ? body : body && JSON.stringify(body),
+  }));
+}
+
+async function login(seconds, role) {
+  upstream["/api/auth/login"] = () => ok({
+    USER_NAME: "CSE153", ROLE_ID: "7", BR_CODE: "B1", ...tokens(1, seconds, role),
+  });
+  const response = await request("/login", { method: "POST", body: { userName: "CSE153", password: "pw" } });
+  assert.doesNotMatch(await response.text(), /access-1|refresh-1/);
+  calls.length = 0;
+  return response.headers.getSetCookie()[0].split(";")[0];
+}
+const cleared = (response) => response.headers.getSetCookie().some((value) =>
+  value.startsWith("community-session=") && /Max-Age=0/.test(value));
+const list = "/proxy?path=/api/user&body=%7B%7D";
+
+test("without a session nothing reaches Project Center", async () => {
+  const form = new FormData();
+  form.append("files", new Blob(["x"]), "a.txt");
+  for (const [path, options] of [
+    [list, {}],
+    ["/proxy", { method: "POST", body: { path: "/api/role/user", body: {} } }],
+    ["/proxy", { method: "PUT", body: { path: "/api/login/password/reset", body: {} } }],
+    ["/upload", { method: "POST", body: form }],
+  ]) {
+    assert.equal((await request(path, options)).status, 401);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("a session sends its access token with the request", async () => {
+  const cookie = await login();
+  assert.equal((await request(list, { cookie })).status, 200);
+  assert.deepEqual(calls.map((c) => [c.path, c.headers.Authorization, c.headers["x-api-key"]]), [
+    ["/api/user", `Bearer ${accessToken(1)}`, "test-api-key"],
+  ]);
+});
+
+test("token endpoints and unusual paths are refused by the proxy", async () => {
+  const cookie = await login();
+  for (const path of [
+    "/api/auth/login", "/API/AUTH/refresh", "/api/Auth/password/change", "/api/x/../auth/login",
+    "/api/%61uth/login", "/api//auth/login", "@evil.test/api/user", "/static/x", undefined,
+  ]) {
+    const response = await request("/proxy", { method: "POST", cookie, body: { path, body: {} } });
+    assert.equal(response.status, 400, String(path));
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("parallel requests share one refresh and the new token is kept", async () => {
+  const cookie = await login(30); // inside the expiry margin
+  upstream["/api/auth/refresh"] = async (options) => {
+    assert.deepEqual(options.body, { refresh_token: "refresh-1" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return ok(tokens(2));
+  };
+  const responses = await Promise.all([1, 2, 3].map(() => request(list, { cookie })));
+  assert.deepEqual(responses.map((r) => r.status), [200, 200, 200]);
+  await request(list, { cookie });
+  assert.equal(calls.filter((c) => c.path === "/api/auth/refresh").length, 1);
+  assert.ok(calls.filter((c) => c.path === "/api/user")
+    .every((c) => c.headers.Authorization === `Bearer ${accessToken(2)}`));
+});
+
+test("a refused refresh logs the user out", async () => {
+  for (const code of ["03", "04", "05"]) {
+    const cookie = await login(30);
+    upstream["/api/auth/refresh"] = () => ({ ERROR_CODE: code, ERROR_DESC: "Please login", DATA: [] });
+    const response = await request("/session", { cookie });
+    assert.equal(response.status, 401);
+    assert.ok(cleared(response));
+  }
+});
+
+test("a temporary refresh failure keeps the session", async () => {
+  const cookie = await login(30);
+  for (const failure of [
+    () => { throw new Error("offline"); },
+    () => ({ ERROR_CODE: "06", ERROR_DESC: "already used", DATA: [] }),
+  ]) {
+    upstream["/api/auth/refresh"] = failure;
+    const response = await request("/session", { cookie });
+    assert.equal(response.status, 503);
+    assert.ok(!cleared(response));
+  }
+  upstream["/api/auth/refresh"] = () => ok(tokens(2));
+  assert.equal((await request("/session", { cookie })).status, 200);
+});
+
+test("logout succeeds and ends the session when the API is down", async () => {
+  const cookie = await login();
+  upstream["/api/auth/logout"] = () => { throw new Error("offline"); };
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    assert.equal((await request("/logout", { method: "POST", cookie })).status, 200);
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal((await request("/session", { cookie })).status, 401);
+});
+
+test("changing your own password uses the JWT endpoint and keeps you logged in", async () => {
+  const cookie = await login();
+  upstream["/api/auth/password/change"] = () => ok(tokens(2));
+  const body = (user_name) => ({
+    path: "/api/login/password/change", body: { user_name, password: "old", new_password: "new" },
+  });
+  const response = await request("/proxy", { method: "PUT", cookie, body: body("cse153") });
+  assert.deepEqual(await response.json(), { ERROR_CODE: "00", ERROR_DESC: "Successful", DATA: [] });
+  await request(list, { cookie });
+  assert.equal(calls.at(-1).headers.Authorization, `Bearer ${accessToken(2)}`);
+
+  await request("/proxy", { method: "PUT", cookie, body: body("OTHER") });
+  assert.equal(calls.at(-1).path, "/api/login/password/change");
+});
+
+const post = (cookie, path, body) => request("/proxy", { method: "POST", cookie, body: { path, body } });
+const put = (cookie, path, body) => request("/proxy", { method: "PUT", cookie, body: { path, body } });
+const get = (cookie, path, body = {}) =>
+  request(`/proxy?${new URLSearchParams({ path, body: JSON.stringify(body) })}`, { cookie });
+const rows = (...data) => () => ({ ERROR_CODE: "00", ERROR_DESC: "Successful", DATA: data });
+const sent = (path) => calls.filter((c) => c.path === path);
+
+test("a general user can read but not change roles, projects, menus or files", async () => {
+  const cookie = await login(1800, "GENERAL");
+  assert.equal((await get(cookie, "/api/project/info")).status, 200);
+  calls.length = 0;
+  upstream["/api/menu/role"] = rows({ PATH: "/project" });
+  for (const [path, body] of [
+    ["/api/role/user", { user_name: "CSE153", role_id: "1", action: "INSERT" }],
+    ["/api/Role/User", { user_name: "CSE153", role_id: "1", action: "INSERT" }],
+    ["/api/role", {}], ["/api/menu", {}], ["/api/menu/role", {}], ["/api/project/info", {}],
+    ["/api/project/manager", {}], ["/api/project/group", {}], ["/api/org/management", {}],
+    ["/api/login/unlock", {}], ["/api/login/device/reset", {}], ["/api/passcode/reset", {}],
+    ["/api/files/remove", { path: "/PR1/GUIDELINE/a.pdf" }],
+  ]) {
+    assert.equal((await post(cookie, path, body)).status, 403, path);
+  }
+  assert.equal((await put(cookie, "/api/login/password/reset", { user_name: "X", new_password: "123456" })).status, 403);
+  const form = new FormData();
+  form.append("files", new Blob(["x"]), "a.txt");
+  form.append("path", "/PR1/GUIDELINE");
+  assert.equal((await request("/upload", { method: "POST", cookie, body: form })).status, 403);
+  assert.deepEqual([...new Set(calls.map((c) => c.path))], ["/api/menu/role"]);
+});
+
+test("a role without a readable token role gets no admin rights", async () => {
+  const cookie = await login(1800, null);
+  assert.equal((await post(cookie, "/api/role", {})).status, 403);
+});
+
+test("endpoints the UI does not use are refused, also for ADMIN", async () => {
+  const cookie = await login();
+  assert.equal((await get(cookie, "/api/login/device")).status, 403);
+  assert.equal((await post(cookie, "/api/send/notification", {})).status, 403);
+  assert.equal((await post(cookie, "/api/files/remove/folder", { path: "/PR1/GUIDELINE/x" })).status, 403);
+  assert.equal(calls.length, 0);
+});
+
+// A person of branch B1, with these roles per project
+const person = (roles = {}, BR_CODE = "B1") => {
+  upstream["/api/user"] = ({ params }) => rows({ USER_NAME: params.user, BR_CODE })();
+  upstream["/api/project/info"] = rows({ PRO_ID: "COMMUNITY" }, { PRO_ID: "PAYROLL" });
+  upstream["/api/role/user"] = ({ params }) =>
+    rows(...(roles[params.project_id] === undefined ? [] : [{ ROLE_CODE: roles[params.project_id] }]))();
+};
+
+test("a menu page gives access to its actions, in the user's own branch", async () => {
+  const cookie = await login(1800, "IT-ADMIN");
+  upstream["/api/menu/role"] = (options) => {
+    assert.deepEqual({ ...options.params }, { project_id: "COMMUNITY", role_id: "7" });
+    return rows({ PATH: "/manage/user" })();
+  };
+  person();
+  assert.equal((await post(cookie, "/api/login/unlock", { user_name: "X", action_by: "FAKE" })).status, 200);
+  assert.deepEqual(sent("/api/login/unlock")[0].body, { user_name: "X", action_by: "CSE153" });
+  await get(cookie, "/api/user/login", { branch_code: "" });
+  assert.equal(sent("/api/user/login")[0].params.branch_code, "B1");
+  assert.equal((await get(cookie, "/api/passcode/list")).status, 403);
+});
+
+test("only ADMIN resets to a chosen password or resets ADMIN and DEV accounts", async () => {
+  const path = "/api/login/password/reset";
+  const cookie = await login(1800, "IT-ADMIN");
+  upstream["/api/menu/role"] = rows({ PATH: "/manage/user" });
+  person({ COMMUNITY: "GENERAL" });
+  assert.equal((await put(cookie, path, { user_name: "X", new_password: "123456" })).status, 200);
+  assert.equal((await put(cookie, path, { user_name: "X", new_password: "chosen" })).status, 403);
+  for (const target of [{ ROLE_CODE: "ADMIN" }, { ROLE_CODE: "DEV" }, {}]) {
+    upstream["/api/role/user"] = rows(target);
+    assert.equal((await put(cookie, path, { user_name: "X", new_password: "123456" })).status, 403);
+  }
+  upstream["/api/role/user"] = () => { throw new Error("offline"); };
+  assert.equal((await put(cookie, path, { user_name: "X", new_password: "123456" })).status, 503);
+  assert.equal(sent(path).length, 1);
+
+  const admin = await login();
+  assert.equal((await put(admin, path, { user_name: "X", new_password: "chosen" })).status, 200);
+});
+
+test("a menu page only manages ordinary people of the user's own branch", async () => {
+  const cookie = await login(1800, "IT-ADMIN");
+  upstream["/api/menu/role"] = rows({ PATH: "/manage/user" }, { PATH: "/manage/passcode" });
+  const actions = [
+    [post, "/api/user/login"], [post, "/api/login/unlock"], [put, "/api/login/password/change"],
+    [post, "/api/passcode"], [post, "/api/passcode/change"], [post, "/api/passcode/reset"],
+    [post, "/api/passcode/unlock"], [post, "/api/passcode/update"],
+  ];
+  for (const [send, path] of actions) {
+    const status = async (user_name = "X") => (await send(cookie, path, { user_name, action: "UPDATE" })).status;
+    person({ COMMUNITY: "GENERAL" });
+    assert.equal(await status(), 200, path);
+    assert.equal(await status(""), 403, path);
+    person({ COMMUNITY: "GENERAL" }, "B9");
+    assert.equal(await status(), 403, path);
+    person({ COMMUNITY: "ADMIN" });
+    assert.equal(await status(), 403, path);
+    person({ COMMUNITY: "GENERAL", PAYROLL: "ADMIN" });
+    assert.equal(await status(), 403, path);
+    upstream["/api/user"] = rows({ USER_NAME: "SOMEONE", BR_CODE: "B1" });
+    assert.equal(await status(), 403, path);
+    assert.equal(sent(path).length, 1, path);
+  }
+});
+
+test("DEV manages other projects but not the roles and menus of this one", async () => {
+  const cookie = await login(1800, "DEV");
+  upstream["/api/role"] = (o) => (o.method === "GET" ? rows({ ROLE_ID: 1 })() : ok({}));
+  upstream["/api/menu"] = (o) => (o.method === "GET" ? rows({ MENU_ID: "M1" })() : ok({}));
+  upstream["/api/role/detail"] = rows({ ID: 50, ROLE_ID: 1 });
+  for (const [path, body, status] of [
+    ["/api/role/user", { user_name: "CSE153", role_id: "1", action: "INSERT" }, 403],
+    ["/api/role/user", { user_name: "CSE153", role_id: " 01", action: "INSERT" }, 403],
+    ["/api/role/user", { id: 50, action: "DELETE" }, 403],
+    ["/api/role/user", { id: 51, role_id: "2", action: "UPDATE" }, 200],
+    ["/api/role", { project_id: "COMMUNITY", action: "INSERT" }, 403],
+    ["/api/role", { role_id: "1", action: "DELETE" }, 403],
+    ["/api/role", { project_id: "PR9", action: "INSERT" }, 200],
+    ["/api/menu", { menu_id: "M1", action: "DELETE" }, 403],
+    ["/api/menu/role", { role_id: "2", menu_id: "M9,M1", action: "INSERT" }, 403],
+    ["/api/menu/role", { role_id: "2", menu_id: "M9", action: "INSERT" }, 200],
+  ]) {
+    assert.equal((await post(cookie, path, body)).status, status, `${path} ${JSON.stringify(body)}`);
+  }
+});
+
+test("only the UI's document folders can be used", async () => {
+  const cookie = await login();
+  for (const [path, status] of [
+    ["/PR1/GUIDELINE/a.pdf", 200], ["/COMMUNITY/MENU/M1/a.png", 200],
+    ["/PR0002/LEAVE/CSE891/a.jpg", 403], ["/PROFILE/a.jpg", 403], [undefined, 403],
+  ]) {
+    assert.equal((await post(cookie, "/api/files/remove", { path })).status, status, String(path));
+  }
+});
+
+test("a Project Center failure is not reported as an ended session", async () => {
+  const cookie = await login();
+  upstream["/api/user"] = () => { throw new Error("offline"); };
+  assert.equal((await get(cookie, "/api/user")).status, 502);
+  upstream["/api/user"] = () => {
+    throw Object.assign(new Error("x"), { cause: Object.assign(new Error("t"), { name: "TimeoutError" }) });
+  };
+  assert.equal((await get(cookie, "/api/user")).status, 504);
+});
+
+test("images need a login", async () => {
+  for (const path of ["/image/menu?filePath=/PR0001/MENU/9/a.png", "/image/profile/a.jpg", "/image/icon/pdf.png"]) {
+    assert.equal((await request(path)).status, 401, path);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("images come only from their own folder", async () => {
+  const cookie = await login();
+  const urls = [];
+  const get$fetch = globalThis.$fetch;
+  globalThis.$fetch = async (url, options) => {
+    if (!url.startsWith(runtime.filePath)) return get$fetch(url, options);
+    urls.push(url.slice(runtime.filePath.length));
+    return new Blob(["image"], { type: "image/png" });
+  };
+  for (const path of [
+    "/image/menu?filePath=/PR0001/MENU/9/" + encodeURIComponent("a #1+%.png"),
+    "/image/profile/a.jpg",
+    "/image/icon/pdf.png",
+  ]) {
+    assert.equal((await request(path, { cookie })).status, 200, path);
+  }
+  assert.deepEqual(urls, ["/PR0001/MENU/9/a%20%231%2B%25.png", "/PROFILE/a.jpg", "/COMMUNITY/FILE_ICON/pdf.png"]);
+
+  urls.length = 0;
+  for (const path of [
+    "/image/menu",
+    "/image/menu?filePath=/../private/a.pdf",
+    "/image/menu?filePath=/PR0001/MENU/../SYS_DOCUMENT/a.pdf",
+    "/image/menu?filePath=/PR0001/MENU/..%5CSYS_DOCUMENT%5Ca.pdf",
+    "/image/menu?filePath=/PR0001/SYS_DOCUMENT/a.pdf",
+    "/image/profile/..%2FPR0001%2Fa.pdf",
+    "/image/profile/..%5Ca.pdf",
+    "/image/icon/..%2F..%2FPROFILE%2Fa.jpg",
+  ]) {
+    assert.equal((await request(path, { cookie })).status, 400, path);
+  }
+  assert.deepEqual(urls, []);
+});
+
+test("only images pass the image routes, and none can run a script", async () => {
+  const cookie = await login();
+  let file;
+  globalThis.$fetch = async () => file;
+  for (const path of ["/image/profile/a.html", "/image/icon/a.html", "/image/menu?filePath=/PR0001/MENU/9/a.html"]) {
+    for (file of ["<script>1</script>", new Blob(["<script>1</script>"], { type: "text/html" }), { a: 1 }]) {
+      const response = await request(path, { cookie });
+      assert.equal(response.status, 415, path);
+      assert.doesNotMatch(await response.text(), /<script>/);
+    }
+    file = new Blob(["<svg/>"], { type: "image/svg+xml" });
+    const response = await request(path, { cookie });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-security-policy"), /default-src 'none'.*sandbox/);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  }
+});
+
+test("the API gets the address of the user at login", async () => {
+  upstream["/api/auth/login"] = () => ({ ERROR_CODE: "IVL", ERROR_DESC: "", DATA: [] });
+  await send(new Request("http://localhost/login", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.7, 10.0.0.2" },
+    body: JSON.stringify({ userName: "X", password: "pw" }),
+  }));
+  assert.equal(calls[0].headers["X-Forwarded-For"], "203.0.113.7, 10.0.0.2");
+});
+
+test("an object in place of a value is refused", async () => {
+  const cookie = await login(1800, "DEV");
+  const body = { path: "/api/role/user", body: { role_id: { val: 5 }, action: "INSERT" } };
+  assert.equal((await request("/proxy", { method: "POST", cookie, body })).status, 403);
+  assert.equal(calls.length, 0);
+});

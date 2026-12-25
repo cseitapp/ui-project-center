@@ -11,6 +11,7 @@
           </div>
           <v-spacer></v-spacer>
           <v-btn
+            v-if="loginStore.isAdmin || loginStore.isDev"
             color="success"
             variant="tonal"
             class="mr-2"
@@ -148,6 +149,7 @@
                     <Icon name="hugeicons:view" class="text-info" />
                   </v-btn>
                   <v-btn
+                    v-if="loginStore.isAdmin || loginStore.isDev"
                     variant="tonal"
                     size="small"
                     color="secondary"
@@ -157,6 +159,7 @@
                     <Icon name="fa7-regular:edit" class="text-warning" />
                   </v-btn>
                   <v-btn
+                    v-if="loginStore.isAdmin || loginStore.isDev"
                     variant="tonal"
                     size="small"
                     color="secondary"

@@ -1,23 +1,20 @@
-import config from "../../utils/config";
+import authorize from "../../utils/authorize";
 import fetchData from "../../utils/fetchData";
 import isAuth from "../../utils/isAuth";
 import isSendError from "../../utils/isSendError";
+import { projectCenterHeaders, projectCenterUrl } from "../../utils/projectCenter";
 
 export default defineEventHandler(async (event) => {
   const body: any = await getQuery(event);
 
-  if (!isAuth) {
-    return;
-  }
+  await isAuth(event);
 
+  const url = projectCenterUrl(body.path);
+  const newBody = await authorize(event, body.path, JSON.parse(body.body || "{}"));
 
-  var newBody:object=body?{...JSON.parse(body.body)}:body;
-
-  return await fetchData(config().projectCenterPath + body.path, {
+  return await fetchData(url, {
     method: "GET",
-    headers: {
-      "x-api-key": config().projectCenterApiKey,
-    },
+    headers: projectCenterHeaders(event),
     body: newBody,
   })
     .then(async (result: any) => {

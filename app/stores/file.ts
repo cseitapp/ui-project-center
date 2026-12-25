@@ -11,7 +11,7 @@ export const useFileStore = defineStore("file", {
           reject: (val: string) => any
         ) => {
           //   const loginStore = useLoginStore();
-          await $fetch("/api/file/upload", {
+          await nuxtApp.$apiFetch("/api/file/upload", {
             method: "POST",
             body: body,
           })
@@ -37,7 +37,7 @@ export const useFileStore = defineStore("file", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/files/remove/folder",
@@ -66,7 +66,7 @@ export const useFileStore = defineStore("file", {
           resolve: (val: ResponseModel) => any,
           reject: (val: string) => any
         ) => {
-          await $fetch(nuxtApp.$env.serverProjectCenter, {
+          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
             method: "POST",
             body: {
               path: "/api/files/remove",
@@ -89,7 +89,7 @@ export const useFileStore = defineStore("file", {
     },
     acGetFileList(body: object) {
       return new Promise(async (resolve: (val: FileInfoModel[]) => any) => {
-        await $fetch(nuxtApp.$env.serverProjectCenter, {
+        await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
           method: "GET",
           params: {
             path: "/api/files",

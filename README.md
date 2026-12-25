@@ -64,6 +64,12 @@ During the legacy-cookie migration, set `NUXT_LEGACY_AUTH_COOKIE_NAME` and
 example `.cselao.la`). This lets Community expire both host-only and
 parent-domain legacy cookies. New `community-session` cookies remain host-only.
 
+Login uses the Project Center JWT endpoints (`/api/auth/login`, `refresh`,
+`logout`, `password/change`), so the API needs its JWT signing key. The access
+and refresh tokens stay in the server session and are never sent to the
+browser. Every proxied request requires a valid session; the access token is
+refreshed when it is about to expire, and a refused refresh logs the user out.
+
 Community stores login sessions in server memory. Run a single API process;
 sessions are not shared across replicas and are lost on restart or deployment.
 Users must log in again after a restart. Expired sessions are removed when read

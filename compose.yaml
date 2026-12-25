@@ -1,6 +1,7 @@
 services:
   api:
     image: ui-cse-project-center:v1.1
+    restart: unless-stopped
     build:
       context: .
       dockerfile: ./Dockerfile
@@ -16,6 +17,7 @@ services:
   nginx:
     container_name: nginx-ui-cse-project-center
     image: nginx:latest
+    restart: unless-stopped
     volumes:
       - ./conf.d:/etc/nginx/conf.d
     depends_on:

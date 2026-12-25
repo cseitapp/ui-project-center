@@ -10,8 +10,8 @@
       <v-spacer></v-spacer>
       <template
         v-if="
-          itemSelected?.PRO_ID != nuxtApp.$env.projectID ||
-          loginStore.isAdmin
+          loginStore.isAdmin ||
+          (loginStore.isDev && itemSelected?.PRO_ID != nuxtApp.$env.projectID)
         "
       >
         <v-btn
@@ -134,6 +134,7 @@
                   <p class="text-secondary">ຄູ່ມືລະບົບ:</p>
                   <v-spacer></v-spacer
                   ><v-btn
+                    v-if="loginStore.isAdmin || loginStore.isDev"
                     variant="tonal"
                     color="secondary"
                     class="ma-1"
@@ -160,7 +161,7 @@
                         v-for="f in guidelineFileList"
                         :file-item="JSON.stringify(f)"
                         :file-path="guidelinePath"
-                        :show-delete="true"
+                        :show-delete="loginStore.isAdmin || loginStore.isDev"
                         @on-delete-success="onLoadGuidelineFileList"
                       ></util-file-item>
                     </v-row>
@@ -172,6 +173,7 @@
                   <p class="text-secondary">ເອກະສານລະບົບ:</p>
                   <v-spacer></v-spacer
                   ><v-btn
+                    v-if="loginStore.isAdmin || loginStore.isDev"
                     variant="tonal"
                     color="secondary"
                     class="ma-1"
@@ -198,7 +200,7 @@
                         v-for="f in systemDocumnetList"
                         :file-item="JSON.stringify(f)"
                         :file-path="systemDocPath"
-                        :show-delete="true"
+                        :show-delete="loginStore.isAdmin || loginStore.isDev"
                         @on-delete-success="onLoadSystemDocFileList"
                       ></util-file-item>
                     </v-row>

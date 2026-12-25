@@ -121,7 +121,7 @@
                           style="width: 40px"
                         >
                           <v-img
-                            :src="'/api/image/menu?filePath=' + item.ICON"
+                            :src="'/api/image/menu?filePath=' + encodeURIComponent(item.ICON)"
                             :alt="`${item.ICON}`"
                             cover
                             ><template v-slot:placeholder>
@@ -571,7 +571,7 @@
                             style="width: 40px"
                           >
                             <v-img
-                              :src="'/api/image/menu?filePath=' + item.ICON"
+                              :src="'/api/image/menu?filePath=' + encodeURIComponent(item.ICON)"
                               :alt="`${item.ICON}`"
                               cover
                               ><template v-slot:placeholder>
@@ -749,6 +749,7 @@ const onLoadProjectList = async () => {
 };
 
 const goToAddNewItem = async (id: any) => {
+  menuSelected.value = undefined;
   txtNameLa.value = "";
   txtNameEn.value = "";
   rbStatus.value = "1";
@@ -811,9 +812,7 @@ const onEditMenuItem = async (item: AllMenuModel) => {
     var a = menuStore.getAllMenuList.filter(
       (el) => el.MENU_ID == item.SUB_MENU_ID
     );
-    if (a.length > 0) {
-      mainMenuSelected.value = a[0];
-    }
+    mainMenuSelected.value = a[0] ?? null;
   } else {
     mainMenuSelected.value = null;
   }
@@ -828,23 +827,17 @@ const onInserUpdateMenuItem = async (item: UserRoleModel) => {
     nuxtApp.$openLoading();
     var iconPath = txtIconPath.value;
     if (fileUpload.value) {
-      // REMOVE OLD FILE
-      if (menuSelected.value?.ICON) {
-        await fileStore.acRemoveFile({ path: menuSelected.value?.ICON });
-      }
-      iconPath =
+      const folder =
         "/" + nuxtApp.$env.projectID + "/MENU/" + menuSelected.value?.MENU_ID;
-      await uploadFile(iconPath)
-        .then((upload) => {
-          if (!upload) {
-            return;
-          }
-        })
-        .catch((err) => {
-          return;
-        });
-      iconPath = iconPath + "/" + fileUpload.value.name;
+      const fileName = await uploadFile(folder);
+      if (!fileName) {
+        // The menu keeps its current icon
+        nuxtApp.$closeLoading();
+        return;
+      }
+      iconPath = folder + "/" + fileName;
     }
+    const oldIcon = menuSelected.value?.ICON;
 
     var body = {
       project_id: itemSelected.value?.PRO_ID,
@@ -865,14 +858,24 @@ const onInserUpdateMenuItem = async (item: UserRoleModel) => {
     };
 
     await menuStore.acInsertMenu(body).then(async (result: ResponseModel) => {
-      nuxtApp.$closeLoading();
       if (result.ERROR_CODE == "00") {
+        // REMOVE OLD FILE only now that the menu uses the new one. The file server
+        // ignores case, so the same name in another case is the new file itself.
+        if (
+          fileUpload.value &&
+          oldIcon &&
+          oldIcon.toLowerCase() != iconPath.toLowerCase()
+        ) {
+          await fileStore.acRemoveFile({ path: oldIcon }).catch(() => {});
+        }
+        nuxtApp.$closeLoading();
         nuxtApp
           .$openAlert("S", result.ERROR_CODE + ": " + result.ERROR_DESC)
           .then(async (r: any) => {
             await onLoadAllMenu();
           });
       } else {
+        nuxtApp.$closeLoading();
         nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
       }
     });
@@ -893,7 +896,7 @@ const onDeleteMenuItem = async (item: AllMenuModel) => {
         if (result.ERROR_CODE == "00") {
           if (item.ICON) {
             // REMOVE OLD FILE
-            await fileStore.acRemoveFile({ path: item.ICON });
+            await fileStore.acRemoveFile({ path: item.ICON }).catch(() => {});
           }
           nuxtApp
             .$openAlert("S", result.ERROR_CODE + ": " + result.ERROR_DESC)
@@ -908,32 +911,22 @@ const onDeleteMenuItem = async (item: AllMenuModel) => {
     .catch((c: any) => {});
 };
 
-const uploadFile = async (path: string) => {
-  return new Promise((resolve, reject) => {
-    try {
-      var files = new FormData();
-
-      if (fileUpload.value) {
-        files.append("files", fileUpload.value, fileUpload.value.name);
-
-        files.append("path", path);
-
-        fileStore.acUploadFiles(files).then((res: ResponseModel) => {
-          if (res.ERROR_CODE == "00") {
-            resolve(true);
-          } else {
-            nuxtApp.$openAlert("E", res.ERROR_DESC);
-            resolve(false);
-          }
-        });
-      } else {
-        resolve(true);
-      }
-    } catch (err) {
-      nuxtApp.$openAlert("E", err);
-      reject();
+// Answers the name the file is stored under, or null when the upload failed
+const uploadFile = async (path: string): Promise<string | null> => {
+  const files = new FormData();
+  files.append("files", fileUpload.value, fileUpload.value.name);
+  files.append("path", path);
+  try {
+    const res: any = await fileStore.acUploadFiles(files);
+    if (res.ERROR_CODE == "00") {
+      // The API changes names that Windows refuses
+      return res.DATA?.[0] ?? fileUpload.value.name;
     }
-  });
+    nuxtApp.$openAlert("E", res.ERROR_DESC);
+  } catch {
+    // $apiFetch already told the user
+  }
+  return null;
 };
 
 const addNewMenuRole = async (role_id: String) => {
