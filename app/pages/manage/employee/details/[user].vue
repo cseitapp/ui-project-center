@@ -287,7 +287,8 @@
 <script setup lang="ts">
 definePageMeta({
   layout: "custom",
-  middleware: ["auth"],
+  middleware: ["auth", "menu"],
+  menuPath: "/manage/employee",
 });
 
 const nuxtApp: any = useNuxtApp();

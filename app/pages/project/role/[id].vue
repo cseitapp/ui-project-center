@@ -180,7 +180,8 @@
 <script setup lang="ts">
 definePageMeta({
   layout: "custom",
-  middleware: ["auth"],
+  middleware: ["auth", "menu"],
+  menuPath: "/project",
 });
 
 const nuxtApp: any = useNuxtApp();
