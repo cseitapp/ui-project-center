@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-30T05:23:55.639640+00:00",
+  "generatedAt": "2026-12-30T08:54:49.755580+00:00",
   "title": "Design System: Project Center",
   "extensions": {
     "colorMeta": {
@@ -153,6 +153,21 @@
           "#eec6c3",
           "#f9edec"
         ]
+      },
+      "cse-blue-deep": {
+        "role": "primary",
+        "displayName": "CSE Blue Deep",
+        "canonical": "#08437d",
+        "tonalRamp": [
+          "#0b1e30",
+          "#0f2f4f",
+          "#08437d",
+          "#1a5c99",
+          "#3b7cb8",
+          "#7aa6cf",
+          "#bcd2e7",
+          "#ebf2f8"
+        ]
       }
     },
     "typographyMeta": {
@@ -171,6 +186,26 @@
       "label": {
         "displayName": "Label",
         "purpose": "Menu group headings and the ລາວ/EN switch (--font-size-small)."
+      },
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "The system name on the record page; 20px below 600px."
+      },
+      "form-title": {
+        "displayName": "Form Title",
+        "purpose": "The title of the add/edit form card."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Record section card heads, form group headings and dialog titles."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "The hint beside a section title, a person's role and contact, form notes, the status label in the record header."
+      },
+      "data-mono": {
+        "displayName": "Data Mono",
+        "purpose": "Real data only: the system code, server:port and version."
       }
     },
     "shadows": [
@@ -178,6 +213,11 @@
         "name": "overlay-menu",
         "value": "Vuetify default v-menu elevation",
         "purpose": "Floating overlays only (user menu card); fixed chrome has no shadow."
+      },
+      {
+        "name": "overlay-dialog",
+        "value": "Vuetify default v-dialog elevation",
+        "purpose": "Dialogs (deploy, unit, manager); record cards and the form card stay flat with a hairline."
       }
     ],
     "motion": [
@@ -185,12 +225,21 @@
         "name": "menu-row-state",
         "value": "background-color 150ms ease-out, color 150ms ease-out",
         "purpose": "Hover and active colour change on side-menu rows."
+      },
+      {
+        "name": "section-list-state",
+        "value": "background-color 150ms ease, color 150ms ease",
+        "purpose": "Hover and current colour change on section-list items; scroll-to-section is smooth unless reduced motion is set."
       }
     ],
     "breakpoints": [
       {
         "name": "sm",
         "value": "600px"
+      },
+      {
+        "name": "md",
+        "value": "960px"
       }
     ]
   },
@@ -250,6 +299,30 @@
       "description": "Avatar-opened card: name, team, user ID, User guide and Logout.",
       "html": "<div class=\"ds-um\"><div class=\"ds-um-who\"><span class=\"ds-um-av\"></span><div><p class=\"ds-um-name\">Somchai P.</p><p class=\"ds-um-team\">IT Development</p></div></div><hr class=\"ds-um-hr\"><button class=\"ds-um-row\">User guide</button><button class=\"ds-um-row ds-um-out\">Logout</button></div>",
       "css": ".ds-um{width:280px;background:#fff;border-radius:8px;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12);font-family: SF-Pro, 'NotoSerifLao-VF', serif;font-size:14px;padding-bottom:8px}.ds-um-who{display:flex;align-items:center;gap:12px;padding:16px}.ds-um-av{width:48px;height:48px;border-radius:50%;background:#c9d2da;flex-shrink:0}.ds-um-name{margin:0;font-weight:600;color:#1f2937}.ds-um-team{margin:0;font-size:12px;color:#5f6b7a}.ds-um-hr{border:0;border-top:1px solid #e3e8ed;margin:0 0 8px}.ds-um-row{display:block;width:calc(100% - 16px);margin:0 8px;min-height:40px;padding:0 12px;text-align:left;border:0;background:none;border-radius:8px;color:#1f2937;font:inherit;cursor:pointer}.ds-um-row:hover{background:rgba(151,171,193,.159)}.ds-um-row:focus-visible{outline:2px solid #2b6ba0;outline-offset:2px}.ds-um-row:active{background:#e3e8ed}.ds-um-out{color:#E02B20}"
+    },
+    {
+      "name": "Main Button",
+      "kind": "button",
+      "refersTo": "button-main",
+      "description": "The one filled CSE blue button per view: Edit, Save or Add.",
+      "html": "<button class=\"ds-btn-main\">Edit</button>",
+      "css": ".ds-btn-main{font-family: SF-Pro, 'NotoSerifLao-VF', serif;height:40px;padding:0 16px;border:0;border-radius:8px;background:#2b6ba0;color:#fff;font-size:14px;font-weight:500;cursor:pointer}.ds-btn-main:hover{background:#3479b2}.ds-btn-main:focus-visible{outline:2px solid #2b6ba0;outline-offset:2px}.ds-btn-main:active{background:#24425b}"
+    },
+    {
+      "name": "Neutral Button",
+      "kind": "button",
+      "refersTo": "button-neutral",
+      "description": "Outlined neutral action: Open system and every section-card action.",
+      "html": "<button class=\"ds-btn-neutral\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\"><path d=\"M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z\" fill=\"currentColor\"/></svg>Add deployment</button>",
+      "css": ".ds-btn-neutral{font-family: SF-Pro, 'NotoSerifLao-VF', serif;display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 16px;border:1px solid #c9d2da;border-radius:8px;background:#fff;color:#1f2937;font-size:14px;cursor:pointer}.ds-btn-neutral:hover{background:rgba(31,41,55,.04)}.ds-btn-neutral:focus-visible{outline:2px solid #2b6ba0;outline-offset:2px}.ds-btn-neutral:active{background:rgba(31,41,55,.1)}"
+    },
+    {
+      "name": "Section Card",
+      "kind": "card",
+      "refersTo": "section-card",
+      "description": "White record section: 60px head with title, hint and neutral action, then a quiet table with an environment chip and mono data.",
+      "html": "<section class=\"ds-sec\"><header class=\"ds-sec-head\"><h2 class=\"ds-sec-title\">Deployments</h2><p class=\"ds-sec-hint\">Where this system runs</p><button class=\"ds-sec-act\">Add deployment</button></header><table class=\"ds-qt\"><thead><tr><th>Env</th><th>Server</th><th>Version</th></tr></thead><tbody><tr><td><span class=\"ds-env ds-env-prod\">PROD</span></td><td class=\"ds-mono\">10.0.0.12:2024</td><td class=\"ds-mono\">1.4.2</td></tr><tr><td><span class=\"ds-env\">UAT</span></td><td class=\"ds-mono\">10.0.0.20:2024</td><td class=\"ds-mono\">1.5.0</td></tr></tbody></table></section>",
+      "css": ".ds-sec{font-family: SF-Pro, 'NotoSerifLao-VF', serif;background:#fff;border:1px solid #e3e8ed;border-radius:10px;overflow:hidden;font-size:14px;color:#1f2937}.ds-sec-head{display:flex;align-items:baseline;gap:12px;min-height:60px;box-sizing:border-box;padding:12px 18px;border-bottom:1px solid #e3e8ed;align-items:center}.ds-sec-title{margin:0;font-size:16px;font-weight:700}.ds-sec-hint{margin:0;font-size:13px;color:#5f6b7a}.ds-sec-act{margin-left:auto;height:36px;padding:0 14px;border:1px solid #c9d2da;border-radius:8px;background:#fff;color:#1f2937;font:inherit;cursor:pointer}.ds-sec-act:hover{background:rgba(31,41,55,.04)}.ds-sec-act:focus-visible{outline:2px solid #2b6ba0;outline-offset:2px}.ds-sec-act:active{background:rgba(31,41,55,.1)}.ds-qt{width:100%;border-collapse:collapse}.ds-qt th{background:#f5f7f9;color:#5f6b7a;font-size:12px;font-weight:600;text-align:left;padding:10px 18px;border-bottom:1px solid #e3e8ed}.ds-qt td{height:52px;padding:0 18px;border-bottom:1px solid #e3e8ed}.ds-qt tr:last-child td{border-bottom:0}.ds-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;white-space:nowrap}.ds-env{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid #c9d2da;color:#1f2937}.ds-env-prod{border-color:rgba(43,107,160,.4);background:rgba(43,107,160,.08);color:#08437d}"
     }
   ],
   "narrative": {
@@ -260,7 +333,8 @@
       "One accent, CSE blue, reserved for \"you are here\", primary action and focus.",
       "Lao first, English equal; the looped Lao serif sits beside a condensed Latin sans.",
       "Dense but calm: 40px menu rows, 64px bar, 8px grid, 8px corners.",
-      "What you see follows your role: staff get the bar only, admins get the side menu too."
+      "What you see follows your role: staff get the bar only, admins get the side menu too.",
+      "Inside the frame, records are white cards on the page ground: 1px hairlines, 10px corners, quiet tables, one filled blue button per view."
     ],
     "rules": [
       {
@@ -272,6 +346,16 @@
         "name": "The Flat Chrome Rule",
         "body": "The bar and the side menu are solid white with no gradient, tint or image. Separation comes from the hairline and the grey page ground, never from colour blocks.",
         "section": "colors"
+      },
+      {
+        "name": "The One Filled Button Rule",
+        "body": "A view has exactly one filled CSE blue button, its main action: Edit on a record, Save on a form or dialog, Add on a list. Every other action is neutral: outlined with a Hairline Strong (#c9d2da) border and Ink text (Open system, Add deployment, Add person, Add unit), or a text button (Cancel, Upload).",
+        "section": "colors"
+      },
+      {
+        "name": "The Real Data Mono Rule",
+        "body": "Mono is for values people copy or compare character by character: the system code, server:port, and version. Labels, names and headings never use it.",
+        "section": "typography"
       },
       {
         "name": "The Hairline Not Shadow Rule",
@@ -286,7 +370,12 @@
       "Do give every interactive element in the chrome a 2px CSE blue focus outline.",
       "Do let the layout own page padding (24px desktop, 16px under 600px) and put page content on the page ground (#f5f7f9).",
       "Do use the kept type pair, SF-Pro (Fira Sans Condensed) with Noto Serif Lao, at 14px body and 12px labels.",
-      "Do take colours only from `constants/theme.ts` and `assets/css/tokens.css`, keeping shared names equal."
+      "Do take colours only from `constants/theme.ts` and `assets/css/tokens.css`, keeping shared names equal.",
+      "Do give each view exactly one filled CSE blue (#2b6ba0) button for its main action (Edit, Save or Add), and make every other action outlined with a #c9d2da border and #1f2937 text, or a text button.",
+      "Do build record content as white section cards with a 1px #e3e8ed border and 10px corners, stacked 16px apart on the page ground.",
+      "Do step headings 24px (record page), 20px (form card), 16px (section, form group and dialog titles), all 700.",
+      "Do set codes, server:port and versions in `ui-monospace, SFMono-Regular, Menlo, monospace` at 13px.",
+      "Do put table header rows on the page ground (#f5f7f9) in 12px 600 #5f6b7a, with hairlines between rows."
     ],
     "donts": [
       "Don't put gradients, gold, or a dark fill on the bar, the drawer or a footer in the chrome.",
@@ -295,12 +384,16 @@
       "Don't use loud or saturated colours anywhere in the frame.",
       "Don't set secondary text in the light grey `--color-text-muted` (rgb(169,169,169), `.text-second`); it fails contrast on white. Use Ink Subtle (#5f6b7a).",
       "Don't show the side menu to GENERAL-role staff; they work from home and the user menu.",
-      "Don't hard-code UI text; every label comes from `app/locales/la.json` and `en.json`."
+      "Don't hard-code UI text; every label comes from `app/locales/la.json` and `en.json`.",
+      "Don't fill a second button blue in the same view; section actions and Open system stay neutral outlined.",
+      "Don't use mono for names, labels or headings.",
+      "Don't keep the global `.v-table` look (grey #d9d9d9 head, stripes, blue row lines) on new tables; use the quiet table.",
+      "Don't use 10px corners on controls, or 8px on record cards: 10px is for record containers and icon tiles, 8px for things you press, 6px for small chips and icon buttons."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "fe9bef6c607f20a45aaa98959aee02d29861358c231bf42d1024b24ed318a898"
+    "digest": "50216c38f0ea9fa1b9c3500dc242e8e3b6081e37051a2c20dea4b6a111bfc5cd"
   }
 }

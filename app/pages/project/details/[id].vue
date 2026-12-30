@@ -1,470 +1,522 @@
 <template>
-  <v-container fluid>
-    <v-row class="ma-0">
-      <v-btn variant="text" @click="$router.back()">
-        <div class="d-flex align-center">
-          <Icon name="material-symbols:arrow-back-2" class="mr-1" />
-          {{ $t("back") }}
-        </div>
-      </v-btn>
-      <v-spacer></v-spacer>
-      <template
-        v-if="
-          loginStore.isAdmin ||
-          (loginStore.isDev && itemSelected?.PRO_ID != nuxtApp.$env.projectID)
-        "
-      >
-        <v-btn
-          variant="tonal"
-          color="secondary"
-          class="ma-1"
-          @click="goToProjectUser(itemSelected?.PRO_ID)"
-        >
-          <Icon name="si:user-line" class="text-warning mr-1" />
-          {{ $t("userSettings") }}
-        </v-btn>
-        <v-btn
-          variant="tonal"
-          color="secondary"
-          class="ma-1"
-          @click="goToProjectRole(itemSelected?.PRO_ID)"
-        >
-          <Icon name="lets-icons:setting-line" class="text-success mr-1" />
-          {{ $t("systemRole") }}
-        </v-btn>
-        <v-btn
-          variant="tonal"
-          color="secondary"
-          class="ma-1"
-          @click="goToProjectMenu(itemSelected?.PRO_ID)"
-        >
-          <Icon name="ep:menu" class="text-info mr-1" />
-          {{ $t("menuSettings") }}
-        </v-btn>
-      </template>
-    </v-row>
-    <div class="py-2">
-      <v-row>
-        <v-col cols="12" md="4">
-          <v-card elevation="0" rounded="lg" class="m-shadow">
-            <v-card-title class="text-center bg-primary">
-              <h5>{{ $t("systemInfo") }}</h5>
-            </v-card-title>
-            <v-divider></v-divider>
-            <v-card-text>
-              <v-table>
-                <tr>
-                  <td class="text-right pr-2">
-                    <span class="text-secondary mr-1">{{ $t("id") }}: </span>
-                  </td>
-                  <td>
-                    <v-chip class="mb-2" label color="success">
-                      {{ itemSelected?.PRO_ID }}</v-chip
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="text-right pr-2">
-                    <span class="text-secondary mr-1">{{ $t("systemNameLabel") }}</span>
-                  </td>
-                  <td>
-                    <div>
-                      <p>
-                        {{ itemSelected?.PRO_NAME_LA }}
-                      </p>
-                      <p class="text-secondary">
-                        {{ itemSelected?.PRO_NAME_EN }}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="text-right pr-2">
-                    <span class="text-secondary mr-1">{{ $t("type") }}:</span>
-                  </td>
-                  <td>
-                    <base-code-to-text
-                      :data="
-                        utilStore.acGetCodetoText(
-                          projectStore.getProjectType,
-                          itemSelected?.PRO_TYPE
-                        )
-                      "
-                    ></base-code-to-text>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="text-right pr-2">
-                    <span class="text-secondary mr-1"
-                      >{{ $t("Address") }}:</span
-                    >
-                  </td>
-                  <td>
-                    <a :href="itemSelected?.ADDRESS" target="_blank">
-                      {{ itemSelected?.ADDRESS }}</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td class="text-right pr-2">
-                    <span class="text-secondary mr-1">{{ $t("status") }}:</span>
-                  </td>
-                  <td>
-                    <base-code-to-text
-                      :data="
-                        utilStore.acGetActiveUnactiveStatus(
-                          itemSelected?.PRO_STATUS
-                        )
-                      "
-                    ></base-code-to-text>
-                  </td>
-                </tr>
-              </v-table>
-            </v-card-text>
-          </v-card>
+  <div v-if="item" class="detail-page">
+    <nuxt-link to="/project" class="detail-page__back">
+      <Icon name="material-symbols:arrow-back-rounded" size="1.1rem" />
+      {{ $t("backToList") }}
+    </nuxt-link>
 
-          <v-card elevation="0" rounded="lg" class="m-shadow mt-4">
-            <v-card-title class="text-center bg-primary">
-              <h5>{{ $t("systemDocuments") }}</h5>
-            </v-card-title>
-            <v-divider></v-divider>
-            <v-card-text>
-              <div>
-                <v-row class="ma-0" :align="'center'">
-                  <p class="text-secondary">{{ $t("systemManualLabel") }}</p>
-                  <v-spacer></v-spacer
-                  ><v-btn
-                    v-if="loginStore.isAdmin || loginStore.isDev"
-                    variant="tonal"
-                    color="secondary"
-                    class="ma-1"
-                    @click="onUploadGuideLine"
-                  >
-                    <Icon
-                      name="famicons:cloud-upload-outline"
-                      class="text-warning mr-1"
-                    />
-                    {{ $t("upload") }}
-                  </v-btn>
-                </v-row>
-                <v-divider></v-divider>
-                <div class="mt-2">
-                  <div
-                    v-if="guidelineFileList.length <= 0"
-                    class="text-center py-4"
-                  >
-                    <base-no-data></base-no-data>
-                  </div>
-                  <div v-else>
-                    <v-row class="ma-0">
-                      <file-item
-                        v-for="f in guidelineFileList"
-                        :file-item="JSON.stringify(f)"
-                        :file-path="guidelinePath"
-                        :show-delete="loginStore.isAdmin || loginStore.isDev"
-                        @on-delete-success="onLoadGuidelineFileList"
-                      ></file-item>
-                    </v-row>
-                  </div>
-                </div>
-              </div>
-              <div class="mt-4">
-                <v-row class="ma-0" :align="'center'">
-                  <p class="text-secondary">{{ $t("systemDocumentsLabel") }}</p>
-                  <v-spacer></v-spacer
-                  ><v-btn
-                    v-if="loginStore.isAdmin || loginStore.isDev"
-                    variant="tonal"
-                    color="secondary"
-                    class="ma-1"
-                    @click="onUploadSystemDoc"
-                  >
-                    <Icon
-                      name="famicons:cloud-upload-outline"
-                      class="text-warning mr-1"
-                    />
-                    {{ $t("upload") }}
-                  </v-btn>
-                </v-row>
-                <v-divider></v-divider>
-                <div class="mt-2">
-                  <div
-                    v-if="systemDocumnetList.length <= 0"
-                    class="text-center py-4"
-                  >
-                    <base-no-data></base-no-data>
-                  </div>
-                  <div v-else>
-                    <v-row class="ma-0">
-                      <file-item
-                        v-for="f in systemDocumnetList"
-                        :file-item="JSON.stringify(f)"
-                        :file-path="systemDocPath"
-                        :show-delete="loginStore.isAdmin || loginStore.isDev"
-                        @on-delete-success="onLoadSystemDocFileList"
-                      ></file-item>
-                    </v-row>
-                  </div>
-                </div>
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
-        <v-col cols="12" md="4">
-          <v-card elevation="0" rounded="lg" class="m-shadow">
-            <v-card-title class="text-center bg-primary">
-              <h5>{{ $t("managerInfo") }}</h5>
-            </v-card-title>
-            <v-divider></v-divider>
-            <v-card-text>
-              <template v-if="projectStore.getProjecManager.length > 0">
-                <div
-                  class="border-sm rounded-lg px-2 my-2"
-                  v-for="item in projectStore.getProjecManager"
-                >
-                  <v-row class="ma-0">
-                    <base-image-profile
-                      :picture="item.PICTURE ?? ''"
-                      :size="60"
-                    >
-                    </base-image-profile>
-                    <v-col>
-                      <p>{{ item.FULL_NAME_LA }}</p>
-                      <p class="text-secondary">
-                        {{ item.FULL_NAME_EN }}
-                      </p>
-                      <p class="text-secondary">
-                        {{ $t("positionLabel") + item.POS_DESC }}
-                      </p>
-                      <p class="text-secondary">
-                        {{ $t("emailLabel") + item.EMAIL }}
-                      </p>
-                      <p class="text-secondary">
-                        {{ $t("mobileLabel") + item.MOBILE }}
-                      </p>
-                      <base-code-to-text
-                        :data="
-                          utilStore.acGetCodetoText(
-                            projectStore.getProjectManagerType,
-                            item.MN_TYPE
-                          )
-                        "
-                      ></base-code-to-text>
-                    </v-col>
-                    <div
-                      v-if="
-                        loginStore.isAdmin||
-                        loginStore.isDev
-                      "
-                    >
-                      <div>
-                        <project-add-manager
-                          :project-id="item.PRO_ID"
-                          :item="item"
-                          @on-success="onLoadProjectManager"
-                        >
-                          <template #content>
-                            <v-btn
-                              variant="text"
-                              size="small"
-                              color="secondary"
-                              icon
-                            >
-                              <Icon
-                                name="fa7-regular:edit"
-                                class="text-warning"
-                              />
-                            </v-btn>
-                          </template>
-                        </project-add-manager>
-                      </div>
-                      <div>
-                        <v-btn
-                          variant="text"
-                          size="small"
-                          color="secondary"
-                          icon
-                          @click="onDeleteProjectManager(item)"
-                        >
-                          <Icon name="mdi-light:delete" class="text-error" />
-                        </v-btn>
-                      </div>
-                    </div>
-                  </v-row>
-                </div>
-              </template>
-              <div v-else class="text-center">
-                <base-no-data></base-no-data>
-              </div>
-              <div
-                class="mt-4"
-                v-if="
-                  loginStore.isAdmin||
-                  loginStore.isDev
-                "
-              >
-                <project-add-manager
-                  :project-id="itemSelected?.PRO_ID"
-                  @on-success="onLoadProjectManager"
-                ></project-add-manager>
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
-        <v-col cols="12" md="4">
-          <v-card elevation="0" rounded="lg" class="m-shadow">
-            <v-card-title class="text-center bg-primary">
-              <h5>{{ $t("userUnits") }}</h5>
-            </v-card-title>
-            <v-divider></v-divider>
-            <v-card-text class="text-center"> <base-no-data></base-no-data> </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
+    <header class="detail-head">
+      <span class="detail-head__icon">
+        <Icon :name="item.PRO_ICON || 'gg:website'" size="1.6rem" />
+      </span>
+      <div class="detail-head__text">
+        <div class="detail-head__title-row">
+          <h1 class="detail-head__title">{{ primaryName }}</h1>
+          <span class="detail-head__code">{{ item.PRO_ID }}</span>
+          <span v-if="status" class="detail-head__status">
+            <span class="detail-head__dot" :class="status.CLASS?.replace('text-', 'bg-')" />
+            {{ status.TEXT }}
+          </span>
+        </div>
+        <p class="detail-head__en">{{ secondaryName }}</p>
+      </div>
+      <div class="detail-head__actions">
+        <v-btn
+          v-if="mainLink"
+          :href="mainLink"
+          target="_blank"
+          rel="noopener"
+          variant="outlined"
+          rounded="lg"
+          height="40"
+          class="text-none detail-head__open"
+        >
+          {{ $t("openSystem") }}
+          <Icon name="material-symbols:open-in-new-rounded" size="1.05rem" class="ml-1" />
+        </v-btn>
+        <v-btn
+          v-if="canEdit"
+          color="primary"
+          variant="flat"
+          rounded="lg"
+          height="40"
+          class="text-none"
+          :to="'/project/addNew/' + item.PRO_ID"
+        >
+          <Icon name="material-symbols:edit-outline-rounded" size="1.1rem" class="detail-head__btn-icon mr-1" />
+          {{ $t("edit") }}
+        </v-btn>
+      </div>
+    </header>
+
+    <div class="detail-body">
+      <nav ref="tocEl" class="detail-toc" :aria-label="$t('onThisPage')">
+        <p class="detail-toc__label">{{ $t("onThisPage") }}</p>
+        <a
+          v-for="s in sections"
+          :key="s.id"
+          :href="'#' + s.id"
+          class="detail-toc__item"
+          :class="{ 'detail-toc__item--on': current == s.id }"
+          :aria-current="current == s.id ? 'location' : undefined"
+          @click.prevent="goTo(s.id)"
+        >
+          <span>{{ s.title }}</span>
+          <span v-if="s.count != null" class="detail-toc__count">{{ s.count }}</span>
+        </a>
+        <template v-if="canSetup">
+          <p class="detail-toc__label detail-toc__label--gap">{{ $t("setup") }}</p>
+          <nuxt-link
+            v-for="l in setupLinks"
+            :key="l.to"
+            :to="l.to"
+            class="detail-toc__item detail-toc__item--link"
+          >
+            <Icon :name="l.icon" size="1.1rem" class="detail-toc__icon" />
+            <span>{{ l.title }}</span>
+            <Icon name="material-symbols:chevron-right-rounded" size="1.1rem" class="ml-auto" />
+          </nuxt-link>
+        </template>
+      </nav>
+
+      <div class="detail-sections">
+        <project-detail-section id="overview" :title="$t('overview')">
+          <dl class="overview">
+            <div class="overview__cell">
+              <dt>{{ $t("type") }}</dt>
+              <dd>
+                <Icon v-if="type?.ICON" :name="type.ICON" class="overview__icon" />
+                {{ type?.TEXT ?? "—" }}
+              </dd>
+            </div>
+            <div class="overview__cell">
+              <dt>{{ $t("systemGroup") }}</dt>
+              <dd>{{ item.GROUP_NAME || "—" }}</dd>
+            </div>
+            <div class="overview__cell overview__cell--wide">
+              <dt>{{ $t("mainLink") }}</dt>
+              <dd>
+                <a v-if="mainLink" :href="mainLink" target="_blank" rel="noopener" class="overview__link">
+                  {{ mainLink }}
+                </a>
+                <span v-else>—</span>
+              </dd>
+            </div>
+            <div class="overview__cell">
+              <dt>{{ $t("createdAt") }}</dt>
+              <dd>{{ item.CREATED_AT || "—" }}</dd>
+            </div>
+          </dl>
+        </project-detail-section>
+
+        <project-deploy-card
+          id="deploy"
+          :project-id="item.PRO_ID"
+          :can-edit="canEdit"
+          @count="counts.deploy = $event"
+        />
+        <project-manager-section
+          id="people"
+          :project-id="item.PRO_ID"
+          :can-edit="canEdit"
+          @count="counts.people = $event"
+        />
+        <project-unit-section
+          id="units"
+          :project-id="item.PRO_ID"
+          :can-edit="canEdit"
+          @count="counts.units = $event"
+        />
+        <project-document-section
+          id="documents"
+          :project-id="item.PRO_ID"
+          :can-edit="canEdit"
+          @count="counts.documents = $event"
+        />
+      </div>
     </div>
-  </v-container>
-  <file-upload-dialog
-    v-model="uploadFileModal"
-    :file-path="uploadFilePath"
-    @on-close="uploadFileModal = false"
-    @on-upload-success="onUploadFileSuccess"
-  ></file-upload-dialog>
+  </div>
 </template>
+
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
+
 definePageMeta({
   layout: "custom",
-  middleware: ["auth"],
+  middleware: ["auth", "menu"],
+  menuPath: "/project",
 });
 
 const nuxtApp: any = useNuxtApp();
 const route: any = useRoute();
+const { t, locale } = useI18n();
 
 const projectStore = useProjectStore();
 const loginStore = useLoginStore();
 const utilStore = useUtilStore();
-const fileStore = useFileStore();
 
-const itemSelected = ref<ProjectListModel>();
+const item = ref<ProjectListModel>();
+const canEdit = computed(() => loginStore.isAdmin || loginStore.isDev);
+// Settings of Project Center itself stay with ADMIN
+const canSetup = computed(
+  () => loginStore.isAdmin || (loginStore.isDev && item.value?.PRO_ID != nuxtApp.$env.projectID)
+);
 
-const uploadFileModal = ref(false);
-const uploadFilePath = ref("");
-
-onMounted(async () => {
-  await onInitLoading();
-
-  await onLoadProjectManager();
-  await onLoadGuidelineFileList();
-  await onLoadSystemDocFileList();
+const status = computed(() =>
+  item.value ? utilStore.acGetCodetoText(projectStore.getProjectStatus, item.value.PRO_STATUS) : undefined
+);
+const type = computed(() =>
+  item.value ? utilStore.acGetCodetoText(projectStore.getProjectType, item.value.PRO_TYPE) : undefined
+);
+// The name in the chosen language leads; the other one sits under it
+const primaryName = computed(() =>
+  locale.value == "en" ? item.value?.PRO_NAME_EN || item.value?.PRO_NAME_LA : item.value?.PRO_NAME_LA
+);
+const secondaryName = computed(() =>
+  locale.value == "en" ? item.value?.PRO_NAME_LA : item.value?.PRO_NAME_EN
+);
+const mainLink = computed(() => {
+  const url = item.value?.ADDRESS ?? "";
+  return /^https?:\/\/\S+$/i.test(url) ? url : "";
 });
 
-const onInitLoading = async () => {
-  if (projectStore.getProjectList.length <= 0) {
-    await onLoadProjectList();
+const counts = reactive<Record<string, number | null>>({
+  deploy: null,
+  people: null,
+  units: null,
+  documents: null,
+});
+const sections = computed(() => [
+  { id: "overview", title: t("overview"), count: null },
+  { id: "deploy", title: t("deployInfo"), count: counts.deploy },
+  { id: "people", title: t("responsiblePeople"), count: counts.people },
+  { id: "units", title: t("userUnits"), count: counts.units },
+  { id: "documents", title: t("systemDocuments"), count: counts.documents },
+]);
+const setupLinks = computed(() => [
+  { to: "/project/user/" + item.value?.PRO_ID, title: t("userSettings"), icon: "material-symbols:group-outline-rounded" },
+  { to: "/project/role/" + item.value?.PRO_ID, title: t("systemRole"), icon: "material-symbols:shield-person-outline-rounded" },
+  { to: "/project/menu/" + item.value?.PRO_ID, title: t("menuSettings"), icon: "material-symbols:menu-rounded" },
+]);
+
+// The section list follows the scroll; a click scrolls to that section
+const current = ref("overview");
+const tocEl = ref<HTMLElement>();
+const narrow = () => window.matchMedia("(max-width: 959px)").matches;
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// On phones the list is a sideways strip: keep the current item in view
+watch(current, async () => {
+  await nextTick();
+  const toc = tocEl.value;
+  const on = toc?.querySelector<HTMLElement>(".detail-toc__item--on");
+  if (!toc || !on || toc.scrollWidth <= toc.clientWidth) return;
+  toc.scrollTo({
+    left: on.offsetLeft - (toc.clientWidth - on.offsetWidth) / 2,
+    behavior: reduceMotion() ? "auto" : "smooth",
+  });
+});
+// The current section is the last one whose top has passed under the app bar (and the strip
+// on phones). At the bottom of the page it is the last section. After a click the clicked
+// section stays current until the user scrolls by hand.
+let pinned = "";
+let frame = 0;
+const pickSection = () => {
+  frame = 0;
+  if (pinned) return;
+  const line = (narrow() ? 128 : 88) + 24;
+  let id = sections.value[0]!.id;
+  for (const s of sections.value) {
+    const el = document.getElementById(s.id);
+    if (el && el.getBoundingClientRect().top <= line) id = s.id;
   }
-  var a = projectStore.getProjectList.filter(
-    (el) => el.PRO_ID == route.params.id
-  );
-  if (a.length > 0) {
-    var item = a[0];
-    itemSelected.value = item;
-  } else {
-    nuxtApp.$openAlert("E", "No project info").then(async (r: any) => {
-      nuxtApp.$router.back();
-    });
-    return;
-  }
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  if (atBottom) id = sections.value[sections.value.length - 1]!.id;
+  current.value = id;
+};
+const onScroll = () => {
+  if (!frame) frame = requestAnimationFrame(pickSection);
+};
+const unpin = () => (pinned = "");
+const HAND_EVENTS = ["wheel", "touchmove", "keydown"] as const;
+const goTo = (id: string) => {
+  pinned = id;
+  current.value = id;
+  document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+  history.replaceState(history.state, "", "#" + id);
 };
 
-const onLoadProjectList = async () => {
+onMounted(async () => {
   nuxtApp.$openLoading();
+  // Always the full list: the home page keeps only the systems the user may see
   await projectStore.acGetProjectList({ status: "", type: "" });
   nuxtApp.$closeLoading();
-};
-const goToProjectUser = async (id: any) => {
-  nuxtApp.$router.push("/project/user/" + id);
-};
-const goToProjectRole = async (id: any) => {
-  nuxtApp.$router.push("/project/role/" + id);
-};
-const goToProjectMenu = async (id: any) => {
-  nuxtApp.$router.push("/project/menu/" + id);
-};
-
-const onUploadGuideLine = () => {
-  uploadFilePath.value = guidelinePath.value;
-  uploadFileModal.value = true;
-};
-const onUploadSystemDoc = () => {
-  uploadFilePath.value = systemDocPath.value;
-  uploadFileModal.value = true;
-};
-
-const onUploadFileSuccess = async () => {
-  uploadFileModal.value = false;
-  await onLoadGuidelineFileList();
-  await onLoadSystemDocFileList();
-};
-
-const guidelineFileList = ref<FileInfoModel[]>([]);
-const systemDocumnetList = ref<FileInfoModel[]>([]);
-const guidelinePath = ref("");
-const systemDocPath = ref("");
-const onLoadGuidelineFileList = async () => {
-  nuxtApp.$openLoading();
-  var path = "/" + itemSelected.value?.PRO_ID + "/GUIDELINE";
-  guidelinePath.value = path;
-  guidelineFileList.value = [];
-  var a = await fileStore.acGetFileList({ path: path });
-  guidelineFileList.value = a;
-  nuxtApp.$closeLoading();
-};
-const onLoadSystemDocFileList = async () => {
-  nuxtApp.$openLoading();
-  var path = "/" + itemSelected.value?.PRO_ID + "/SYS_DOCUMENT";
-  systemDocPath.value = path;
-  systemDocumnetList.value = [];
-  var a = await fileStore.acGetFileList({ path: path });
-  systemDocumnetList.value = a;
-  nuxtApp.$closeLoading();
-};
-
-const onLoadProjectManager = async () => {
-  nuxtApp.$openLoading();
-  await projectStore.acGetProjectManger({
-    status: "",
-    project_id: itemSelected.value?.PRO_ID,
-  });
-  nuxtApp.$closeLoading();
-};
-
-const onDeleteProjectManager = async (item: ProjectManagerModel) => {
-  nuxtApp
-    .$openAlert("Q", nuxtApp.$t("AreYouSureToDelete"))
-    .then(async (r: any) => {
-      nuxtApp.$openLoading();
-      await projectStore
-        .acInsertProjectManager({
-          id: item.ID,
-          action: utilStore.getActnoCode.DELETE,
-        })
-        .then(async (result: ResponseModel) => {
-          nuxtApp.$closeLoading();
-          if (result.ERROR_CODE == "00") {
-            await onLoadProjectManager();
-            nuxtApp.$openAlert(
-              "S",
-              result.ERROR_CODE + ": " + result.ERROR_DESC
-            );
-          } else {
-            nuxtApp.$openAlert(
-              "E",
-              result.ERROR_CODE + ": " + result.ERROR_DESC
-            );
-          }
-        });
-
-      nuxtApp.$closeLoading();
-    })
-    .catch((c: any) => {});
-};
+  item.value = projectStore.getProjectList.find((el) => el.PRO_ID == route.params.id);
+  if (!item.value) {
+    nuxtApp.$openAlert("E", nuxtApp.$t("noProjectInfo")).then(() => nuxtApp.$router.push("/project"));
+    return;
+  }
+  await nextTick();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  for (const e of HAND_EVENTS) window.addEventListener(e, unpin, { passive: true });
+  pickSection();
+  const hash = route.hash?.slice(1);
+  if (hash && document.getElementById(hash)) goTo(hash);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener("scroll", onScroll);
+  for (const e of HAND_EVENTS) window.removeEventListener(e, unpin);
+  if (frame) cancelAnimationFrame(frame);
+});
 </script>
+
+<style scoped>
+.detail-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: var(--font-size-root);
+  color: var(--color-text-subtle);
+  text-decoration: none;
+}
+.detail-page__back:hover {
+  color: var(--color-primary);
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+.detail-head__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: rgb(var(--v-theme-primary), 0.1);
+  color: var(--color-primary);
+}
+.detail-head__text {
+  min-width: 0;
+}
+.detail-head__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.detail-head__title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text-strong);
+}
+.detail-head__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  padding: 1px 7px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+}
+.detail-head__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--color-text-strong);
+}
+.detail-head__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.detail-head__en {
+  color: var(--color-text-subtle);
+}
+.detail-head__open {
+  border-color: var(--color-line-strong);
+  color: var(--color-text-strong);
+}
+.detail-head__btn-icon {
+  color: inherit;
+}
+.detail-head__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.detail-body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.detail-toc {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.detail-toc__label {
+  padding: 0 12px 6px;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: var(--color-text-subtle);
+}
+.detail-toc__label--gap {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line);
+}
+.detail-toc__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--color-text-subtle);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.detail-toc__item:hover {
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+}
+.detail-toc__item--on {
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.detail-toc__item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.detail-toc__item--link {
+  color: var(--color-text-strong);
+}
+.detail-toc__icon {
+  color: var(--color-text-subtle);
+}
+.detail-toc__count {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-page);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  text-align: center;
+  color: var(--color-text-subtle);
+}
+
+.detail-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.overview__cell {
+  padding: 14px 18px;
+  border-right: 1px solid var(--color-line);
+  min-width: 0;
+}
+.overview__cell:last-child {
+  border-right: 0;
+}
+.overview__cell--wide {
+  grid-column: span 2;
+}
+.overview dt {
+  font-size: var(--font-size-small);
+  color: var(--color-text-subtle);
+  margin-bottom: 4px;
+}
+.overview dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.overview__icon {
+  color: var(--color-text-subtle);
+}
+.overview__link {
+  color: var(--color-primary);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.overview__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 959px) {
+  .detail-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .detail-toc {
+    top: 64px;
+    z-index: 2;
+    flex-direction: row;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 8px 16px;
+    background: var(--color-surface-page);
+    border-bottom: 1px solid var(--color-line);
+    scrollbar-width: none;
+  }
+  .detail-toc__label {
+    display: none;
+  }
+  .detail-toc__item {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .detail-toc__label--gap + .detail-toc__item {
+    margin-left: 12px;
+  }
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview__cell {
+    border-bottom: 1px solid var(--color-line);
+  }
+}
+@media (max-width: 599px) {
+  .detail-head {
+    flex-wrap: wrap;
+  }
+  .detail-head__title {
+    font-size: 20px;
+  }
+  .detail-head__actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  .detail-head__actions > * {
+    flex: 1;
+  }
+}
+</style>

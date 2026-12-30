@@ -42,6 +42,9 @@ const RULES: Record<string, Rule> = {
   "GET /api/project/info": {},
   "GET /api/project/group": {},
   "GET /api/project/manager": {},
+  "GET /api/project/deploy": { roles: ADMIN_DEV },
+  "GET /api/project/unit": { roles: ADMIN_DEV },
+  "GET /api/project/mine": { actor: "user_name" },
   "GET /api/passcode/type": {},
   "GET /api/menu": {},
   "GET /api/menu/role": {},
@@ -53,6 +56,8 @@ const RULES: Record<string, Rule> = {
 
   "POST /api/project/info": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/manager": { roles: ADMIN_DEV, actor: "user" },
+  "POST /api/project/deploy": { roles: ADMIN_DEV, actor: "user" },
+  "POST /api/project/unit": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/group": { menu: "/manage/group", actor: "user" },
   "POST /api/role": { roles: ADMIN_DEV, actor: "user", own: true },
   "POST /api/role/user": { roles: ADMIN_DEV, own: true },

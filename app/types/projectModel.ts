@@ -16,6 +16,35 @@ export interface ProjectListModel {
   GROUP_ORDER: number;
 }
 
+export interface ProjectDeployModel {
+  ID: number;
+  PRO_ID: string;
+  DEPLOY_TYPE: string;
+  ENV: string;
+  SERVER: string | null;
+  PORT: string | null;
+  PROTOCOL: string | null;
+  URL: string | null;
+  VERSION: string | null;
+  NOTE: string | null;
+  STATUS: string;
+  CREATED_BY: string;
+  CREATED_AT: string;
+  MODIFIED_BY: string | null;
+  MODIFIED_AT: string | null;
+}
+
+export interface ProjectUnitModel {
+  ID: number;
+  PRO_ID: string;
+  UNIT_TYPE: "BRANCH" | "SECTION" | "TEAM" | "USER";
+  UNIT_ID: string;
+  UNIT_NAME: string | null;
+  UNIT_NAME_EN: string | null;
+  CREATED_BY: string;
+  CREATED_AT: string;
+}
+
 export interface ProjectGroupModel {
   GROUP_ID: number;
   GROUP_NAME: string;

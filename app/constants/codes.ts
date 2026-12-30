@@ -17,6 +17,23 @@ export const PROTOCOL_CODE = {
   HTTP: "HTTP",
 };
 
+// Where a system is deployed (PROJECT_DEPLOY.DEPLOY_TYPE / ENV)
+export const DEPLOY_TYPES: CodeAndTextModel[] = [
+  { CODE: "UI", TEXT: "UI", CLASS: "", ICON: "material-symbols:web-outline-rounded" },
+  { CODE: "API", TEXT: "API", CLASS: "", ICON: "mdi:api" },
+  { CODE: "DB", TEXT: "Database", CLASS: "", ICON: "material-symbols:database-outline" },
+  { CODE: "ANDROID", TEXT: "Android", CLASS: "", ICON: "material-symbols:android" },
+  { CODE: "IOS", TEXT: "iOS", CLASS: "", ICON: "ic:baseline-apple" },
+  { CODE: "OTHER", TEXT: "Other", CLASS: "", ICON: "material-symbols:deployed-code-outline" },
+];
+export const MOBILE_DEPLOY_TYPES = ["ANDROID", "IOS"];
+
+export const DEPLOY_ENVS: CodeAndTextModel[] = [
+  { CODE: "PROD", TEXT: "PROD", CLASS: "text-success" },
+  { CODE: "UAT", TEXT: "UAT", CLASS: "text-warning" },
+  { CODE: "DEV", TEXT: "DEV", CLASS: "text-info" },
+];
+
 export const PROJECT_TYPES: CodeAndTextModel[] = [
   { CODE: "W", TEXT: "Website", CLASS: "text-info", ICON: "gg:website" },
   { CODE: "A", TEXT: "Mobile App", CLASS: "text-warning", ICON: "carbon:application-mobile" },

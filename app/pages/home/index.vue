@@ -98,7 +98,7 @@ onMounted(async () => {
   nuxtApp.$openLoading();
   try {
     await projectStore.acGetProjectGroup({ status: "A" });
-    await projectStore.acGetProjectList({ status: "", type: "W" });
+    await projectStore.acGetMyProjects({ type: "W" });
     await projectStore.acGetProjectManger({ status: "A", project_id: "" });
   } finally {
     loaded.value = true;
