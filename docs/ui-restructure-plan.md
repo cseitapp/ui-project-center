@@ -51,5 +51,10 @@ app/
   `tests/components.test.mjs` fails when a tag names a missing component. PageHeader and
   DataTable move to phase 3, where the split pages first use them; `base/code-to-text`
   already serves as the status chip.
+- Phase 3 done (2026-12-30): employee details 1833 → 490 lines (dialogs in `org/`, data
+  shaping in `utils/org.ts`), project menu 1043 → 304 (`menu/`), project user 798 → 239
+  (`project/`). New shared parts: `base/avatar`, `base/delete-button`,
+  `base/table-toolbar`; `base/dialog-card` takes width, flat, max-height. The other table
+  pages move onto `base/table-toolbar` in phase 4.
 
 Not in scope: page URLs, layout names, `server/` (token handling), replacing moment.
