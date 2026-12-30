@@ -1,5 +1,3 @@
-const nuxtApp: any = useNuxtApp();
-
 export const usePasscodeStore = defineStore("passcode", {
   state: () => ({
     passcodeList: [] as PasscodeInfoModel[],
@@ -10,207 +8,30 @@ export const usePasscodeStore = defineStore("passcode", {
     getPasscodeTypeList: (state): PasscodeTypeModel[] => state.passcodeTypeList,
   },
   actions: {
-    acGetPasscodeList(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/passcode/list",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.passcodeList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.passcodeList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetPasscodeList(body: Object | null) {
+      const result = await passcodeService.list(body);
+      this.passcodeList = dataOf(result);
+      return result;
     },
-    acGetPasscodeType(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/passcode/type",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.passcodeTypeList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.passcodeTypeList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetPasscodeType(body: Object | null) {
+      const result = await passcodeService.types(body);
+      this.passcodeTypeList = dataOf(result);
+      return result;
     },
     acCreatePasscode(body: Object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/passcode",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return passcodeService.create(body);
     },
     acInsertUpdatePasscode(body: Object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/passcode/update",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return passcodeService.save(body);
     },
     acChangePasscode(body: Object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/passcode/change",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return passcodeService.change(body);
     },
     acResetPasscode(body: Object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/passcode/reset",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return passcodeService.reset(body);
     },
     acUnlockPasscode(body: Object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/passcode/unlock",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return passcodeService.unlock(body);
     },
   },
 });

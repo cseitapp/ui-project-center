@@ -4,7 +4,7 @@ import { createJiti } from "jiti";
 import { createPinia, defineStore, setActivePinia } from "pinia";
 
 globalThis.defineStore = defineStore;
-globalThis.useNuxtApp = () => ({ $env: { serverProjectCenter: "/api/projectCenter" } });
+globalThis.appContext = () => ({ $env: { serverProjectCenter: "/api/projectCenter" } });
 globalThis.ResponseModelConvert = { toResponseModel: () => true };
 const jiti = createJiti(import.meta.url);
 const { useLoginStore } = await jiti.import("../app/stores/login.ts");

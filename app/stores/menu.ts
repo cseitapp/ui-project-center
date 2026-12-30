@@ -1,6 +1,9 @@
 // @ts-ignore
 import CryptoJS from "crypto-js";
-const nuxtApp: any = useNuxtApp();
+
+// The signed-in user's menus are kept encrypted in localStorage, so the menu middleware
+// can check a page without calling the API
+const menuKey = (): string => appContext().$env.menukey;
 
 export const useMenuStore = defineStore("menu", {
   state: () => ({
@@ -11,186 +14,42 @@ export const useMenuStore = defineStore("menu", {
   getters: {
     getMenuList: (state): MenuModel[] => state.menuList,
     getAllMenuList: (state): AllMenuModel[] => state.allMenuList,
-    getMenuStatus: (): CodeAndTextModel[] => [
-      { CODE: "1", TEXT: nuxtApp.$t("Active"), CLASS: "text-success" },
-      { CODE: "0", TEXT: nuxtApp.$t("Unactive"), CLASS: "text-error" },
-    ],
+    getMenuStatus: (): CodeAndTextModel[] => activeNumberStatuses(),
   },
   actions: {
-    acGetLoginMenuList(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/menu/role",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.menuList = [];
-
-                if (result.ERROR_CODE == "00") {
-                  this.menuList = result.DATA;
-
-                  ///SAVE TO LOCALSTORAGE
-                  var ciphertext = await CryptoJS.AES.encrypt(
-                    JSON.stringify(result.DATA),
-                    nuxtApp.$env.menukey
-                  ).toString();
-                  localStorage.setItem(nuxtApp.$env.menukey, ciphertext);
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetLoginMenuList(body: object) {
+      const result = await menuService.roleMenus(body);
+      this.menuList = dataOf(result);
+      if (result.ERROR_CODE == "00") {
+        const ciphertext = CryptoJS.AES.encrypt(JSON.stringify(result.DATA), menuKey()).toString();
+        localStorage.setItem(menuKey(), ciphertext);
+      }
+      return result;
     },
-    acGetRoleMenuList(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/menu/role",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.roleMenuList = [];
-
-                if (result.ERROR_CODE == "00") {
-                  this.roleMenuList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetRoleMenuList(body: object) {
+      const result = await menuService.roleMenus(body);
+      this.roleMenuList = dataOf(result);
+      return result;
+    },
+    async acGetAllMenuList(body: object) {
+      const result = await menuService.list(body);
+      this.allMenuList = dataOf(result);
+      return result;
     },
 
-    acGetAllMenuList(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/menu",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.allMenuList = [];
-
-                if (result.ERROR_CODE == "00") {
-                  this.allMenuList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
-    },
-
-    async acGetLocalMenu() {
-      const menu = await localStorage.getItem(nuxtApp.$env.menukey);
+    acGetLocalMenu() {
+      const menu = localStorage.getItem(menuKey());
       if (menu) {
-        var bytes = await CryptoJS.AES.decrypt(menu, nuxtApp.$env.menukey);
-        var originalText = await bytes.toString(CryptoJS.enc.Utf8);
-        this.menuList = JSON.parse(originalText);
-      } else {
-        this.menuList;
+        const bytes = CryptoJS.AES.decrypt(menu, menuKey());
+        this.menuList = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
       }
     },
 
-
     acInsertMenu(body: Object) {
-
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/menu",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return menuService.save(body);
     },
     acInsertMenuRole(body: Object) {
-
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/menu/role",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return menuService.saveRoleMenu(body);
     },
   },
 });

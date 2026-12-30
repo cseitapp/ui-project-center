@@ -1,7 +1,6 @@
 interface State {
   user: LoginModel | null;
 }
-const nuxtApp: any = useNuxtApp();
 
 export const useLoginStore = defineStore("login", {
   state: (): State => ({ user: null }),
@@ -15,7 +14,7 @@ export const useLoginStore = defineStore("login", {
   actions: {
     async loginSystem(body: object) {
       const result = await $fetch<ResponseModel>(
-        nuxtApp.$env.serverProjectCenter + "/login",
+        appContext().$env.serverProjectCenter + "/login",
         { method: "POST", body },
       );
       this.user = result.ERROR_CODE === "00" ? result.DATA[0] : null;
@@ -33,7 +32,7 @@ export const useLoginStore = defineStore("login", {
     },
 
     async logOutSystem() {
-      await $fetch(nuxtApp.$env.serverProjectCenter + "/logout", {
+      await $fetch(appContext().$env.serverProjectCenter + "/logout", {
         method: "POST",
         body: {},
       });

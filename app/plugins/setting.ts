@@ -14,10 +14,6 @@ export default defineNuxtPlugin((nuxtApp: any) => {
       return moment(String(a)).format(format);
     }
   });
-  nuxtApp.provide("stringToDate", (value: string, format: string) => {
-    var momentDate = moment(value, format);
-    return momentDate.toDate();
-  });
   nuxtApp.provide(
     "getDateList",
     (start: string, end: string, format: string) => {
@@ -42,43 +38,6 @@ export default defineNuxtPlugin((nuxtApp: any) => {
     }
   );
 
-  nuxtApp.provide("getIdFormDate", () => {
-    var date = new Date();
-    var id =
-      date.getFullYear().toString() +
-      (date.getMonth() + 1).toString().padStart(2, "0") +
-      date.getDate().toString().padStart(2, "0") +
-      date.getHours().toString().padStart(2, "0") +
-      date.getMinutes().toString().padStart(2, "0") +
-      date.getSeconds().toString().padStart(2, "0") +
-      date.getMilliseconds().toString();
-    return id;
-  });
-  nuxtApp.provide("formateAmount", (value: string) => {
-    value = value + ",";
-    value = value.replace(/,/g, "");
-    let val = (Number(value) / 1).toFixed(0).replace(",", ".");
-    return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  });
-
-  nuxtApp.provide("IsImageFile", (filename: string) => {
-    // get file extension
-    const img = ["png", "jpg", "jpeg"];
-    const word = ["doc"];
-    const pdf = ["pdf"];
-    var value = "I";
-
-    const extension: any = filename.split(".").pop();
-    if (img.includes(extension)) {
-      value = "I";
-    } else if (word.includes(extension)) {
-      value = "W";
-    } else if (pdf.includes(extension)) {
-      value = "P";
-    }
-    return value;
-  });
-
   nuxtApp.provide("profilePath", (filename: String|null,) => {
     const r = '/api/image/profile/'+encodeURIComponent(String(filename));
     return r;
@@ -89,9 +48,6 @@ export default defineNuxtPlugin((nuxtApp: any) => {
     return r;
   });
 
-  nuxtApp.provide("getImgUrl", (picture: string) => {
-    return nuxtApp.$env.picPath + "/" + picture;
-  });
   nuxtApp.provide("getFilePath", (path: string) => {
     return nuxtApp.$env.filePath + path;
   });

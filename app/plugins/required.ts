@@ -10,12 +10,6 @@ export default defineNuxtPlugin((nuxtApp) => {
       selectionRule: (v: any) => (v ? true : "ກະລຸນາເລືອກຂໍ້ມູນ"),
       countMinRule: (v: any, min: number) =>
         (v && v.length >= min) || `ຕົວອັກສອນ ຕ້ອງຫຼາຍກວ່າ ${min} ຕົວອັກສອນ`,
-      countMinMaxRule: (v: any, min: number, max: number) =>
-        (v && v.length >= min && v.length < max) ||
-        `ຕົວອັກສອນ ຕ້ອງຫຼາຍກວ່າ ${min} ຫຼື ນ້ອຍກວ່າ ${max}  ຕົວອັກສອນ`,
-      textFieldScoreRule: (v: any, min: number, max: number) =>
-        (v && Number(v) >= min && Number(v) <= max) ||
-        `ຄະແນນ > ${min} ແລະ <= ${max}  ຄະແນນ`,
     },
   };
 });

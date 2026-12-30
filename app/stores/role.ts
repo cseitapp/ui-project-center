@@ -1,5 +1,3 @@
-const nuxtApp: any = useNuxtApp();
-
 export const useRoleStore = defineStore("roles", {
   state: () => ({
     roleList: [] as RoleModel[],
@@ -10,125 +8,21 @@ export const useRoleStore = defineStore("roles", {
     getUserRoleList: (state): UserRoleModel[] => state.userRoleList,
   },
   actions: {
-    acGetRoleList(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/role",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.roleList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.roleList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetRoleList(body: Object | null) {
+      const result = await roleService.list(body);
+      this.roleList = dataOf(result);
+      return result;
     },
-
     acInsertRole(body: Object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/role",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return roleService.save(body);
     },
-    acGetRoleDetailList(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/role/Detail",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.userRoleList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.userRoleList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetRoleDetailList(body: Object | null) {
+      const result = await roleService.details(body);
+      this.userRoleList = dataOf(result);
+      return result;
     },
-
     acInsertUserRole(body: Object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/role/user",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return roleService.saveUserRole(body);
     },
   },
 });

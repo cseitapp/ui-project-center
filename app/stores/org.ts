@@ -1,11 +1,9 @@
-const nuxtApp: any = useNuxtApp();
-
 export const useOrgStore = defineStore("org", {
   state: () => ({
     branchList: [] as BranchModel[],
     sectionList: [] as SectionModel[],
     teamList: [] as TeamModel[],
-    orgList: [],
+    orgList: [] as any[],
     positionList: [] as PositionModel[],
     directorSectionList: [] as any,
     orgManagementGroup: [] as EmployeeModel[],
@@ -24,273 +22,45 @@ export const useOrgStore = defineStore("org", {
     getOrgManagementList: (state) => state.orgManagementList,
   },
   actions: {
-    acGetBranchList(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          //   const loginStore = useLoginStore();
-
-          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/branch",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.branchList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.branchList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetBranchList(body: object) {
+      const result = await orgService.branches(body);
+      this.branchList = dataOf(result);
+      return result;
     },
-    acGetSectionList(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          //   const loginStore = useLoginStore();
-
-          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/section",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.sectionList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.sectionList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetSectionList(body: object) {
+      const result = await orgService.sections(body);
+      this.sectionList = dataOf(result);
+      return result;
     },
-    acGetTeamList(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          //   const loginStore = useLoginStore();
-
-          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/team",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.teamList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.teamList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetTeamList(body: object) {
+      const result = await orgService.teams(body);
+      this.teamList = dataOf(result);
+      return result;
     },
-    acGetOrganizationList(body: any) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          //   const loginStore = useLoginStore();
-
-          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/organization",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.orgList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.orgList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetOrganizationList(body: any) {
+      const result = await orgService.organizations(body);
+      this.orgList = dataOf(result);
+      return result;
     },
-
-    acGetPositionList(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/position",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.positionList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.positionList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetPositionList(body: object) {
+      const result = await orgService.positions(body);
+      this.positionList = dataOf(result);
+      return result;
     },
-
-    acGetOrgManagementGroup(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/org/management",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.orgManagementGroup = [];
-
-                if (result.ERROR_CODE == "00") {
-                  if (result.DATA.length > 0) {
-                    this.orgManagementGroup = result.DATA;
-                  }
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetOrgManagementGroup(body: object) {
+      const result = await orgService.managementGroup(body);
+      this.orgManagementGroup = dataOf(result);
+      return result;
     },
-
-    acGetOrgManagementDetail(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/org/management/detail",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.orgManagementDetail = [];
-
-                if (result.ERROR_CODE == "00") {
-                  if (result.DATA.length > 0) {
-                    this.orgManagementDetail = result.DATA;
-                  }
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetOrgManagementDetail(body: object) {
+      const result = await orgService.managementDetail(body);
+      this.orgManagementDetail = dataOf(result);
+      return result;
     },
-    acGetOrgManagementList(body: object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/org/management/list",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.orgManagementList = [];
-
-                if (result.ERROR_CODE == "00") {
-                  if (result.DATA.length > 0) {
-                    this.orgManagementList = result.DATA;
-                  }
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetOrgManagementList(body: object) {
+      const result = await orgService.managementList(body);
+      this.orgManagementList = dataOf(result);
+      return result;
     },
 
     // Saves one by one and stops at the first refusal, whose result it returns
@@ -303,32 +73,7 @@ export const useOrgStore = defineStore("org", {
       return result;
     },
     acInsertOrgManagement(body: Object) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/org/management",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return orgService.saveManagement(body);
     },
   },
 });

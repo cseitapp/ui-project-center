@@ -18,5 +18,4 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.provide("t", nuxtApp.vueApp.config.globalProperties.$t);
   nuxtApp.provide("i18n", nuxtApp.vueApp.config.globalProperties.$i18n);
 
-  nuxtApp.provide("hello", (name: any) => `Hello ${name}!`);
 });

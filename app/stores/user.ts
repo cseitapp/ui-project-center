@@ -1,5 +1,3 @@
-const nuxtApp: any = useNuxtApp();
-
 export const useUserStore = defineStore("user", {
   state: () => ({
     userLoginList: [] as UserLoginModel[],
@@ -8,176 +6,25 @@ export const useUserStore = defineStore("user", {
     getUserLoginList: (state): UserLoginModel[] => state.userLoginList,
   },
   actions: {
-    acGetUserLoginList(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "GET",
-            params: {
-              path: "/api/user/login",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-                this.userLoginList = [];
-                if (result.ERROR_CODE == "00") {
-                  this.userLoginList = result.DATA;
-                }
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+    async acGetUserLoginList(body: Object | null) {
+      const result = await userService.logins(body);
+      this.userLoginList = dataOf(result);
+      return result;
     },
     acInsertUpdateUserLoginList(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/user/login",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return userService.saveLogin(body);
     },
     acUnlockUserLogin(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/login/unlock",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return userService.unlock(body);
     },
     acResetPasswordUserLogin(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "PUT",
-            body: {
-              path: "/api/login/password/reset",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return userService.resetPassword(body);
     },
     acChangePasswordUserLogin(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "PUT",
-            body: {
-              path: "/api/login/password/change",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return userService.changePassword(body);
     },
     acResetDeviceCode(body: Object | null) {
-      return new Promise(
-        async (
-          resolve: (val: ResponseModel) => any,
-          reject: (val: string) => any
-        ) => {
-          await nuxtApp.$apiFetch(nuxtApp.$env.serverProjectCenter, {
-            method: "POST",
-            body: {
-              path: "/api/login/device/reset",
-              body: body,
-            },
-          })
-            .then(async (result: any) => {
-              try {
-                ResponseModelConvert.toResponseModel(JSON.stringify(result));
-
-                resolve(result);
-              } catch (error) {
-                reject(nuxtApp.$t("somthingWrong"));
-              }
-            })
-            .catch((err) => {
-              reject(err.message);
-            });
-        }
-      );
+      return userService.resetDevice(body);
     },
   },
 });
