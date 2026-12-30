@@ -11,7 +11,6 @@ const runtime = {
   projectCenterPath: "https://project-center.test.invalid",
   projectCenterApiKey: "test-api-key",
   projectID: "COMMUNITY",
-  filePath: "https://files.test.invalid/uploads",
 };
 globalThis.useRuntimeConfig = () => runtime;
 const jiti = createJiti(import.meta.url);
@@ -26,6 +25,7 @@ const router = h3.createRouter()
   .get("/proxy", await load("api/projectCenter/.get.ts"))
   .post("/proxy", await load("api/projectCenter/.post.ts"))
   .put("/proxy", await load("api/projectCenter/.put.ts"))
+  .get("/file/download", await load("api/file/download.get.ts"))
   .get("/image/menu", await load("api/image/menu/.get.ts"))
   .get("/image/profile/:name", await load("api/image/profile/[name].get.ts"))
   .get("/image/icon/:name", await load("api/image/icon/[name].get.ts"));
@@ -345,8 +345,10 @@ test("images come only from their own folder", async () => {
   const urls = [];
   const get$fetch = globalThis.$fetch;
   globalThis.$fetch = async (url, options) => {
-    if (!url.startsWith(runtime.filePath)) return get$fetch(url, options);
-    urls.push(url.slice(runtime.filePath.length));
+    if (url !== runtime.projectCenterPath + "/api/files/download") return get$fetch(url, options);
+    assert.match(options.headers.Authorization, /^Bearer h\./);
+    assert.equal(options.headers["x-api-key"], "test-api-key");
+    urls.push(options.params.path);
     return new Blob(["image"], { type: "image/png" });
   };
   for (const path of [
@@ -356,7 +358,7 @@ test("images come only from their own folder", async () => {
   ]) {
     assert.equal((await request(path, { cookie })).status, 200, path);
   }
-  assert.deepEqual(urls, ["/PR0001/MENU/9/a%20%231%2B%25.png", "/PROFILE/a.jpg", "/COMMUNITY/FILE_ICON/pdf.png"]);
+  assert.deepEqual(urls, ["/PR0001/MENU/9/a #1+%.png", "/PROFILE/a.jpg", "/COMMUNITY/FILE_ICON/pdf.png"]);
 
   urls.length = 0;
   for (const path of [
@@ -407,4 +409,45 @@ test("an object in place of a value is refused", async () => {
   const body = { path: "/api/role/user", body: { role_id: { val: 5 }, action: "INSERT" } };
   assert.equal((await request("/proxy", { method: "POST", cookie, body })).status, 403);
   assert.equal(calls.length, 0);
+});
+
+test("documents come through the API with the user's token", async () => {
+  assert.equal((await request("/file/download?path=/COMMUNITY/GUIDELINE/a.pdf")).status, 401);
+  assert.equal(calls.length, 0);
+
+  const cookie = await login();
+  let file;
+  const asked = [];
+  globalThis.$fetch = async (url, options) => {
+    asked.push({ url, path: options.params.path, auth: options.headers.Authorization });
+    return file;
+  };
+  const open = (path) => request("/file/download?path=" + encodeURIComponent(path), { cookie });
+
+  file = new Blob(["%PDF"], { type: "application/pdf" });
+  let response = await open("/COMMUNITY/GUIDELINE/ຄູ່ມື #1.pdf");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-disposition"), null);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.deepEqual(asked.map(({ url, path }) => ({ url, path })), [
+    { url: runtime.projectCenterPath + "/api/files/download", path: "/COMMUNITY/GUIDELINE/ຄູ່ມື #1.pdf" },
+  ]);
+  assert.match(asked[0].auth, /^Bearer h\./);
+
+  // A page that could run a script is saved, never opened
+  file = new Blob(["<script>1</script>"], { type: "text/html" });
+  response = await open("/COMMUNITY/GUIDELINE/a.html");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-disposition"), /^attachment; filename\*=UTF-8''a\.html$/);
+  assert.match(response.headers.get("content-security-policy"), /sandbox/);
+
+  // The API answers a missing file with JSON
+  file = new Blob([JSON.stringify({ ERROR_CODE: "DLF", ERROR_DESC: "File not found", DATA: [] })], { type: "application/json" });
+  assert.equal((await open("/COMMUNITY/GUIDELINE/none.pdf")).status, 404);
+
+  asked.length = 0;
+  for (const path of ["", "/", "/COMMUNITY/../PROFILE/a.jpg", "/COMMUNITY/a\\..\\b.pdf"]) {
+    assert.equal((await open(path)).status, 400, path);
+  }
+  assert.deepEqual(asked, []);
 });

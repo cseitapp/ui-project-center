@@ -14,7 +14,6 @@ const runtime = {
   projectCenterPath: "https://project-center.test.invalid",
   projectCenterApiKey: "test-api-key",
   projectID: "COMMUNITY",
-  filePath: "https://files.test.invalid/uploads",
 };
 globalThis.useRuntimeConfig = () => runtime;
 const jiti = createJiti(import.meta.url);

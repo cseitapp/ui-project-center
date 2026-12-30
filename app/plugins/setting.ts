@@ -48,9 +48,6 @@ export default defineNuxtPlugin((nuxtApp: any) => {
     return r;
   });
 
-  nuxtApp.provide("getFilePath", (path: string) => {
-    return nuxtApp.$env.filePath + path;
-  });
   nuxtApp.provide("convertFileSize", (size: number) => {
     var i = size == 0 ? 0 : Math.floor(Math.log(size) / Math.log(1024));
     return (

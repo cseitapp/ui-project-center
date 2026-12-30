@@ -1,13 +1,13 @@
 import { createError, setHeader, type H3Event } from "h3";
-import fetchData from "./fetchData";
+import { downloadFile } from "./downloadFile";
 import isSendError from "./isSendError";
 
-// Passes an image of the file server on to the browser. Only images: an uploaded HTML page
-// would run here with the rights of whoever opens it. An SVG can hold a script too, which
-// the policy below stops when it is opened as a page.
-export default async function sendImage(event: H3Event, url: string) {
+// Passes an image of the file server on to the browser; call after isAuth(event). Only
+// images: an uploaded HTML page would run here with the rights of whoever opens it. An
+// SVG can hold a script too, which the policy below stops when it is opened as a page.
+export default async function sendImage(event: H3Event, path: string) {
   try {
-    const file: any = await fetchData(url, { method: "GET", headers: {} });
+    const file: any = await downloadFile(event, path);
     if (!(file instanceof Blob) || !file.type.toLowerCase().startsWith("image/")) {
       throw createError({ statusCode: 415, statusMessage: "Not an image" });
     }

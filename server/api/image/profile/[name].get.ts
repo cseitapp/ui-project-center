@@ -1,11 +1,11 @@
-import fileUrl from "../../../utils/fileUrl";
+import { filePath } from "../../../utils/downloadFile";
 import isAuth from "../../../utils/isAuth";
 import sendImage from "../../../utils/sendImage";
 
 export default defineEventHandler(async (event) => {
   await isAuth(event);
 
-  const url = fileUrl("PROFILE", getRouterParam(event, "name", { decode: true }) ?? "");
+  const path = filePath("PROFILE", getRouterParam(event, "name", { decode: true }) ?? "");
 
-  return sendImage(event, url);
+  return sendImage(event, path);
 });

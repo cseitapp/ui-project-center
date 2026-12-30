@@ -50,7 +50,6 @@ export default defineNuxtConfig({
     projectCenterPath: process.env.PROJECT_CENTER_PATH,
     projectCenterApiKey: process.env.PROJECT_CENTER_X_API_KEY,
     projectID: process.env.PROJECT_ID,
-    filePath: process.env.FILE_PATH,
     picPath: process.env.PIC_PATH,
     //key
     authUserKey: process.env.AUTH_USER_KEY,
@@ -64,7 +63,6 @@ export default defineNuxtConfig({
 
     public: {
       clientVersion: pkg.version,
-      filePath: process.env.FILE_PATH,
       projectID: process.env.PROJECT_ID,
       //server
       serverProjectCenter: "/api/projectCenter",

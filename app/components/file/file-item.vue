@@ -43,10 +43,9 @@ const fileIcon = (name: string) => {
   const src = "/api/image/icon/" + encodeURIComponent(name.split(".").pop() ?? "") + ".png";
   return src;
 };
-const fileLocation = (name: string) => {
-  const src = nuxtApp.$getFilePath(props.filePath + "/" + encodeURIComponent(name));
-  return src;
-};
+// Through the UI server, which fetches it from the API with the user's token
+const fileLocation = (name: string) =>
+  "/api/file/download?path=" + encodeURIComponent(props.filePath + "/" + name);
 const onOpenFile = () => {
   const url = fileLocation(file.value.name);
   window.open(url, "_blank")?.focus();

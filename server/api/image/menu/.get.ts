@@ -1,4 +1,4 @@
-import fileUrl from "../../../utils/fileUrl";
+import { filePath } from "../../../utils/downloadFile";
 import isAuth from "../../../utils/isAuth";
 import sendImage from "../../../utils/sendImage";
 
@@ -10,7 +10,6 @@ export default defineEventHandler(async (event) => {
   if (parts.length < 3 || parts[1] !== "MENU") {
     throw createError({ statusCode: 400, statusMessage: "Invalid path" });
   }
-  const url = fileUrl(...parts);
 
-  return sendImage(event, url);
+  return sendImage(event, filePath(...parts));
 });
