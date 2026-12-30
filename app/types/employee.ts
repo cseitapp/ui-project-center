@@ -25,6 +25,7 @@ export interface EmployeeModel {
     SEC_RADIUS: any
     BRANCH_ID: number
     BR_NAME: string
+    BR_NAME_EN?: string
     BR_LATITUDE: number
     BR_LONGITUDE: number
     BR_RADIUS: number
