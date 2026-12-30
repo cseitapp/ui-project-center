@@ -37,7 +37,7 @@
                 <v-card-title>
                   <v-row class="ma-0" :align="'center'">
                     <div>
-                      <code-to-text
+                      <base-code-to-text
                         v-if="pro.PRO_STATUS != 'A'"
                         :data="
                           utilStore.acGetCodetoText(
@@ -46,7 +46,7 @@
                           )
                         "
                         class="mr-2 text-second"
-                      ></code-to-text>
+                      ></base-code-to-text>
                     </div>
                     <v-spacer></v-spacer>
                     <v-menu :close-on-content-click="false">
@@ -109,14 +109,14 @@
                                 >
                               </td>
                               <td>
-                                <code-to-text
+                                <base-code-to-text
                                   :data="
                                     utilStore.acGetCodetoText(
                                       projectStore.getProjectType,
                                       pro?.PRO_TYPE
                                     )
                                   "
-                                ></code-to-text>
+                                ></base-code-to-text>
                               </td>
                             </tr>
                             <tr>
@@ -138,13 +138,13 @@
                                 >
                               </td>
                               <td>
-                                <code-to-text
+                                <base-code-to-text
                                   :data="
                                     utilStore.acGetActiveUnactiveStatus(
                                       pro?.PRO_STATUS
                                     )
                                   "
-                                ></code-to-text>
+                                ></base-code-to-text>
                               </td>
                             </tr>
                           </v-table>
@@ -157,7 +157,7 @@
                             "
                             class="text-center"
                           >
-                            <no-data></no-data>
+                            <base-no-data></base-no-data>
                           </div>
                           <div
                             v-else
@@ -167,11 +167,11 @@
                             )"
                           >
                             <v-row class="ma-0">
-                              <util-image-profile
+                              <base-image-profile
                                 :picture="item.PICTURE ?? ''"
                                 :size="60"
                               >
-                              </util-image-profile>
+                              </base-image-profile>
                               <v-col>
                                 <p>{{ item.FULL_NAME_LA }}</p>
                                 <p class="text-secondary">
@@ -193,14 +193,14 @@
                                 >
                                   {{ "ເບີໂທ: " + item.MOBILE }}
                                 </p>
-                                <code-to-text
+                                <base-code-to-text
                                   :data="
                                     utilStore.acGetCodetoText(
                                       projectStore.getProjectManagerType,
                                       item.MN_TYPE
                                     )
                                   "
-                                ></code-to-text>
+                                ></base-code-to-text>
                               </v-col>
                             </v-row>
                           </div>

@@ -45,7 +45,7 @@
         </v-row>
       </template>
       <template v-slot:no-data>
-        <no-data></no-data>
+        <base-no-data></base-no-data>
       </template>
 
       <template v-slot:item.USER_NAME="{ item }: any">
@@ -57,7 +57,7 @@
       <template v-slot:item.USER_STATUS="{ item }: any">
         <v-menu open-on-hover>
           <template v-slot:activator="{ props }">
-            <code-to-text
+            <base-code-to-text
               v-bind="props"
               :data="
                 utilStore.acGetCodetoText(
@@ -65,7 +65,7 @@
                   item.USER_STATUS
                 )
               "
-            ></code-to-text>
+            ></base-code-to-text>
           </template>
           <v-card rounded="lg">
             <v-card-text>
@@ -158,15 +158,15 @@
               </v-btn>
             </template>
           </v-tooltip>
-          <pages-user-reset-password-modal
+          <user-reset-password-modal
             v-if="loginStore.isAdmin"
             :item="item"
             @on-success="onLoadUserLoginList"
-          ></pages-user-reset-password-modal>
-          <pages-user-change-password-modal
+          ></user-reset-password-modal>
+          <user-change-password-modal
             :item="item"
             @on-success="onLoadUserLoginList"
-          ></pages-user-change-password-modal>
+          ></user-change-password-modal>
 
           <v-tooltip text="Reset ເປັນລະຫັດຜ່ານເລີ່ມຕົ້ນ">
             <template v-slot:activator="{ props }">

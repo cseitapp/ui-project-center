@@ -79,7 +79,7 @@
           </v-row>
         </template>
         <template v-slot:no-data>
-          <no-data></no-data>
+          <base-no-data></base-no-data>
         </template>
 
         <template v-slot:item.ROLE_NAME_LA="{ item }: any">
@@ -419,7 +419,7 @@
                     </v-row>
                   </template>
                   <template v-slot:no-data>
-                    <no-data></no-data>
+                    <base-no-data></base-no-data>
                   </template>
 
                   <template v-slot:item.ROLE_NAME_LA="{ item }: any">

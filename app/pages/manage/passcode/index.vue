@@ -38,9 +38,9 @@
                 ></Icon
                 >{{ $t("addNew") }}</v-btn
               > -->
-              <pages-passcode-addnew-modal
+              <passcode-addnew-modal
                 @on-success="onLoadPasscodeList"
-              ></pages-passcode-addnew-modal>
+              ></passcode-addnew-modal>
             </v-row>
           </v-col>
           <v-col
@@ -60,7 +60,7 @@
         </v-row>
       </template>
       <template v-slot:no-data>
-        <no-data></no-data>
+        <base-no-data></base-no-data>
       </template>
 
       <template v-slot:item.PUREPOSE="{ item }: any">
@@ -72,7 +72,7 @@
       <template v-slot:item.PASSCODE_STATUS="{ item }: any">
         <v-menu open-on-hover>
           <template v-slot:activator="{ props }">
-            <code-to-text
+            <base-code-to-text
               v-bind="props"
               :data="
                 utilStore.acGetCodetoText(
@@ -80,7 +80,7 @@
                   item.PASSCODE_STATUS
                 )
               "
-            ></code-to-text>
+            ></base-code-to-text>
           </template>
           <v-card rounded="lg">
             <v-card-text>
@@ -127,10 +127,10 @@
               </v-btn>
             </template>
           </v-tooltip>
-          <pages-passcode-reset-modal :item="item"></pages-passcode-reset-modal>
-          <pages-passcode-change-modal
+          <passcode-reset-modal :item="item"></passcode-reset-modal>
+          <passcode-change-modal
             :item="item"
-          ></pages-passcode-change-modal>
+          ></passcode-change-modal>
           <v-tooltip
             :text="$t('Delete')"
             v-if="loginStore.isAdmin || loginStore.isDev"

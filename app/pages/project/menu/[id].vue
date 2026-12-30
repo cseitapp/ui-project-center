@@ -147,14 +147,14 @@
                     </v-col>
 
                     <div class="mx-3">
-                      <code-to-text
+                      <base-code-to-text
                         :data="
                           utilStore.acGetCodetoText(
                             menuStore.getMenuStatus,
                             item.ENABLE
                           )
                         "
-                      ></code-to-text>
+                      ></base-code-to-text>
                     </div>
                     <v-spacer></v-spacer>
                     <v-btn
@@ -181,11 +181,11 @@
             </div>
           </div>
           <div v-else class="text-center">
-            <no-data></no-data></div
+            <base-no-data></base-no-data></div
         ></v-tabs-window-item>
         <v-tabs-window-item :value="2">
           <div v-if="dataList.length <= 0" class="text-center">
-            <no-data></no-data>
+            <base-no-data></base-no-data>
           </div>
           <div v-else>
             <v-expansion-panels
@@ -298,14 +298,14 @@
                           </v-col>
 
                           <div class="mx-3">
-                            <code-to-text
+                            <base-code-to-text
                               :data="
                                 utilStore.acGetCodetoText(
                                   menuStore.getMenuStatus,
                                   item.ENABLE
                                 )
                               "
-                            ></code-to-text>
+                            ></base-code-to-text>
                           </div>
                           <v-spacer></v-spacer>
                           <v-btn
@@ -322,7 +322,7 @@
                     </div>
                   </div>
                   <div v-else class="text-center">
-                    <no-data></no-data>
+                    <base-no-data></base-no-data>
                   </div>
                 </v-expansion-panel-text>
               </v-expansion-panel>
@@ -597,14 +597,14 @@
                       </v-col>
 
                       <div class="mx-3">
-                        <code-to-text
+                        <base-code-to-text
                           :data="
                             utilStore.acGetCodetoText(
                               menuStore.getMenuStatus,
                               item.ENABLE
                             )
                           "
-                        ></code-to-text>
+                        ></base-code-to-text>
                       </div>
                       <v-spacer></v-spacer>
 
@@ -636,7 +636,7 @@
               </div>
             </div>
             <div v-else class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
           </v-card-text>
           <v-divider></v-divider>

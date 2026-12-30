@@ -57,7 +57,7 @@
         </v-row>
       </template>
       <template v-slot:no-data>
-        <no-data></no-data>
+        <base-no-data></base-no-data>
       </template>
 
       <template v-slot:item.ACTION="{ item }: any">
@@ -101,7 +101,7 @@
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" style="max-height: 75vh">
             <div v-if="employeeSearchList.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else class="mb-4">
               <v-row

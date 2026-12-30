@@ -1,6 +1,6 @@
 <template>
   <!-- <div v-if="menuList.length <= 0" class="text-center py-4">
-    <no-data></no-data>
+    <base-no-data></base-no-data>
   </div> -->
   <v-list v-model="menuSelected" density="compact" active-class="text-white">
     <v-list-item

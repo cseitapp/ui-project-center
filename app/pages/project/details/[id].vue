@@ -83,14 +83,14 @@
                     <span class="text-secondary mr-1">{{ $t("type") }}:</span>
                   </td>
                   <td>
-                    <code-to-text
+                    <base-code-to-text
                       :data="
                         utilStore.acGetCodetoText(
                           projectStore.getProjectType,
                           itemSelected?.PRO_TYPE
                         )
                       "
-                    ></code-to-text>
+                    ></base-code-to-text>
                   </td>
                 </tr>
                 <tr>
@@ -110,13 +110,13 @@
                     <span class="text-secondary mr-1">{{ $t("status") }}:</span>
                   </td>
                   <td>
-                    <code-to-text
+                    <base-code-to-text
                       :data="
                         utilStore.acGetActiveUnactiveStatus(
                           itemSelected?.PRO_STATUS
                         )
                       "
-                    ></code-to-text>
+                    ></base-code-to-text>
                   </td>
                 </tr>
               </v-table>
@@ -153,17 +153,17 @@
                     v-if="guidelineFileList.length <= 0"
                     class="text-center py-4"
                   >
-                    <no-data></no-data>
+                    <base-no-data></base-no-data>
                   </div>
                   <div v-else>
                     <v-row class="ma-0">
-                      <util-file-item
+                      <file-item
                         v-for="f in guidelineFileList"
                         :file-item="JSON.stringify(f)"
                         :file-path="guidelinePath"
                         :show-delete="loginStore.isAdmin || loginStore.isDev"
                         @on-delete-success="onLoadGuidelineFileList"
-                      ></util-file-item>
+                      ></file-item>
                     </v-row>
                   </div>
                 </div>
@@ -192,17 +192,17 @@
                     v-if="systemDocumnetList.length <= 0"
                     class="text-center py-4"
                   >
-                    <no-data></no-data>
+                    <base-no-data></base-no-data>
                   </div>
                   <div v-else>
                     <v-row class="ma-0">
-                      <util-file-item
+                      <file-item
                         v-for="f in systemDocumnetList"
                         :file-item="JSON.stringify(f)"
                         :file-path="systemDocPath"
                         :show-delete="loginStore.isAdmin || loginStore.isDev"
                         @on-delete-success="onLoadSystemDocFileList"
-                      ></util-file-item>
+                      ></file-item>
                     </v-row>
                   </div>
                 </div>
@@ -223,11 +223,11 @@
                   v-for="item in projectStore.getProjecManager"
                 >
                   <v-row class="ma-0">
-                    <util-image-profile
+                    <base-image-profile
                       :picture="item.PICTURE ?? ''"
                       :size="60"
                     >
-                    </util-image-profile>
+                    </base-image-profile>
                     <v-col>
                       <p>{{ item.FULL_NAME_LA }}</p>
                       <p class="text-secondary">
@@ -242,14 +242,14 @@
                       <p class="text-secondary">
                         {{ "ເບີໂທ: " + item.MOBILE }}
                       </p>
-                      <code-to-text
+                      <base-code-to-text
                         :data="
                           utilStore.acGetCodetoText(
                             projectStore.getProjectManagerType,
                             item.MN_TYPE
                           )
                         "
-                      ></code-to-text>
+                      ></base-code-to-text>
                     </v-col>
                     <div
                       v-if="
@@ -258,7 +258,7 @@
                       "
                     >
                       <div>
-                        <pages-project-add-manager
+                        <project-add-manager
                           :project-id="item.PRO_ID"
                           :item="item"
                           @on-success="onLoadProjectManager"
@@ -276,7 +276,7 @@
                               />
                             </v-btn>
                           </template>
-                        </pages-project-add-manager>
+                        </project-add-manager>
                       </div>
                       <div>
                         <v-btn
@@ -294,7 +294,7 @@
                 </div>
               </template>
               <div v-else class="text-center">
-                <no-data></no-data>
+                <base-no-data></base-no-data>
               </div>
               <div
                 class="mt-4"
@@ -303,10 +303,10 @@
                   loginStore.isDev
                 "
               >
-                <pages-project-add-manager
+                <project-add-manager
                   :project-id="itemSelected?.PRO_ID"
                   @on-success="onLoadProjectManager"
-                ></pages-project-add-manager>
+                ></project-add-manager>
               </div>
             </v-card-text>
           </v-card>
@@ -317,18 +317,18 @@
               <h5>ພາກສ່ວນເຂົ້າໃຊ້ລະບົບ</h5>
             </v-card-title>
             <v-divider></v-divider>
-            <v-card-text class="text-center"> <no-data></no-data> </v-card-text>
+            <v-card-text class="text-center"> <base-no-data></base-no-data> </v-card-text>
           </v-card>
         </v-col>
       </v-row>
     </div>
   </v-container>
-  <modals-upload-file
+  <file-upload-dialog
     v-model="uploadFileModal"
     :file-path="uploadFilePath"
     @on-close="uploadFileModal = false"
     @on-upload-success="onUploadFileSuccess"
-  ></modals-upload-file>
+  ></file-upload-dialog>
 </template>
 <script setup lang="ts">
 definePageMeta({

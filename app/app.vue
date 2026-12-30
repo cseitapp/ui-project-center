@@ -3,7 +3,7 @@
     <v-app class="app-bg">
       <NuxtPage />
     </v-app>
-    <modals-alert />
-    <modals-loading />
+    <feedback-alert />
+    <feedback-loading />
   </NuxtLayout>
 </template>

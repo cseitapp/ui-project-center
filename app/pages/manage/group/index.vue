@@ -57,12 +57,12 @@
         </v-row>
       </template>
       <template v-slot:no-data>
-        <no-data></no-data>
+        <base-no-data></base-no-data>
       </template>
       <template v-slot:item.GROUP_STATUS="{ item }: any">
-        <code-to-text
+        <base-code-to-text
           :data="utilStore.acGetActiveUnactiveStatus(item.GROUP_STATUS)"
-        ></code-to-text>
+        ></base-code-to-text>
       </template>
       <template v-slot:item.ACTION="{ item }: any">
         <v-row class="ma-0" justify="end">

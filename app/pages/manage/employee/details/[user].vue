@@ -170,7 +170,7 @@
 
             <v-divider></v-divider>
             <div v-if="branchGroup.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else>
               <v-card
@@ -223,7 +223,7 @@
 
             <v-divider></v-divider>
             <div v-if="sectionGroup.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else>
               <div v-for="br in sectionGroup">
@@ -281,7 +281,7 @@
 
             <v-divider></v-divider>
             <div v-if="teamGroup.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else>
               <div v-for="br in teamGroup">
@@ -344,7 +344,7 @@
             </div>
             <v-divider></v-divider>
             <div v-if="employeeGroup.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else>
               <v-card
@@ -465,7 +465,7 @@
             </div>
             <v-divider></v-divider>
             <div v-if="positionGroup.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <v-card
               v-for="pos in positionGroup"
@@ -520,7 +520,7 @@
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" style="max-height: 75vh">
             <div v-if="employeeSearchList.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else class="mb-4">
               <v-row
@@ -661,7 +661,7 @@
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" :style="'max-height: 75vh;'">
             <div v-if="addNewPositionList.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else class="mb-4">
               <div v-for="pos in addNewPositionList">
@@ -733,7 +733,7 @@
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" style="max-height: 75vh">
             <div v-if="addNewEmployeeList.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else class="mb-4">
               <v-row
@@ -890,7 +890,7 @@
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" :style="'max-height: 75vh;'">
             <div v-if="orgList.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else class="mb-4">
               <v-list>
@@ -998,7 +998,7 @@
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" :style="'max-height: 75vh;'">
             <div v-if="orgList.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else class="mb-4">
               <v-list>
@@ -1090,7 +1090,7 @@
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" :style="'max-height: 75vh;'">
             <div v-if="orgList.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else class="mb-4">
               <div class="pl-4">
@@ -1159,7 +1159,7 @@
             :style="'max-height: 85vh;'"
           >
             <div v-if="orgEmployeeList.length <= 0" class="text-center">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else class="mb-4">
               <!-- {{ orgEmployeeList }} -->

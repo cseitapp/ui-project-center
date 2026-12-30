@@ -8,16 +8,16 @@
         <v-card-text>
           <div class="py-4">
             <div v-if="guidelineFileList.length <= 0" class="text-center py-4">
-              <no-data></no-data>
+              <base-no-data></base-no-data>
             </div>
             <div v-else>
               <v-row class="ma-0">
-                <util-file-item
+                <file-item
                   v-for="f in guidelineFileList"
                   :file-item="JSON.stringify(f)"
                   :file-path="guidelinePath"
                   @on-delete-success="onLoadGuidelineFileList"
-                ></util-file-item>
+                ></file-item>
               </v-row>
             </div>
           </div>

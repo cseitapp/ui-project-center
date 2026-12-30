@@ -49,7 +49,7 @@
     >
       <template #no-data>
         <div class="text-center">
-          <no-data></no-data>
+          <base-no-data></base-no-data>
         </div>
       </template>
       <template v-slot:default="{ items }: any">
@@ -88,14 +88,14 @@
                       <td>{{ nuxtApp.$t("type") }}:</td>
 
                       <td class="text-right">
-                        <code-to-text
+                        <base-code-to-text
                           :data="
                             utilStore.acGetCodetoText(
                               projectStore.getProjectType,
                               item.raw.PRO_TYPE
                             )
                           "
-                        ></code-to-text>
+                        ></base-code-to-text>
                       </td>
                     </tr>
 
@@ -125,14 +125,14 @@
                       <td>{{ nuxtApp.$t("status") }}:</td>
 
                       <td class="text-right">
-                        <code-to-text
+                        <base-code-to-text
                           :data="
                             utilStore.acGetCodetoText(
                               projectStore.getProjectStatus,
                               item.raw.PRO_STATUS
                             )
                           "
-                        ></code-to-text>
+                        ></base-code-to-text>
                       </td>
                     </tr>
                   </tbody>
@@ -242,17 +242,17 @@
         </v-row>
       </template>
       <template v-slot:no-data>
-        <no-data></no-data>
+        <base-no-data></base-no-data>
       </template>
       <template v-slot:item.PRO_TYPE="{ item }: any">
-        <code-to-text
+        <base-code-to-text
           :data="
             utilStore.acGetCodetoText(
               projectStore.getProjectType,
               item.PRO_TYPE
             )
           "
-        ></code-to-text>
+        ></base-code-to-text>
       </template>
       <template v-slot:item.ADDRESS="{ item }: any">
         <div v-if="item.PRO_TYPE == 'A'">
@@ -261,9 +261,9 @@
         <a v-else target="_blank" :href="item.ADDRESS">{{ item.ADDRESS }}</a>
       </template>
       <template v-slot:item.PRO_STATUS="{ item }: any">
-        <code-to-text
+        <base-code-to-text
           :data="utilStore.acGetActiveUnactiveStatus(item.PRO_STATUS)"
-        ></code-to-text>
+        ></base-code-to-text>
       </template>
       <template v-slot:item.ACTION="{ item }: any">
         <v-btn
