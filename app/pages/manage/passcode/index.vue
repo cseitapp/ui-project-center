@@ -12,52 +12,25 @@
       :mobile="nuxtApp.$isMobile($vuetify, ['XS', 'SM'])"
     >
       <template v-slot:top="">
-        <v-row class="ma-0 mt-2" :align="'center'" justify="end">
-          <v-col cols="12" sm="8" class="text-right">
-            <v-row :align="'center'">
-              <div class="px-4 text-left">
-                <v-row class="ma-0" :align="'center'">
-                  <Icon
-                    name="material-symbols:table"
-                    size="1.8rem"
-                    class="mr-1"
-                  />
-                  <span class="text-title"><b>ຂໍ້ມູນຄຸ້ມຄອງພະນັກງານ</b></span>
-                </v-row>
-              </div>
-              <v-spacer></v-spacer>
-              <!-- <v-btn
-                color="success"
-                variant="tonal"
-                class="mr-2"
-                @click="searchEmployeeModal = true"
-                ><Icon
-                  name="line-md:plus"
-                  class="mr-1 text-success"
-                  size="1.2rem"
-                ></Icon
-                >{{ $t("addNew") }}</v-btn
-              > -->
-              <passcode-addnew-modal
-                @on-success="onLoadPasscodeList"
-              ></passcode-addnew-modal>
-            </v-row>
-          </v-col>
-          <v-col
-            ><v-text-field
-              v-model="txtSearch"
-              color="text-secondary"
-              prepend-inner-icon="mdi-magnify"
-              variant="outlined"
-              hide-details
-              clearable
-              density="compact"
-              rounded="lg"
-              :label="$t('Search')"
-              :placeholder="$t('Search')"
-            ></v-text-field
-          ></v-col>
-        </v-row>
+        <base-table-toolbar v-model:search="txtSearch" :title="$t('employeeManagement')" split="twoThirds">
+          <template #actions>
+            <!-- <v-btn
+              color="success"
+              variant="tonal"
+              class="mr-2"
+              @click="searchEmployeeModal = true"
+              ><Icon
+                name="line-md:plus"
+                class="mr-1 text-success"
+                size="1.2rem"
+              ></Icon
+              >{{ $t("addNew") }}</v-btn
+            > -->
+            <passcode-addnew-modal
+              @on-success="onLoadPasscodeList"
+            ></passcode-addnew-modal>
+          </template>
+        </base-table-toolbar>
       </template>
       <template v-slot:no-data>
         <base-no-data></base-no-data>
@@ -205,7 +178,7 @@ const tableHeaders: any = ref([
   //   align: "start",
   // },
   {
-    title: "ເວລາລ໋ອກລ່າສຸດ",
+    title: nuxtApp.$t("lastLocked"),
     key: "LOCKED_AT",
     align: "start",
   },
@@ -296,7 +269,7 @@ const onDeletePasscode = async (item: PasscodeInfoModel) => {
 
 const onUnlockPasscode = async (item: PasscodeInfoModel) => {
   nuxtApp
-    .$openAlert("Q", "ທ່ານຕ້ອງການ Unlock ແທ້ບໍ?")
+    .$openAlert("Q", nuxtApp.$t("confirmUnlock"))
     .then(async (r: any) => {
       nuxtApp.$openLoading();
       await passcodeStore

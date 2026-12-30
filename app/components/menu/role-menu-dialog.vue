@@ -5,7 +5,7 @@
       <v-col cols="12" md="10" lg="8">
         <v-card elevation="0" rounded="xl">
           <v-card-title class="text-center">
-            <h4>ເພີ່ມເມນູໃໝ່</h4>
+            <h4>{{ $t("addNewMenu") }}</h4>
           </v-card-title>
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" style="height: 80vh">
@@ -20,7 +20,7 @@
                       v-if="!isGiven(m.MENU_ID)"
                       v-model="m.IS_SELECTED"
                       color="primary"
-                      :label="'ເລືອກທັງໝົດ'"
+                      :label="$t('selectAll')"
                       :value="true"
                       hide-details
                       @update:model-value="onSelectAll(m)"

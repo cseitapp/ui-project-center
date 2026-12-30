@@ -19,7 +19,7 @@
       <v-col cols="12" md="10" lg="8">
         <v-card elevation="0" class="m-shadow rounded-lg">
           <v-card-title class="text-center">
-            <h3>ເພີ່ມຂໍ້ມູນລະບົບ</h3>
+            <h3>{{ $t("addSystem") }}</h3>
           </v-card-title>
           <v-divider></v-divider>
           <v-card-text>
@@ -58,7 +58,7 @@
                     placeholder="Icon"
                   ></v-text-field>
                   <p class="my-1">
-                    ກຸ່ມລະບົບ
+                    {{ $t("systemGroup") }}
                     <span class="text-error mr-1">*</span>:
                   </p>
                   <v-combobox
@@ -68,7 +68,7 @@
                     autocomplete="off"
                     item-title="GROUP_NAME"
                     item-value="GROUP_ID"
-                    :label="'ກຸ່ມລະບົບ'"
+                    :label="$t('systemGroup')"
                     color="primary"
                     variant="outlined"
                     :rules="[(v) => $selectionRule(v)]"

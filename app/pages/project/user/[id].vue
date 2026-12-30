@@ -22,7 +22,7 @@
         :mobile="nuxtApp.$isMobile($vuetify, ['XS', 'SM'])"
       >
         <template v-slot:top="">
-          <base-table-toolbar v-model:search="txtSearch" title="ຂໍ້ມູນຜູ້ໃຊ້ລະບົບ">
+          <base-table-toolbar v-model:search="txtSearch" :title="$t('systemUsers')">
             <template #actions>
               <v-btn
                 color="primary"
@@ -34,7 +34,7 @@
                   class="mr-1 text-primary"
                   size="1.2rem"
                 ></Icon
-                >ຄົ້ນຫາພະນັກງານ</v-btn
+                >{{ $t("searchEmployee") }}</v-btn
               >
               <v-btn
                 color="success"
@@ -136,7 +136,7 @@ const page = ref(1);
 const itemsPerPage = ref(10);
 const tableHeaders: any = [
   { title: nuxtApp.$t("id"), key: "USER_NAME", align: "start" },
-  { title: "ເຂົ້າລະບົບລ່າສຸດ", key: "LAST_LOGIN", align: "start" },
+  { title: nuxtApp.$t("lastLogin"), key: "LAST_LOGIN", align: "start" },
   { title: nuxtApp.$t("role"), key: "ROLE_NAME_LA", align: "start" },
   { title: nuxtApp.$t("name"), key: "FULL_NAME_LA", align: "start" },
   { title: nuxtApp.$t("position"), key: "POS_NAME", align: "start" },
@@ -223,7 +223,7 @@ const onDeleteItem = async (item: UserRoleModel) => {
 
 const onResetDeviceCode = async (item: UserRoleModel) => {
   nuxtApp
-    .$openAlert("Q", "ທ່ານຕ້ອງການ Reset ແທ້ບໍ?")
+    .$openAlert("Q", nuxtApp.$t("confirmReset"))
     .then(async () => {
       nuxtApp.$openLoading();
       const result = await userStore.acResetDeviceCode({

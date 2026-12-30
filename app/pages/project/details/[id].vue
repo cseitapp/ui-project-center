@@ -21,7 +21,7 @@
           @click="goToProjectUser(itemSelected?.PRO_ID)"
         >
           <Icon name="si:user-line" class="text-warning mr-1" />
-          ຕັ້ງຄ່າຜູ້ໃຊ້
+          {{ $t("userSettings") }}
         </v-btn>
         <v-btn
           variant="tonal"
@@ -30,7 +30,7 @@
           @click="goToProjectRole(itemSelected?.PRO_ID)"
         >
           <Icon name="lets-icons:setting-line" class="text-success mr-1" />
-          ສິດເຂົ້າໃຊ້ລະບົບ
+          {{ $t("systemRole") }}
         </v-btn>
         <v-btn
           variant="tonal"
@@ -39,7 +39,7 @@
           @click="goToProjectMenu(itemSelected?.PRO_ID)"
         >
           <Icon name="ep:menu" class="text-info mr-1" />
-          ຕັ້ງຄ່າເມນູ
+          {{ $t("menuSettings") }}
         </v-btn>
       </template>
     </v-row>
@@ -48,7 +48,7 @@
         <v-col cols="12" md="4">
           <v-card elevation="0" rounded="lg" class="m-shadow">
             <v-card-title class="text-center bg-primary">
-              <h5>ຂໍ້ມູນລະບົບ</h5>
+              <h5>{{ $t("systemInfo") }}</h5>
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text>
@@ -65,7 +65,7 @@
                 </tr>
                 <tr>
                   <td class="text-right pr-2">
-                    <span class="text-secondary mr-1">ຊື່ລະບົບ:</span>
+                    <span class="text-secondary mr-1">{{ $t("systemNameLabel") }}</span>
                   </td>
                   <td>
                     <div>
@@ -125,13 +125,13 @@
 
           <v-card elevation="0" rounded="lg" class="m-shadow mt-4">
             <v-card-title class="text-center bg-primary">
-              <h5>ເອກະສານລະບົບ</h5>
+              <h5>{{ $t("systemDocuments") }}</h5>
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text>
               <div>
                 <v-row class="ma-0" :align="'center'">
-                  <p class="text-secondary">ຄູ່ມືລະບົບ:</p>
+                  <p class="text-secondary">{{ $t("systemManualLabel") }}</p>
                   <v-spacer></v-spacer
                   ><v-btn
                     v-if="loginStore.isAdmin || loginStore.isDev"
@@ -170,7 +170,7 @@
               </div>
               <div class="mt-4">
                 <v-row class="ma-0" :align="'center'">
-                  <p class="text-secondary">ເອກະສານລະບົບ:</p>
+                  <p class="text-secondary">{{ $t("systemDocumentsLabel") }}</p>
                   <v-spacer></v-spacer
                   ><v-btn
                     v-if="loginStore.isAdmin || loginStore.isDev"
@@ -213,7 +213,7 @@
         <v-col cols="12" md="4">
           <v-card elevation="0" rounded="lg" class="m-shadow">
             <v-card-title class="text-center bg-primary">
-              <h5>ຂໍ້ມູນຜູ້ຄຸ້ມຄອງ</h5>
+              <h5>{{ $t("managerInfo") }}</h5>
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text>
@@ -234,13 +234,13 @@
                         {{ item.FULL_NAME_EN }}
                       </p>
                       <p class="text-secondary">
-                        {{ "ຕຳແໜ່ງ: " + item.POS_DESC }}
+                        {{ $t("positionLabel") + item.POS_DESC }}
                       </p>
                       <p class="text-secondary">
-                        {{ "ອີເມວ: " + item.EMAIL }}
+                        {{ $t("emailLabel") + item.EMAIL }}
                       </p>
                       <p class="text-secondary">
-                        {{ "ເບີໂທ: " + item.MOBILE }}
+                        {{ $t("mobileLabel") + item.MOBILE }}
                       </p>
                       <base-code-to-text
                         :data="
@@ -314,7 +314,7 @@
         <v-col cols="12" md="4">
           <v-card elevation="0" rounded="lg" class="m-shadow">
             <v-card-title class="text-center bg-primary">
-              <h5>ພາກສ່ວນເຂົ້າໃຊ້ລະບົບ</h5>
+              <h5>{{ $t("userUnits") }}</h5>
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text class="text-center"> <base-no-data></base-no-data> </v-card-text>

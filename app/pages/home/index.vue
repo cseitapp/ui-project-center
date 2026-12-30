@@ -2,7 +2,7 @@
   <v-container>
     <div class="text-center">
       <!-- <img src="~/assets/img/logo/logo_cse.png" height="80" /> -->
-      <h1 class="text-primary">ຍິນດີຕ້ອນຮັບເຂົ້າສູ່ລະບົບ CSE Community</h1>
+      <h1 class="text-primary">{{ $t("welcome") }}</h1>
     </div>
     <div v-if="projectStore.getProjecGroup.length > 0">
       <div v-for="group in projectStore.getProjecGroup">
@@ -60,7 +60,7 @@
 
                       <v-card rounded="lg">
                         <v-card-text>
-                          <h3>ຂໍ້ມູນລະບົບ</h3>
+                          <h3>{{ $t("systemInfo") }}</h3>
                           <v-table>
                             <tr>
                               <td class="text-right pr-2">
@@ -77,7 +77,7 @@
                             <tr>
                               <td class="text-right pr-2">
                                 <span class="text-secondary mr-1"
-                                  >ຊື່ລະບົບ:</span
+                                  >{{ $t("systemNameLabel") }}</span
                                 >
                               </td>
                               <td>
@@ -91,7 +91,7 @@
                             <tr>
                               <td class="text-right pr-2">
                                 <span class="text-secondary mr-1"
-                                  >ຊື່ພາສາອັງກິດ:</span
+                                  >{{ $t("englishNameLabel") }}</span
                                 >
                               </td>
                               <td>
@@ -148,7 +148,7 @@
                               </td>
                             </tr>
                           </v-table>
-                          <h3 class="mt-4">ຜູ້ຄຸ້ມຄອງລະບົບ</h3>
+                          <h3 class="mt-4">{{ $t("systemManagers") }}</h3>
                           <div
                             v-if="
                               projectStore.getProjecManager.filter(
@@ -178,10 +178,10 @@
                                   {{ item.FULL_NAME_EN }}
                                 </p>
                                 <p class="text-secondary">
-                                  {{ "ຕຳແໜ່ງ: " + item.POS_DESC }}
+                                  {{ $t("positionLabel") + item.POS_DESC }}
                                 </p>
                                 <p class="text-secondary">
-                                  {{ "ອີເມວ: " + item.EMAIL }}
+                                  {{ $t("emailLabel") + item.EMAIL }}
                                 </p>
                                 <p
                                   class="text-secondary m-cursor"
@@ -191,7 +191,7 @@
                                       : null
                                   "
                                 >
-                                  {{ "ເບີໂທ: " + item.MOBILE }}
+                                  {{ $t("mobileLabel") + item.MOBILE }}
                                 </p>
                                 <base-code-to-text
                                   :data="
@@ -274,7 +274,7 @@ const onLoadProjectManager = async () => {
 
 function openWhatsApp(number: string) {
   var num = Number(number);
-  var text = "ສະບາຍດີ";
+  var text = nuxtApp.$t("greeting");
   // encodeURIComponent(text)
   window.location.href = `whatsapp://send?phone=${num}&text=${text}`;
 }

@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="open">
     <base-dialog-card
-      title="ເພີ່ມຂະແໜງ"
+      :title="$t('addTeam')"
       width="medium"
       flat
       max-height="75vh"

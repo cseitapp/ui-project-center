@@ -1,7 +1,7 @@
 <template>
   <!-- The top of a data table: icon and title, buttons, then the search box -->
   <v-row class="ma-0 mt-2" :align="'center'" justify="end">
-    <v-col class="text-right">
+    <v-col class="text-right" v-bind="widths[props.split].title">
       <v-row :align="'center'">
         <div class="px-4 text-left">
           <v-row class="ma-0" :align="'center'">
@@ -13,7 +13,7 @@
         <slot name="actions" />
       </v-row>
     </v-col>
-    <v-col cols="12" sm="6" md="4" lg="3"
+    <v-col v-bind="widths[props.split].search"
       ><v-text-field
         v-model="search"
         color="text-secondary"
@@ -32,5 +32,18 @@
 
 <script setup lang="ts">
 const search = defineModel<string>("search");
-const props = defineProps<{ title: string }>();
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    // How the row is shared between the title and the search box
+    split?: "default" | "half" | "twoThirds";
+  }>(),
+  { split: "default" }
+);
+
+const widths = {
+  default: { title: {}, search: { cols: 12, sm: 6, md: 4, lg: 3 } },
+  half: { title: { cols: 12, sm: 6 }, search: { cols: 12, sm: 6 } },
+  twoThirds: { title: { cols: 12, sm: 8 }, search: {} },
+};
 </script>

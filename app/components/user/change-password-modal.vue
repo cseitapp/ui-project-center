@@ -1,7 +1,7 @@
 <template>
   <v-dialog>
     <template v-slot:activator="{ props: activatorProps }">
-      <v-tooltip text="ປ່ຽນລະຫັດຜ່ານ">
+      <v-tooltip :text="$t('changePassword')">
         <template v-slot:activator="{ props }">
           <div v-bind="props">
             <v-btn
@@ -19,7 +19,7 @@
     </template>
 
     <template v-slot:default="{ isActive }">
-      <base-dialog-card title="ປ່ຽນລະຫັດຜ່ານ" @close="isActive.value = false">
+      <base-dialog-card :title="$t('changePassword')" @close="isActive.value = false">
         <v-form ref="myForm" class="text-left">
           <div class="text-center mb-4">
             <p>{{ props.item?.USER_NAME }}</p>
@@ -30,7 +30,7 @@
             </p>
           </div>
 
-          <p class="mb-1">ປ້ອນລະຫັດຜ່ານເກົ່າ</p>
+          <p class="mb-1">{{ $t("enterOldPassword") }}</p>
           <v-text-field
             v-model="txtOldPasscode"
             persistent-hint
@@ -46,7 +46,7 @@
             density="compact"
           ></v-text-field>
 
-          <p class="mb-1">ປ້ອນລະຫັດຜ່ານໃໝ່</p>
+          <p class="mb-1">{{ $t("enterNewPassword") }}</p>
           <v-text-field
             v-model="txtNewPasscode"
             persistent-hint
@@ -62,7 +62,7 @@
             density="compact"
           ></v-text-field>
 
-          <p class="mb-1">ປ້ອນລະຫັດຜ່ານໃໝ່ອີກຄັ້ງ</p>
+          <p class="mb-1">{{ $t("confirmNewPassword") }}</p>
 
           <v-text-field
             v-model="txtConfirmPasscode"
@@ -81,7 +81,7 @@
           <v-checkbox
             v-model="showPw"
             color="primary"
-            label="ສະແດງລະຫັດຜ່ານ"
+            :label="$t('showPassword')"
             hide-details
           ></v-checkbox>
         </v-form>
@@ -95,7 +95,7 @@
                 await onChangePasscode(isActive);
               }
             "
-            >ປ່ຽນລະຫັດຜ່ານ</v-btn
+            >{{ $t("changePassword") }}</v-btn
           >
         </template>
       </base-dialog-card>
@@ -127,16 +127,16 @@ const onChangePasscode = async (isActive: any) => {
       txtNewPasscode.value.length < 6 ||
       txtConfirmPasscode.value.length < 6
     ) {
-      nuxtApp.$openAlert("W", "ລະຫັດຜ່ານຕ້ອງມີຫຼາຍກວ່າ 5 ຕົວ");
+      nuxtApp.$openAlert("W", nuxtApp.$t("passwordTooShort"));
       return;
     }
     if (txtNewPasscode.value != txtConfirmPasscode.value) {
-      nuxtApp.$openAlert("W", "ລະຫັດຜ່ານໃໝ່ບໍ່ຕົງກັນ");
+      nuxtApp.$openAlert("W", nuxtApp.$t("passwordMismatch"));
       return;
     }
 
     nuxtApp
-      .$openAlert("Q", "ທ່ານຕ້ອງການ restet ແທ້ບໍ?")
+      .$openAlert("Q", nuxtApp.$t("confirmReset"))
       .then(async (r: any) => {
         var body = {
           project_id: nuxtApp.$env.projectID,

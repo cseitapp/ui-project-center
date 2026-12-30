@@ -36,7 +36,7 @@
                           class="mr-1 text-success"
                           size="1.2rem"
                         ></Icon
-                        >ເລືອກໃໝ່</v-btn
+                        >{{ $t("chooseAnother") }}</v-btn
                       >
                     </div>
                   </div>
@@ -78,7 +78,7 @@
         <v-row>
           <v-col cols="12" lg="4">
             <org-section-header
-              title="ຂໍ້ມູນບ່ອນປະຈຳການ"
+              :title="$t('assignedBranches')"
               @add="addNewBranchModal = true"
             />
             <v-divider></v-divider>
@@ -107,7 +107,7 @@
             </div>
 
             <org-section-header
-              title="ຂໍ້ມູນຝ່າຍ"
+              :title="$t('assignedSections')"
               @add="addNewSectionModal = true"
             />
             <v-divider></v-divider>
@@ -141,7 +141,7 @@
             </div>
 
             <org-section-header
-              title="ຂໍ້ມູນຂະແໜງ"
+              :title="$t('assignedTeams')"
               @add="addNewTeamModal = true"
             />
             <v-divider></v-divider>
@@ -181,7 +181,7 @@
           </v-col>
           <v-col cols="12" lg="4">
             <org-section-header
-              title="ຂໍ້ມູນພະນັກງານ"
+              :title="$t('empInfo')"
               @add="addNewEmployeeModal = true"
             />
             <v-divider></v-divider>
@@ -209,7 +209,7 @@
           </v-col>
           <v-col cols="12" lg="4">
             <org-section-header
-              title="ຂໍ້ມູນຕຳແໜ່ງ"
+              :title="$t('assignedPositions')"
               @add="onOpenAddNewPositionModal"
             />
             <v-divider></v-divider>
@@ -324,9 +324,9 @@ const addNewPositionList = ref<PositionModel[]>([]);
 const orgEmployeeList = ref<EmployeeModel[]>([]);
 
 const orgViews = [
-  { type: "ALL", label: "ເບິ່ງຂໍ້ມູນສາຍງານທັງໝົດ", icon: "iconoir:network", color: "text-success" },
-  { type: "UPPER", label: "ເບິ່ງຂໍ້ມູນສາຍງານ (Upper)", icon: "ph:network-light", color: "text-warning" },
-  { type: "DOWN", label: "ເບິ່ງຂໍ້ມູນສາຍງານ (Under)", icon: "ph:network-light", color: "text-error" },
+  { type: "ALL", label: nuxtApp.$t("viewWholeLine"), icon: "iconoir:network", color: "text-success" },
+  { type: "UPPER", label: nuxtApp.$t("viewUpperLine"), icon: "ph:network-light", color: "text-warning" },
+  { type: "DOWN", label: nuxtApp.$t("viewLowerLine"), icon: "ph:network-light", color: "text-error" },
 ];
 
 onMounted(async () => {

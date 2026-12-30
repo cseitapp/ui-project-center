@@ -6,7 +6,7 @@
           <div class="px-4 text-left">
             <v-row class="ma-0" :align="'center'">
               <Icon name="material-symbols:table" size="1.8rem" class="mr-1" />
-              <span class="text-title"><b>ຂໍ້ມູນລະບົບ</b></span>
+              <span class="text-title"><b>{{ $t("systemInfo") }}</b></span>
             </v-row>
           </div>
           <v-spacer></v-spacer>
@@ -197,49 +197,22 @@
       :mobile="nuxtApp.$isMobile($vuetify, ['XS', 'SM'])"
     >
       <template v-slot:top="">
-        <v-row class="ma-0 mt-2" :align="'center'" justify="end">
-          <v-col cols="12" sm="6" class="text-right">
-            <v-row :align="'center'">
-              <div class="px-4 text-left">
-                <v-row class="ma-0" :align="'center'">
-                  <Icon
-                    name="material-symbols:table"
-                    size="1.8rem"
-                    class="mr-1"
-                  />
-                  <span class="text-title"><b>ຂໍ້ມູນລະບົບ</b></span>
-                </v-row>
-              </div>
-              <v-spacer></v-spacer>
-              <v-btn
-                color="success"
-                variant="tonal"
-                class="mr-2"
-                @click="goToAddNewItem('NEW')"
-                ><Icon
-                  name="line-md:plus"
-                  class="mr-1 text-success"
-                  size="1.2rem"
-                ></Icon
-                >{{ $t("addNew") }}</v-btn
-              >
-            </v-row>
-          </v-col>
-          <v-col cols="12" sm="6"
-            ><v-text-field
-              v-model="txtSearch"
-              color="text-secondary"
-              prepend-inner-icon="mdi-magnify"
-              variant="outlined"
-              hide-details
-              clearable
-              density="compact"
-              rounded="lg"
-              :label="$t('Search')"
-              :placeholder="$t('Search')"
-            ></v-text-field
-          ></v-col>
-        </v-row>
+        <base-table-toolbar v-model:search="txtSearch" :title="$t('systemInfo')" split="half">
+          <template #actions>
+            <v-btn
+              color="success"
+              variant="tonal"
+              class="mr-2"
+              @click="goToAddNewItem('NEW')"
+              ><Icon
+                name="line-md:plus"
+                class="mr-1 text-success"
+                size="1.2rem"
+              ></Icon
+              >{{ $t("addNew") }}</v-btn
+            >
+          </template>
+        </base-table-toolbar>
       </template>
       <template v-slot:no-data>
         <base-no-data></base-no-data>

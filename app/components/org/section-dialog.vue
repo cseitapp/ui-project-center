@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="open">
     <base-dialog-card
-      title="ເພີ່ມຝ່າຍ"
+      :title="$t('addSection')"
       width="medium"
       flat
       max-height="75vh"

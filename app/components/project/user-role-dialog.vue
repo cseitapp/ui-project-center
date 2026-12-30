@@ -5,15 +5,15 @@
       <v-col cols="12" sm="6" md="4">
         <v-card elevation="0" rounded="xl">
           <v-card-title class="text-center">
-            <h4>ເພີ່ມຂໍ້ມູນເຂົ້າລະບົບ</h4>
+            <h4>{{ $t("addSystemUser") }}</h4>
           </v-card-title>
           <v-divider></v-divider>
           <v-card-text>
             <v-row class="ma-0">
               <v-text-field
                 v-model="txtSearchUserName"
-                label="ຫັດພະນັກງານ"
-                :placeholder="'ຄົ້ນຫາລະຫັດພະນັກງານ CSE000'"
+                :label="$t('employeeId')"
+                :placeholder="$t('searchEmployeeIdHint')"
                 persistent-hint
                 rounded="lg"
                 variant="outlined"
@@ -60,7 +60,7 @@
               aria-autocomplete="off"
               item-title="ROLE_NAME_LA"
               item-value="ROLE_ID"
-              :label="'ສິດເຂົ້າໃຊ້ລະບົບ'"
+              :label="$t('systemRole')"
               color="primary"
               variant="outlined"
             ></v-combobox>

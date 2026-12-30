@@ -74,8 +74,8 @@ export default defineNuxtConfig({
     },
   },
   css: [
-    "@/assets/css/main.css",
+    "@/assets/css/tokens.css",
+    "@/assets/css/base.css",
     "@/assets/css/vuetify.css",
-    "@/assets/css/iconify.css",
   ],
 });

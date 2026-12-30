@@ -12,37 +12,8 @@
       :mobile="nuxtApp.$isMobile($vuetify, ['XS', 'SM'])"
     >
       <template v-slot:top="">
-        <v-row class="ma-0 mt-2" :align="'center'" justify="end">
-          <v-col cols="12" sm="8" class="text-right">
-            <v-row :align="'center'">
-              <div class="px-4 text-left">
-                <v-row class="ma-0" :align="'center'">
-                  <Icon
-                    name="material-symbols:table"
-                    size="1.8rem"
-                    class="mr-1"
-                  />
-                  <span class="text-title"><b>ຂໍ້ມູນຜູ້ໃຊ້ລະບົບ</b></span>
-                </v-row>
-              </div>
-              <v-spacer></v-spacer>
-            </v-row>
-          </v-col>
-          <v-col
-            ><v-text-field
-              v-model="txtSearch"
-              color="text-secondary"
-              prepend-inner-icon="mdi-magnify"
-              variant="outlined"
-              hide-details
-              clearable
-              density="compact"
-              rounded="lg"
-              :label="$t('Search')"
-              :placeholder="$t('Search')"
-            ></v-text-field
-          ></v-col>
-        </v-row>
+        <base-table-toolbar v-model:search="txtSearch" :title="$t('systemUsers')" split="twoThirds">
+        </base-table-toolbar>
       </template>
       <template v-slot:no-data>
         <base-no-data></base-no-data>
@@ -109,19 +80,19 @@
               <v-table density="compact">
                 <tr>
                   <td class="text-right px-2">
-                    <span class="text-secondary mr-1">ຈຳນວນ Locked: </span>
+                    <span class="text-secondary mr-1">{{ $t("lockedCount") }} </span>
                   </td>
-                  <td class="px-2">{{ item.LOCKED_COUNT }} ຄັ້ງ</td>
+                  <td class="px-2">{{ $t("timesCount", { n: item.LOCKED_COUNT }) }}</td>
                 </tr>
                 <tr>
                   <td class="text-right px-2">
-                    <span class="text-secondary mr-1">ຈຳນວນ Reset: </span>
+                    <span class="text-secondary mr-1">{{ $t("resetCount") }} </span>
                   </td>
-                  <td class="px-2">{{ item.RESETED_COUNT }} ຄັ້ງ</td>
+                  <td class="px-2">{{ $t("timesCount", { n: item.RESETED_COUNT }) }}</td>
                 </tr>
                 <tr>
                   <td class="text-right px-2">
-                    <span class="text-secondary mr-1">ເວລາລ໋ອກລ່າສຸດ: </span>
+                    <span class="text-secondary mr-1">{{ $t("lastLockedLabel") }} </span>
                   </td>
                   <td class="px-2">{{ item.LOCK_AT ?? "-" }}</td>
                 </tr>
@@ -129,13 +100,13 @@
                   <td class="text-right px-2">
                     <span class="text-secondary mr-1">Max attempts: </span>
                   </td>
-                  <td class="px-2">{{ item.MAX_ATTEMPTS }} ຄັ້ງ</td>
+                  <td class="px-2">{{ $t("timesCount", { n: item.MAX_ATTEMPTS }) }}</td>
                 </tr>
                 <tr>
                   <td class="text-right px-2">
-                    <span class="text-secondary mr-1">ຈຳນວນ Attempts: </span>
+                    <span class="text-secondary mr-1">{{ $t("attemptsCount") }} </span>
                   </td>
-                  <td class="px-2">{{ item.ATTEMPTS_USED }} ຄັ້ງ</td>
+                  <td class="px-2">{{ $t("timesCount", { n: item.ATTEMPTS_USED }) }}</td>
                 </tr>
               </v-table>
             </v-card>
@@ -168,7 +139,7 @@
             @on-success="onLoadUserLoginList"
           ></user-change-password-modal>
 
-          <v-tooltip text="Reset ເປັນລະຫັດຜ່ານເລີ່ມຕົ້ນ">
+          <v-tooltip :text="$t('resetToDefaultPassword')">
             <template v-slot:activator="{ props }">
               <v-btn
                 :variant="'tonal'"
@@ -305,7 +276,7 @@ const onUpdateStatus = async (item: UserLoginModel) => {
 
 const onUnlockUser = async (item: UserLoginModel) => {
   nuxtApp
-    .$openAlert("Q", "ທ່ານຕ້ອງການ Unlock ແທ້ບໍ?")
+    .$openAlert("Q", nuxtApp.$t("confirmUnlock"))
     .then(async (r: any) => {
       nuxtApp.$openLoading();
       await userStore
@@ -336,7 +307,7 @@ const onUnlockUser = async (item: UserLoginModel) => {
 
 const onResetDeviceCode = async (item: UserLoginModel) => {
   nuxtApp
-    .$openAlert("Q", "ທ່ານຕ້ອງການ Reset ແທ້ບໍ?")
+    .$openAlert("Q", nuxtApp.$t("confirmReset"))
     .then(async (r: any) => {
       nuxtApp.$openLoading();
       await userStore
@@ -367,7 +338,7 @@ const onResetDeviceCode = async (item: UserLoginModel) => {
 };
 const onResetPasswordToDefault = async (item: UserLoginModel) => {
   nuxtApp
-    .$openAlert("Q", "ທ່ານຕ້ອງການ Reset ແທ້ບໍ?")
+    .$openAlert("Q", nuxtApp.$t("confirmReset"))
     .then(async (r: any) => {
       nuxtApp.$openLoading();
       await userStore

@@ -56,5 +56,13 @@ app/
   (`project/`). New shared parts: `base/avatar`, `base/delete-button`,
   `base/table-toolbar`; `base/dialog-card` takes width, flat, max-height. The other table
   pages move onto `base/table-toolbar` in phase 4.
+- Phase 4 done (2026-12-30): Lao text moved into `locales` (about 90 new keys, English
+  added); only menu data with its own `MENU_NAME_LA` keeps Lao in code, and
+  `tests/theme.test.mjs` fails on any other. Colors live in `constants/theme.ts`;
+  `assets/css/tokens.css` holds every design value, `base.css` the fonts and utility
+  classes, `vuetify.css` the component overrides. All table pages use `base/table-toolbar`.
+  Left for the redesign: Vuetify component defaults (about 20 fields set no variant, so
+  defaults would change them now); form rules stay in `plugins/required.ts` (templates
+  call them as `$textFieldRule`), now with translated messages.
 
 Not in scope: page URLs, layout names, `server/` (token handling), replacing moment.

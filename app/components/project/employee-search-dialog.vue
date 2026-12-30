@@ -5,7 +5,7 @@
       <v-col cols="12" lg="11">
         <v-card elevation="0" rounded="xl">
           <v-card-title class="text-center">
-            <h4>ຄົ້ນຫາພະນັກງານ</h4>
+            <h4>{{ $t("searchEmployee") }}</h4>
           </v-card-title>
           <v-divider></v-divider>
           <v-card-text class="overflow-auto" style="height: 80vh">
@@ -141,7 +141,7 @@
                           name="fa7-regular:edit"
                           class="text-success mr-1"
                         />
-                        <span>ເພີ່ມສິດ</span>
+                        <span>{{ $t("addRole") }}</span>
                       </v-btn>
                     </div>
                   </template>

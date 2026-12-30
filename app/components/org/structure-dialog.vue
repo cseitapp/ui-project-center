@@ -2,7 +2,7 @@
   <!-- The employees in the selected employee's reporting line; the selected one is green -->
   <v-dialog v-model="open">
     <base-dialog-card
-      :title="`ໂຄງຮ່າງຄຸ້ມຄອງພະນັກງານ (${props.employees.length})`"
+      :title="$t('orgStructureCount', { n: props.employees.length })"
       width="wide"
       flat
       max-height="85vh"

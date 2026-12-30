@@ -30,7 +30,7 @@
               'raw.FULL_NAME_EN',
             ]"
             :rules="[(v) => $selectionRule(v)]"
-            :label="'ພະນັກງານ'"
+            :label="$t('employee')"
             ><template v-slot:selection="{ item, index }: any">
               ({{ item.raw.USER_NAME }})
               {{ item.raw.FULL_NAME_LA }}

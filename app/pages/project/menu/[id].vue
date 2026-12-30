@@ -37,7 +37,7 @@
             :class="tab == 1 ? 'text-primary' : ''"
           ></Icon>
 
-          ເມນູທັງໝົດ
+          {{ $t("allMenus") }}
         </v-tab>
 
         <v-tab :value="2">
@@ -47,7 +47,7 @@
             :class="tab == 2 ? 'text-primary' : ''"
           ></Icon>
 
-          ສິດການນຳໃຊ້
+          {{ $t("accessRights") }}
         </v-tab>
       </v-tabs>
 
@@ -135,7 +135,7 @@
                           @click="roleMenuDialog.show(i.ROLE_ID)"
                         >
                           <Icon name="line-md:plus" class="text-success mr-1" />
-                          <span>ເພີ່ມເມນູ</span>
+                          <span>{{ $t("addMenu") }}</span>
                         </v-btn>
                       </v-row>
                     </v-col>

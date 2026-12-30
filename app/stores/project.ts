@@ -11,7 +11,7 @@ export const useProjectStore = defineStore("project", {
     getProjectType: (): CodeAndTextModel[] => PROJECT_TYPES,
     getProtocolCode: () => PROTOCOL_CODE,
     getProjectStatus: (): CodeAndTextModel[] => projectStatuses(),
-    getProjectManagerType: (): CodeAndTextModel[] => PROJECT_MANAGER_TYPES,
+    getProjectManagerType: (): CodeAndTextModel[] => projectManagerTypes(),
   },
   actions: {
     async acGetProjectList(body: Object | null) {

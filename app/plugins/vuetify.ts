@@ -7,18 +7,6 @@ import { VDateInput } from "vuetify/labs/VDateInput";
 import { VFileUpload } from "vuetify/labs/VFileUpload";
 
 export default defineNuxtPlugin((app) => {
-  const myCustomLightTheme = {
-    dark: false,
-    colors: {
-      background: "#FFFFFF",
-      secondary: "#9e9e9e",
-      info: "#2196f3",
-      primary: "#2b6ba0",
-      warning: "#edba02",
-      error: "#E02B20",
-      success: "#08a246",
-    },
-  };
 
   const vuetify = createVuetify({
     // ... your configuration
@@ -28,9 +16,9 @@ export default defineNuxtPlugin((app) => {
     },
     ssr: false,
     theme: {
-      defaultTheme: "myCustomLightTheme",
+      defaultTheme: THEME_NAME,
       themes: {
-        myCustomLightTheme,
+        [THEME_NAME]: { dark: false, colors: THEME_COLORS },
       },
     },
     defaults: {

@@ -16,21 +16,21 @@
       <v-table density="compact">
         <tr>
           <td class="text-right px-2">
-            <span class="text-secondary mr-1">ເວລາ Reset ລ່າສຸດ: </span>
+            <span class="text-secondary mr-1">{{ $t("lastResetTime") }} </span>
           </td>
           <td class="px-2">{{ props.item.LAST_RESET_CODE }}</td>
         </tr>
         <tr>
           <td class="text-right px-2">
-            <span class="text-secondary mr-1">ຜູ້ Reset ລ່າສຸດ: </span>
+            <span class="text-secondary mr-1">{{ $t("lastResetBy") }} </span>
           </td>
           <td class="px-2">{{ props.item.USER_RESET }}</td>
         </tr>
         <tr>
           <td class="text-right px-2">
-            <span class="text-secondary mr-1">ຈຳນວນ Reset: </span>
+            <span class="text-secondary mr-1">{{ $t("resetCount") }} </span>
           </td>
-          <td class="px-2">{{ props.item.RESETED_COUNT }} ຄັ້ງ</td>
+          <td class="px-2">{{ $t("timesCount", { n: props.item.RESETED_COUNT }) }}</td>
         </tr>
       </v-table>
     </v-card>

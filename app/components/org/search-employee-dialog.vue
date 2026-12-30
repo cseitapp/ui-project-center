@@ -2,7 +2,7 @@
   <!-- Finds employees by ID and opens the chosen one -->
   <v-dialog v-model="open">
     <base-dialog-card
-      title="ຄົ້ນຫາພະນັກງານ"
+      :title="$t('searchEmployee')"
       width="medium"
       flat
       max-height="75vh"

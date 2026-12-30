@@ -2,7 +2,7 @@
   <!-- Finds employees to put under the selected employee's management -->
   <v-dialog v-model="open">
     <base-dialog-card
-      title="ເລືອກຄຸ້ມຄອງພະນັກງານ"
+      :title="$t('pickManagedEmployees')"
       width="medium"
       flat
       max-height="75vh"
@@ -15,7 +15,7 @@
         <org-employee-card v-for="emp in employees" :employee="emp">
           <template #action>
             <div>
-              <p v-if="isAdded(emp)" class="text-success">(ເພີ່ມແລ້ວ)</p>
+              <p v-if="isAdded(emp)" class="text-success">({{ $t("added") }})</p>
               <v-btn
                 v-else
                 variant="tonal"

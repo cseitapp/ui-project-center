@@ -23,12 +23,12 @@ export const PROJECT_TYPES: CodeAndTextModel[] = [
   { CODE: "S", TEXT: "API Service", CLASS: "text-error", ICON: "mdi:api" },
 ];
 
-export const PROJECT_MANAGER_TYPES: CodeAndTextModel[] = [
-  { CODE: "D", TEXT: "ຜູ້ພັດທະນາ", CLASS: "text-warning", ICON: "hugeicons:phone-developer-mode" },
-  { CODE: "S", TEXT: "ຜູ້ຊ່ວຍ", CLASS: "text-info", ICON: "streamline:customer-support-1" },
-];
-
 const t = (key: string): string => appContext().$t(key);
+
+export const projectManagerTypes = (): CodeAndTextModel[] => [
+  { CODE: "D", TEXT: t("developer"), CLASS: "text-warning", ICON: "hugeicons:phone-developer-mode" },
+  { CODE: "S", TEXT: t("assistant"), CLASS: "text-info", ICON: "streamline:customer-support-1" },
+];
 
 export const projectStatuses = (): CodeAndTextModel[] => [
   { CODE: "D", TEXT: t("underDevelopment"), CLASS: "text-warning", ICON: "typcn:code-outline" },

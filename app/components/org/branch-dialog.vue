@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="open">
     <base-dialog-card
-      title="ເພີ່ມບ່ອນເຮັດວຽກ"
+      :title="$t('addBranch')"
       width="medium"
       flat
       max-height="75vh"

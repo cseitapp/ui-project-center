@@ -3,7 +3,7 @@
     <div class="mb-8">
       <v-card elevation="0" rounded="lg">
         <v-card-title class="bg-primary">
-          <p>ຄູ່ມືນຳໃຊ້ລະບົບ</p>
+          <p>{{ $t("userGuide") }}</p>
         </v-card-title>
         <v-card-text>
           <div class="py-4">

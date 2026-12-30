@@ -5,7 +5,7 @@
       <v-col cols="12" md="8" lg="6">
         <v-card elevation="0" rounded="xl">
           <v-card-title class="text-center">
-            <h4>ເພີ່ມເມນູໃໝ່</h4>
+            <h4>{{ $t("addNewMenu") }}</h4>
           </v-card-title>
           <v-divider></v-divider>
           <v-card-text>

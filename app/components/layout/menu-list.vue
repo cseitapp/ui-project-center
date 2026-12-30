@@ -41,7 +41,7 @@
         <v-list-item-title v-text="item.MENU_NAME_LA"></v-list-item-title>
       </v-list-item>
     </div>
-    <v-list-subheader class="text-secondary">{{ "ຄູ່ມື" }}</v-list-subheader>
+    <v-list-subheader class="text-secondary">{{ $t("manual") }}</v-list-subheader>
     <v-list-item
       color="white"
       @click="onMenuClick(guidelineItem)"

@@ -1,7 +1,7 @@
 <template>
   <v-dialog>
     <template v-slot:activator="{ props: activatorProps }">
-      <v-tooltip text="ປ່ຽນ Passcode">
+      <v-tooltip :text="$t('changePasscode')">
         <template v-slot:activator="{ props }">
           <div v-bind="props">
             <v-btn variant="tonal" color="success" v-bind="activatorProps">
@@ -14,7 +14,7 @@
     </template>
 
     <template v-slot:default="{ isActive }">
-      <base-dialog-card title="ປ່ຽນ Passcode" @close="isActive.value = false">
+      <base-dialog-card :title="$t('changePasscode')" @close="isActive.value = false">
         <v-form ref="myForm" class="text-left">
           <v-combobox
             v-model="userSelected"
@@ -31,7 +31,7 @@
               'raw.FULL_NAME_EN',
             ]"
             :rules="[(v) => $selectionRule(v)]"
-            :label="'ພະນັກງານ'"
+            :label="$t('employee')"
             ><template v-slot:selection="{ item, index }: any">
               ({{ item.raw.USER_NAME }})
               {{ item.raw.FULL_NAME_LA }}
@@ -63,14 +63,14 @@
             :rules="[(v) => $selectionRule(v)]"
           ></v-combobox>
 
-          <p>ປ້ອນ Passcode ໃໝ່</p>
+          <p>{{ $t("enterNewPasscode") }}</p>
           <v-otp-input
             length="6"
             v-model="txtNewPasscode"
             class="text-primary"
             :type="showPw ? 'number' : 'number'"
           ></v-otp-input>
-          <p>ປ້ອນ Passcode ໃໝ່ອີກຄັ້ງ</p>
+          <p>{{ $t("confirmNewPasscode") }}</p>
           <v-otp-input
             length="6"
             v-model="txtConfirmPasscode"
@@ -80,7 +80,7 @@
           <!-- <v-checkbox
             v-model="showPw"
             color="primary"
-            label="ສະແດງ Passcode"
+            :label="$t('showPasscode')"
           ></v-checkbox> -->
         </v-form>
         <template #actions>
@@ -93,7 +93,7 @@
                 onChangePasscode();
               }
             "
-            >ປ່ຽນ Passcode</v-btn
+            >{{ $t("changePasscode") }}</v-btn
           >
         </template>
       </base-dialog-card>
@@ -127,11 +127,11 @@ const onChangePasscode = async () => {
       txtNewPasscode.value.length < 6 ||
       txtConfirmPasscode.value.length < 6
     ) {
-      nuxtApp.$openAlert("W", "ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບ");
+      nuxtApp.$openAlert("W", nuxtApp.$t("pleaseFillAll"));
       return;
     }
     if (txtNewPasscode.value != txtConfirmPasscode.value) {
-      nuxtApp.$openAlert("W", "Passcode ໃໝ່ບໍ່ຕົງກັນ");
+      nuxtApp.$openAlert("W", nuxtApp.$t("passcodeMismatch"));
       return;
     }
 

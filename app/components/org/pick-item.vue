@@ -3,7 +3,7 @@
   <div v-if="props.added" class="pa-4">
     <p>
       {{ props.label }}
-      <span class="ml-2 text-success">(ເພີ່ມແລ້ວ)</span>
+      <span class="ml-2 text-success">({{ $t("added") }})</span>
     </p>
   </div>
   <v-checkbox

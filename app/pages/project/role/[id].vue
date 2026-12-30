@@ -22,52 +22,22 @@
         :mobile="nuxtApp.$isMobile($vuetify, ['XS', 'SM'])"
       >
         <template v-slot:top="">
-          <v-row class="ma-0 mt-2" :align="'center'" justify="end">
-            <v-col class="text-right">
-              <v-row :align="'center'">
-                <div class="px-4 text-left">
-                  <v-row class="ma-0" :align="'center'">
-                    <Icon
-                      name="material-symbols:table"
-                      size="1.8rem"
-                      class="mr-1"
-                    />
-                    <span class="text-title"
-                      ><b>ຂໍ້ມູນສິດເຂົ້າໃຊ້ລະບົບ</b></span
-                    >
-                  </v-row>
-                </div>
-                <v-spacer></v-spacer>
-            
-                <v-btn
-                  color="success"
-                  variant="tonal"
-                  class="mr-2"
-                  @click="goToAddNewItem('NEW')"
-                  ><Icon
-                    name="line-md:plus"
-                    class="mr-1 text-success"
-                    size="1.2rem"
-                  ></Icon
-                  >{{ $t("addNew") }}</v-btn
-                >
-              </v-row>
-            </v-col>
-            <v-col cols="12" sm="6" md="4" lg="3"
-              ><v-text-field
-                v-model="txtSearch"
-                color="text-secondary"
-                prepend-inner-icon="mdi-magnify"
-                variant="outlined"
-                hide-details
-                clearable
-                density="compact"
-                rounded="lg"
-                :label="$t('Search')"
-                :placeholder="$t('Search')"
-              ></v-text-field
-            ></v-col>
-          </v-row>
+          <base-table-toolbar v-model:search="txtSearch" :title="$t('systemRoles')">
+            <template #actions>
+              <v-btn
+                color="success"
+                variant="tonal"
+                class="mr-2"
+                @click="goToAddNewItem('NEW')"
+                ><Icon
+                  name="line-md:plus"
+                  class="mr-1 text-success"
+                  size="1.2rem"
+                ></Icon
+                >{{ $t("addNew") }}</v-btn
+              >
+            </template>
+          </base-table-toolbar>
         </template>
         <template v-slot:no-data>
           <base-no-data></base-no-data>
@@ -120,7 +90,7 @@
       <v-col cols="12" sm="6" md="4">
         <v-card elevation="0" rounded="xl">
           <v-card-title class="text-center">
-            <h4>ເພີ່ມສິດເຂົ້າໃຊ້ລະບົບ</h4>
+            <h4>{{ $t("addSystemRole") }}</h4>
           </v-card-title>
           <v-divider></v-divider>
           <v-card-text>
@@ -169,7 +139,7 @@
                 <v-col cols="12" sm="6">
                   <v-radio-group
                     inline
-                    label="ສິດເລີ່ມຕົ້ນ"
+                    :label="$t('defaultRole')"
                     v-model="rbDefault"
                   >
                     <v-radio label="No" :value="0" color="error"></v-radio>
@@ -244,7 +214,7 @@ const tableHeaders: any = ref([
     align: "start",
   },
   {
-    title: "ສິດເລີ່ມຕົ້ນ",
+    title: nuxtApp.$t("defaultRole"),
     key: "IS_DEFAULT",
     align: "start",
   },
