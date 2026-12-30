@@ -50,7 +50,6 @@ export default defineNuxtConfig({
     projectCenterPath: process.env.PROJECT_CENTER_PATH,
     projectCenterApiKey: process.env.PROJECT_CENTER_X_API_KEY,
     projectID: process.env.PROJECT_ID,
-    picPath: process.env.PIC_PATH,
     //key
     authUserKey: process.env.AUTH_USER_KEY,
     authCookieKey: process.env.AUTH_COOKIE_KEY,
