@@ -11,4 +11,6 @@ export const THEME_COLORS = {
   warning: "#edba02",
   error: "#E02B20",
   success: "#08a246",
+  "surface-page": "#f5f7f9",
+  line: "#e3e8ed",
 };

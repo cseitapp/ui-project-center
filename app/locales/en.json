@@ -250,5 +250,18 @@
   "timesCount": "{n} times",
   "minChars": "Must have more than {min} characters",
   "developer": "Developer",
-  "assistant": "Assistant"
+  "assistant": "Assistant",
+  "helloName": "Hello, {name}",
+  "searchSystemHint": "Search by system name or ID",
+  "openSystem": "Open system",
+  "noSystemFound": "No systems match your search",
+  "clearSearch": "Clear search",
+  "homeMenu": "Home",
+  "guidelineMenu": "User guide",
+  "toggleMenu": "Toggle menu",
+  "account": "Account",
+  "switchLanguage": "Change language",
+  "langLa": "ລາວ",
+  "langEn": "EN",
+  "mainNav": "Main menu"
 }

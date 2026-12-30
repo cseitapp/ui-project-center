@@ -66,7 +66,7 @@ body {
 }
 
 .app-bg {
-  background-color: var(--color-page) !important;
+  background-color: var(--color-surface-page) !important;
 }
 
 .m-shadow {

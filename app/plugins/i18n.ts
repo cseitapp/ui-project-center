@@ -5,10 +5,12 @@ import la from "../locales/la.json";
 import { defineNuxtPlugin } from "#app";
 
 export default defineNuxtPlugin((nuxtApp) => {
+  // The language picked last time, Lao otherwise
+  const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
   const i18n = createI18n({
     legacy: false,
     globalInjection: true,
-    locale: "la",
+    locale: saved == "en" ? "en" : "la",
     messages: {
       en,
       la,

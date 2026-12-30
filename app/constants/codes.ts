@@ -48,3 +48,6 @@ export const activeNumberStatuses = (): CodeAndTextModel[] => [
   { CODE: "1", TEXT: t("Active"), CLASS: "text-success" },
   { CODE: "0", TEXT: t("Unactive"), CLASS: "text-error" },
 ];
+
+// localStorage key for the chosen language ("la" or "en")
+export const LOCALE_STORAGE_KEY = "locale";

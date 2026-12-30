@@ -1,71 +1,49 @@
 <template>
-  <v-app-bar scroll-behavior="elevate" elevation="1">
+  <!-- Top bar: menu button (admins), logo, language and the signed-in user -->
+  <v-app-bar flat height="64" color="surface" class="app-bar">
     <template v-slot:prepend>
-      <v-app-bar-nav-icon @click.stop="emit('toggle-drawer')"></v-app-bar-nav-icon>
+      <v-app-bar-nav-icon v-if="props.showMenu" :aria-label="$t('toggleMenu')" @click.stop="emit('toggle-drawer')" />
     </template>
 
-    <v-app-bar-title>
-      <div class="pt-1">
-        <img src="~/assets/img/logo/logo_cse.png" height="55" />
-      </div>
-    </v-app-bar-title>
+    <nuxt-link to="/home" class="app-bar__logo" :class="{ 'ml-4': !props.showMenu }">
+      <img src="~/assets/img/logo/logo_cse.png" alt="CSE" class="app-bar__logo-img" />
+    </nuxt-link>
+    <v-spacer />
 
     <template v-slot:append>
-      <!-- {{ $vuetify.display.name }} -->
-      <v-row
-        class="ma-0"
-        :align="'center'"
-        v-if="!$isMobile($vuetify, ['XS', 'SM'])"
-      >
-        <v-col>
-          <v-avatar color="grey" size="50" class="ml-2">
-            <v-img
-              :src="$profilePath(loginStore.user?.PICTURE)"
-              :alt="`${loginStore.user?.PICTURE}`"
-              cover
-              ><template v-slot:placeholder>
-                <v-row
-                  :align="'center'"
-                  class="fill-height ma-0"
-                  justify="center"
-                >
-                  <v-progress-circular
-                    color="grey-lighten-5"
-                    indeterminate
-                  ></v-progress-circular>
-                </v-row>
-              </template>
-              <template v-slot:error>
-                <v-img
-                  cover
-                  class="rounded-lg"
-                  src="~/assets/img/profile.jpg"
-                ></v-img> </template
-            ></v-img>
-          </v-avatar>
-        </v-col>
-
-        <div>
-          <p>
-            <v-chip
-              :text="loginStore.user?.USER_NAME"
-              variant="tonal"
-              color="secondary"
-              class="px-1"
-              size="small"
-              label
-            ></v-chip>
-            {{ loginStore.user?.FULL_NAME_LA }}
-          </p>
-          <p class="text-second">{{ loginStore.user?.TEAM_NAME }}</p>
-        </div>
-      </v-row>
+      <div class="d-flex align-center ga-2 mr-2">
+        <layout-language-switch class="d-none d-sm-flex" />
+        <layout-user-menu />
+      </div>
     </template>
   </v-app-bar>
 </template>
 
 <script setup lang="ts">
-// Top bar: menu button, logo and, on wide screens, the signed-in user
+const props = defineProps<{ showMenu: boolean }>();
 const emit = defineEmits(["toggle-drawer"]);
-const loginStore = useLoginStore();
 </script>
+
+<style scoped>
+.app-bar {
+  border-bottom: 1px solid var(--color-line) !important;
+}
+.app-bar__logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.app-bar__logo-img {
+  height: 36px;
+}
+@media (max-width: 599px) {
+  .app-bar__logo-img {
+    height: 28px;
+  }
+}
+.app-bar__logo:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+</style>

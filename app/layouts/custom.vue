@@ -1,39 +1,44 @@
 <template>
-  <v-layout>
-    <layout-app-bar @toggle-drawer="drawer = !drawer" />
-
-    <layout-nav-drawer v-model="drawer" />
-    <v-main>
-      <slot />
+  <v-layout class="app-shell">
+    <layout-app-bar :show-menu="isAdmin" @toggle-drawer="drawer = !drawer" />
+    <!-- Only admins get the side menu; staff reach everything from home and the user menu -->
+    <layout-nav-drawer v-if="isAdmin" v-model="drawer" />
+    <v-main class="app-shell__main">
+      <div class="app-shell__frame">
+        <slot />
+      </div>
     </v-main>
   </v-layout>
 </template>
 
-<script>
-export default {
-  async setup() {
-    const nuxtApp = useNuxtApp();
-    const loginStore = useLoginStore();
+<script setup lang="ts">
+import { useDisplay } from "vuetify";
 
-    // const orgStore = useOrgStore();
+const loginStore = useLoginStore();
+const { mobile } = useDisplay();
 
-    // onMounted(async () => {
-    //   ///SET INIT USER STATE
-    //   await loginStore.setLoginUser();
-    // });
+// Load the signed-in user before the page renders
+await loginStore.setLoginUser();
 
-    ///SET INIT USER STATE
-    await loginStore.setLoginUser();
-
-    // if (nuxtApp.$isDirector(loginStore.loginUser?.ROLE_CODE)) {
-    //   await orgStore.acGetSectionDirectorList(loginStore.loginUser.USER_NAME);
-    // }
-    const drawer = ref(!loginStore.isGeneral);
-
-    return {
-      drawer,
-      loginStore,
-    };
-  },
-};
+const isAdmin = computed(() => !loginStore.isGeneral);
+const drawer = ref(!mobile.value);
 </script>
+
+<style scoped>
+.app-shell__main {
+  min-height: 100vh;
+  background-color: var(--color-surface-page);
+}
+.app-shell__frame {
+  padding: 24px;
+}
+@media (max-width: 599px) {
+  .app-shell__frame {
+    padding: 16px;
+  }
+}
+/* Pages start with a v-container; its own padding would add to the frame's */
+.app-shell__frame :deep(.v-application__wrap > .v-container) {
+  padding: 0;
+}
+</style>

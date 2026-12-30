@@ -250,5 +250,18 @@
   "timesCount": "{n} ຄັ້ງ",
   "minChars": "ຕົວອັກສອນ ຕ້ອງຫຼາຍກວ່າ {min} ຕົວອັກສອນ",
   "developer": "ຜູ້ພັດທະນາ",
-  "assistant": "ຜູ້ຊ່ວຍ"
+  "assistant": "ຜູ້ຊ່ວຍ",
+  "helloName": "ສະບາຍດີ, {name}",
+  "searchSystemHint": "ຄົ້ນຫາຊື່ ຫຼື ລະຫັດລະບົບ",
+  "openSystem": "ເປີດລະບົບ",
+  "noSystemFound": "ບໍ່ພົບລະບົບທີ່ຄົ້ນຫາ",
+  "clearSearch": "ລ້າງການຄົ້ນຫາ",
+  "homeMenu": "ໜ້າຫຼັກ",
+  "guidelineMenu": "ຄູ່ມືນຳໃຊ້ລະບົບ",
+  "toggleMenu": "ເປີດ/ປິດເມນູ",
+  "account": "ບັນຊີຜູ້ໃຊ້",
+  "switchLanguage": "ປ່ຽນພາສາ",
+  "langLa": "ລາວ",
+  "langEn": "EN",
+  "mainNav": "ເມນູຫຼັກ"
 }
