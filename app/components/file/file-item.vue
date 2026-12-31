@@ -3,7 +3,7 @@
     <v-row :align="'center'">
       <v-col>
         <v-row class="ma-0" :align="'center'" @click="onOpenFile">
-          <img :src="fileIcon(file.name)" width="30" height="30" />
+          <Icon :name="fileIconOf(file.name)" size="1.6rem" class="text-second" />
           <v-col class="py-0">
             <div>
               <p class="text-second">
@@ -39,10 +39,6 @@ const props = defineProps({
   showDelete: { type: Boolean, required: false },
 });
 const file = ref<FileInfoModel>(JSON.parse(props.fileItem));
-const fileIcon = (name: string) => {
-  const src = "/api/image/icon/" + encodeURIComponent(name.split(".").pop() ?? "") + ".png";
-  return src;
-};
 // Through the UI server, which fetches it from the API with the user's token
 const fileLocation = (name: string) =>
   "/api/file/download?path=" + encodeURIComponent(props.filePath + "/" + name);

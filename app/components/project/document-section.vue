@@ -28,7 +28,9 @@
               class="doc__link"
               :aria-label="$t('openFile', { name: f.name })"
             >
-              <img :src="iconOf(f.name)" width="28" height="28" alt="" />
+              <span class="doc__icon" aria-hidden="true">
+                <Icon :name="fileIconOf(f.name)" size="1.2rem" />
+              </span>
               <span class="doc__name">{{ f.name }}</span>
               <span class="doc__size">{{ nuxtApp.$convertFileSize(f.size) }}</span>
             </a>
@@ -90,8 +92,6 @@ const load = async () => {
 watch(() => props.projectId, load, { immediate: true });
 watch(() => manual.value.length + sysDocs.value.length, (n) => emit("count", n), { immediate: true });
 
-const iconOf = (name: string) =>
-  "/api/image/icon/" + encodeURIComponent(name.split(".").pop() ?? "") + ".png";
 // Through the UI server, which fetches it from the API with the user's token
 const downloadUrl = (path: string, name: string) =>
   "/api/file/download?path=" + encodeURIComponent(path + "/" + name);
@@ -179,6 +179,18 @@ const onDelete = (path: string, name: string) => {
 .doc__link:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
+}
+.doc__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--color-surface-page);
+  border: 1px solid var(--color-line);
+  color: var(--color-text-subtle);
 }
 .doc__name {
   flex: 1;

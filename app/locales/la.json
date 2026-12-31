@@ -738,5 +738,9 @@
   "deleteSystemHint": "Deploy, ພາກສ່ວນ ແລະ ຜູ້ຄຸ້ມຄອງ ຈະຖືກລຶບນຳ. ກູ້ຄືນບໍ່ໄດ້.",
   "typeCodeToDelete": "ພິມ {code} ເພື່ອຢືນຢັນ",
   "systemDeleted": "ລຶບ {name} ແລ້ວ",
-  "sessionsColumn": "Session"
+  "sessionsColumn": "Session",
+  "changeStatus": "ປ່ຽນສະຖານະ",
+  "confirmChangeStatus": "ປ່ຽນ {name} ເປັນ \"{status}\" ບໍ?",
+  "statusChanged": "ປ່ຽນສະຖານະເປັນ \"{status}\" ແລ້ວ",
+  "deleteSystemHelp": "ລົບລະບົບພ້ອມຂໍ້ມູນ deploy, ພາກສ່ວນ ແລະ ຜູ້ຮັບຜິດຊອບ. ລົບໄດ້ເມື່ອບໍ່ມີສິດ ແລະ ເມນູເຫຼືອແລ້ວເທົ່ານັ້ນ. ລົບແລ້ວກູ້ຄືນບໍ່ໄດ້."
 }

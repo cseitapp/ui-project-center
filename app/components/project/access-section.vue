@@ -1,6 +1,6 @@
 <template>
   <!-- Who can use the system: totals, users per role, and things worth a look. Admin and dev only. -->
-  <project-detail-section :title="$t('accessSummary')">
+  <project-detail-section :title="$t('accessSummary')" :hint="lastActive">
     <template #action>
       <v-progress-circular v-if="loading" indeterminate size="18" width="2" color="primary" />
     </template>
@@ -55,7 +55,8 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
-const props = defineProps<{ projectId: string }>();
+// stats: this system's row from /project/stats; null while loading or when it could not be read
+const props = defineProps<{ projectId: string; stats?: ProjectStatsModel | null }>();
 const emit = defineEmits<{ count: [number] }>();
 
 const { t, locale } = useI18n();
@@ -71,6 +72,7 @@ const base = computed(() => ({
   user: "/project/user/" + props.projectId,
   role: "/project/role/" + props.projectId,
   menu: "/project/menu/" + props.projectId,
+  session: "/project/session/" + props.projectId,
 }));
 
 const pageCount = computed(() => menuStore.getAllMenuList.filter((m) => m.TYPE != "M").length);
@@ -82,7 +84,11 @@ const stats = computed(() => [
   { key: "roles", n: roles.value.length, label: t("rolesColumn"), to: base.value.role },
   { key: "menus", n: pageCount.value, label: t("menu"), to: base.value.menu },
   { key: "personal", n: personalPeople.value, label: t("personalMenuPeople"), to: { path: base.value.menu, query: { tab: "people" } } },
+  { key: "sessions", n: props.stats ? props.stats.ACTIVE_SESSIONS : "—", label: t("activeSessions"), to: base.value.session },
 ]);
+const lastActive = computed(() =>
+  props.stats?.LAST_ACTIVE_AT ? t("lastActiveAt", { at: props.stats.LAST_ACTIVE_AT.slice(0, 16) }) : undefined
+);
 
 // Users per role, largest share of the longest bar
 const roleRows = computed(() => {
@@ -131,9 +137,12 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* 1px gaps over the line colour draw the dividers, whatever the number of tiles */
 .ax-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--color-line);
   border-bottom: 1px solid var(--color-line);
 }
 .ax-stat {
@@ -141,12 +150,9 @@ onMounted(async () => {
   flex-direction: column;
   gap: 2px;
   padding: 14px 18px;
-  border-right: 1px solid var(--color-line);
+  background: var(--color-surface);
   color: inherit;
   text-decoration: none;
-}
-.ax-stat:last-child {
-  border-right: 0;
 }
 .ax-stat:hover {
   background: var(--color-surface-page);
@@ -279,11 +285,8 @@ onMounted(async () => {
   .ax-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ax-stat:nth-child(2) {
-    border-right: 0;
-  }
-  .ax-stat:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--color-line);
+  .ax-stat:last-child:nth-child(odd) {
+    grid-column: span 2;
   }
   .ax-body {
     grid-template-columns: minmax(0, 1fr);

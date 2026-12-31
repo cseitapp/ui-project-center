@@ -16,7 +16,39 @@
             {{ item.PRO_ID }}
             <base-copy-button :text="item.PRO_ID" :label="$t('copySystemCode')" density="compact" class="no-print" />
           </span>
-          <span v-if="status" class="detail-head__status">
+          <v-menu v-if="status && canEdit" location="bottom start">
+            <template #activator="{ props: menuProps }">
+              <button
+                type="button"
+                v-bind="menuProps"
+                class="detail-head__status detail-head__status--btn"
+                :aria-label="$t('changeStatus') + ': ' + status.TEXT"
+              >
+                <span class="detail-head__dot" :class="status.CLASS?.replace('text-', 'bg-')" />
+                {{ status.TEXT }}
+                <Icon name="material-symbols:expand-more-rounded" size="1rem" class="no-print" />
+              </button>
+            </template>
+            <v-list density="compact" class="status-menu" :aria-label="$t('changeStatus')">
+              <v-list-subheader>{{ $t("changeStatus") }}</v-list-subheader>
+              <v-list-item
+                v-for="s in projectStore.getProjectStatus"
+                :key="s.CODE"
+                :active="s.CODE == item.PRO_STATUS"
+                :disabled="s.CODE == item.PRO_STATUS"
+                @click="onChangeStatus(s)"
+              >
+                <template #prepend>
+                  <span class="detail-head__dot mr-3" :class="s.CLASS?.replace('text-', 'bg-')" />
+                </template>
+                <v-list-item-title>{{ s.TEXT }}</v-list-item-title>
+                <template #append>
+                  <Icon v-if="s.CODE == item.PRO_STATUS" name="material-symbols:check-rounded" size="1.1rem" />
+                </template>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+          <span v-else-if="status" class="detail-head__status">
             <span class="detail-head__dot" :class="status.CLASS?.replace('text-', 'bg-')" />
             {{ status.TEXT }}
           </span>
@@ -113,7 +145,7 @@
             </div>
             <div class="overview__cell">
               <dt>{{ $t("createdAt") }}</dt>
-              <dd>{{ item.CREATED_AT || "—" }}</dd>
+              <dd>{{ createdText }}</dd>
             </div>
           </dl>
         </project-detail-section>
@@ -122,6 +154,7 @@
           v-if="canSetup"
           id="access"
           :project-id="item.PRO_ID"
+          :stats="stats"
           @count="counts.access = $event"
         />
 
@@ -157,8 +190,32 @@
           :project-id="item.PRO_ID"
           @count="counts.activity = $event"
         />
+
+        <project-detail-section
+          v-if="canDelete"
+          id="delete"
+          class="no-print"
+          :title="$t('deleteSystem')"
+          padded
+        >
+          <div class="danger">
+            <p class="danger__text">{{ $t("deleteSystemHelp") }}</p>
+            <v-btn
+              variant="outlined"
+              color="error"
+              rounded="lg"
+              height="40"
+              class="text-none"
+              @click="deleteDialog.show(item, stats)"
+            >
+              <Icon name="material-symbols:delete-outline-rounded" size="1.1rem" class="mr-1" />
+              {{ $t("deleteSystem") }}
+            </v-btn>
+          </div>
+        </project-detail-section>
       </div>
     </div>
+    <project-delete-dialog ref="deleteDialog" @deleted="navigateTo('/project')" />
   </div>
 </template>
 
@@ -185,6 +242,52 @@ const canEdit = computed(() => loginStore.isAdmin || loginStore.isDev);
 const canSetup = computed(
   () => loginStore.isAdmin || (loginStore.isDev && item.value?.PRO_ID != nuxtApp.$env.projectID)
 );
+
+// Project Center cannot delete itself; the database also refuses while roles or menus remain
+const canDelete = computed(() => canEdit.value && item.value?.PRO_ID != nuxtApp.$env.projectID);
+const deleteDialog = ref();
+// This system's row from /project/stats (admin/dev); null when not loaded
+const stats = ref<ProjectStatsModel | null>(null);
+const loadStats = async () => {
+  if (!canEdit.value || !item.value) return;
+  const result = (await projectService.stats().catch(() => null)) as ResponseModel | null;
+  stats.value = (result ? dataOf<ProjectStatsModel>(result) : []).find((x) => x.PRO_ID == item.value?.PRO_ID) ?? null;
+};
+const createdText = computed(() => {
+  const at = item.value?.CREATED_AT;
+  if (!at) return "—";
+  return item.value?.CREATED_BY ? `${at} · ${item.value.CREATED_BY}` : at;
+});
+
+// Saves the status alone: the other fields go back as they are
+const onChangeStatus = (s: CodeAndTextModel) => {
+  const p = item.value;
+  if (!p || s.CODE == p.PRO_STATUS) return;
+  nuxtApp
+    .$openAlert("Q", t("confirmChangeStatus", { name: primaryName.value, status: s.TEXT }))
+    .then(async () => {
+      nuxtApp.$openLoading();
+      const result: ResponseModel = await projectStore.acInsertProjectInfo({
+        project_id: p.PRO_ID,
+        name_la: p.PRO_NAME_LA,
+        name_en: p.PRO_NAME_EN,
+        status: s.CODE,
+        type: p.PRO_TYPE,
+        icon: p.PRO_ICON,
+        group_id: p.GROUP_ID,
+        user: loginStore.loginUser?.USER_NAME,
+        action: ACTION_CODE.UPDATE,
+      });
+      nuxtApp.$closeLoading();
+      if (result.ERROR_CODE != "00") {
+        nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
+        return;
+      }
+      p.PRO_STATUS = s.CODE;
+      nuxtApp.$openAlert("S", t("statusChanged", { status: s.TEXT }));
+    })
+    .catch(() => {});
+};
 
 const status = computed(() =>
   item.value ? utilStore.acGetCodetoText(projectStore.getProjectStatus, item.value.PRO_STATUS) : undefined
@@ -297,6 +400,7 @@ onMounted(async () => {
     nuxtApp.$openAlert("E", nuxtApp.$t("noProjectInfo")).then(() => nuxtApp.$router.push("/project"));
     return;
   }
+  loadStats();
   await nextTick();
   window.addEventListener("scroll", onScroll, { passive: true });
   for (const e of HAND_EVENTS) window.addEventListener(e, unpin, { passive: true });
@@ -423,10 +527,40 @@ onBeforeUnmount(() => {
   font-size: 13px;
   color: var(--color-text-strong);
 }
+/* Editors change the status here: a quiet control, outlined like the other neutral controls */
+.detail-head__status--btn {
+  height: 28px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.detail-head__status--btn:hover {
+  background: var(--color-surface-page);
+}
+.detail-head__status--btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .detail-head__dot {
+  display: inline-block;
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+.danger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.danger__text {
+  flex: 1 1 320px;
+  max-width: 65ch;
+  color: var(--color-text-subtle);
 }
 .detail-head__en {
   color: var(--color-text-subtle);

@@ -738,5 +738,9 @@
   "deleteSystemHint": "Its deployments, units and managers are deleted too. This can't be undone.",
   "typeCodeToDelete": "Type {code} to confirm",
   "systemDeleted": "{name} was deleted",
-  "sessionsColumn": "Sessions"
+  "sessionsColumn": "Sessions",
+  "changeStatus": "Change status",
+  "confirmChangeStatus": "Change {name} to \"{status}\"?",
+  "statusChanged": "Status changed to \"{status}\"",
+  "deleteSystemHelp": "Deletes the system with its deployments, units and managers. Possible only once its roles and menus are gone. This can't be undone."
 }

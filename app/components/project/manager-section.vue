@@ -21,7 +21,10 @@
             {{ typeOf(p.MN_TYPE)?.TEXT }}<template v-if="p.POS_DESC"> · {{ p.POS_DESC }}</template>
           </p>
           <a v-if="p.MOBILE" :href="'tel:' + p.MOBILE" class="person__contact">{{ p.MOBILE }}</a>
-          <a v-if="p.EMAIL" :href="'mailto:' + p.EMAIL" class="person__contact">{{ p.EMAIL }}</a>
+          <a v-if="p.EMAIL" :href="'mailto:' + p.EMAIL" class="person__contact">
+            <!-- A long address wraps after the @ rather than mid-word -->
+            {{ p.EMAIL.split("@")[0] }}<template v-if="p.EMAIL.includes('@')">@<wbr />{{ p.EMAIL.slice(p.EMAIL.indexOf("@") + 1) }}</template>
+          </a>
         </div>
         <div v-if="props.canEdit" class="person__actions">
           <project-add-manager :project-id="p.PRO_ID" :item="p" @on-success="load">
@@ -117,9 +120,7 @@ const onDelete = (p: ProjectManagerModel) => {
   font-size: 13px;
   color: var(--color-primary);
   text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .person__contact:hover {
   text-decoration: underline;
