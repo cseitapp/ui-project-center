@@ -1,4 +1,4 @@
-// Is the signed-in user a branch manager (MN_TYPE "B") of any system? Then the side menu
+// Is the signed-in user a branch manager (MN_TYPE "B") or assistant ("S") of any system? Then the side menu
 // shows "People of my branch". Read once per visit; the API checks every action again.
 export function useBranchManager() {
   const loginStore = useLoginStore();

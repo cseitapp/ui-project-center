@@ -103,6 +103,8 @@ export interface BranchSystemModel {
   PRO_ID: string;
   PRO_NAME_LA: string;
   PRO_NAME_EN: string;
+  // An assistant (S): every branch of the system
+  ALL_BRANCHES: boolean;
   BRANCHES: { BR_CODE: string; BR_NAME: string; BR_NAME_EN: string }[];
 }
 

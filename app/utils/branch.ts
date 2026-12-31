@@ -2,15 +2,23 @@
 
 // MN_TYPE of a branch manager in PROJECT_MANAGER; their branch is the one of their employee record
 export const BRANCH_MANAGER = "B";
+// An assistant (S) resets the people of every branch of their system
+export const ASSISTANT = "S";
 
 type BranchRow = { BR_CODE?: string | null; BR_NAME?: string | null; BR_NAME_EN?: string | null };
 type ManagerRow = BranchRow & { USER_NAME: string; MN_TYPE: string; MN_STATUS?: string | null };
 
 const isActiveBranchManager = (m: ManagerRow) => m.MN_TYPE == BRANCH_MANAGER && (m.MN_STATUS ?? "A") == "A";
 
+// May reset people somewhere: an active branch manager with a branch, or an active assistant
 export const isBranchManager = (managers: ManagerRow[], userName: string | null | undefined) =>
   !!userName &&
-  managers.some((m) => isActiveBranchManager(m) && !!m.BR_CODE && m.USER_NAME.toUpperCase() == userName.toUpperCase());
+  managers.some(
+    (m) =>
+      m.USER_NAME.toUpperCase() == userName.toUpperCase() &&
+      (m.MN_STATUS ?? "A") == "A" &&
+      ((m.MN_TYPE == BRANCH_MANAGER && !!m.BR_CODE) || m.MN_TYPE == ASSISTANT)
+  );
 
 // Branches that have people in the system but no active branch manager, most people first
 export const branchesWithoutManager = (people: BranchRow[], managers: ManagerRow[]) => {
@@ -39,3 +47,30 @@ export const sortPeople = <T extends PersonRow & { IS_LOCK?: number }>(rows: T[]
   [...rows].sort(
     (a, b) => (b.IS_LOCK ?? 0) - (a.IS_LOCK ?? 0) || String(a.FULL_NAME_LA ?? a.USER_NAME).localeCompare(String(b.FULL_NAME_LA ?? b.USER_NAME))
   );
+
+// Who of the selected people a bulk action applies to, and who is skipped:
+// a device reset needs a device, unlock needs a locked account (UNLOCK_USER_LOGIN flips the lock)
+export type BulkKind = "device" | "unlock" | "password";
+export const bulkPlan = <T extends { HAS_DEVICE?: boolean; IS_LOCK?: number }>(selected: T[], kind: BulkKind) => {
+  const can = (u: T) => (kind == "device" ? !!u.HAS_DEVICE : kind == "unlock" ? u.IS_LOCK == 1 : true);
+  return { todo: selected.filter(can), skipped: selected.filter((u) => !can(u)) };
+};
+
+// Runs one at a time, so the API checks and logs each person; goes on after a failure
+export async function runEachPerson<T>(
+  list: T[],
+  run: (item: T) => Promise<{ ERROR_CODE: string; ERROR_DESC?: string }>
+) {
+  let done = 0;
+  const failed: { item: T; error: string }[] = [];
+  for (const item of list) {
+    try {
+      const result = await run(item);
+      if (result.ERROR_CODE == "00") done++;
+      else failed.push({ item, error: `${result.ERROR_CODE}: ${result.ERROR_DESC ?? ""}` });
+    } catch (err: any) {
+      failed.push({ item, error: String(err?.message ?? err) });
+    }
+  }
+  return { done, failed };
+}

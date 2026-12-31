@@ -38,6 +38,19 @@
           hide-details
         />
         <p v-else class="pc-table__system-name">{{ systemName(systems[0]!) }}</p>
+        <v-select
+          v-if="system?.ALL_BRANCHES && branchItems.length > 1"
+          v-model="branchFilter"
+          class="pc-table__filter"
+          :items="branchItems"
+          :label="$t('branchName')"
+          variant="outlined"
+          density="compact"
+          rounded="lg"
+          color="primary"
+          hide-details
+          clearable
+        />
         <v-text-field
           v-model="search"
           class="pc-table__search"
@@ -56,8 +69,49 @@
         </v-text-field>
       </div>
 
+      <!-- Select all shown; the bulk buttons appear once someone is selected -->
+      <div v-if="shown.length" :class="['bu-bulk', { 'bu-bulk--on': selected.length }]">
+        <v-checkbox-btn
+          :model-value="allShown"
+          :indeterminate="someShown"
+          :aria-label="$t('selectAllShown')"
+          density="compact"
+          color="primary"
+          class="bu-check"
+          @update:model-value="toggleAll"
+        />
+        <span class="bu-bulk__label">{{ selected.length ? $t("selectedCount", { n: selected.length }) : $t("selectAllShown") }}</span>
+        <template v-if="selected.length">
+          <div class="bu-bulk__actions">
+            <v-btn variant="outlined" size="small" rounded="lg" class="text-none pc-neutral" :disabled="!plan('device').todo.length" @click="onBulk('device')">
+              <Icon name="material-symbols:phonelink-erase-rounded" size="1rem" class="mr-1 bu-btn-icon" />
+              {{ $t("resetDevice") }}
+            </v-btn>
+            <v-btn variant="outlined" size="small" rounded="lg" class="text-none pc-neutral" :disabled="!plan('unlock').todo.length" @click="onBulk('unlock')">
+              <Icon name="material-symbols:lock-open-right-outline-rounded" size="1rem" class="mr-1 bu-btn-icon" />
+              {{ $t("unlock") }}
+            </v-btn>
+            <v-btn variant="outlined" size="small" rounded="lg" class="text-none pc-neutral" @click="onBulk('password')">
+              <Icon name="material-symbols:lock-reset-rounded" size="1rem" class="mr-1 bu-btn-icon" />
+              {{ $t("resetPasswordTo", { password: DEFAULT_PASSWORD }) }}
+            </v-btn>
+            <v-btn variant="text" size="small" rounded="lg" color="primary" class="text-none" @click="selected = []">
+              {{ $t("clearSelection") }}
+            </v-btn>
+          </div>
+        </template>
+      </div>
+
       <ul v-if="shown.length" class="bu-list">
-        <li v-for="u in shown" :key="u.USER_NAME" class="bu-row">
+        <li v-for="u in shown" :key="u.USER_NAME" :class="['bu-row', { 'bu-row--selected': selected.includes(u.USER_NAME) }]">
+          <v-checkbox-btn
+            v-model="selected"
+            :value="u.USER_NAME"
+            :aria-label="$t('selectPerson', { name: nameOf(u) })"
+            density="compact"
+            color="primary"
+            class="bu-check"
+          />
           <base-avatar :picture="u.PICTURE" size="40" />
           <div class="bu-row__who">
             <span class="bu-row__name">{{ nameOf(u) }}</span>
@@ -65,6 +119,7 @@
               <span class="pc-code">{{ u.USER_NAME }}</span>
               <span v-if="roleOf(u)">· {{ roleOf(u) }}</span>
               <span v-if="secOf(u)" class="d-none d-sm-inline">· {{ secOf(u) }}</span>
+              <span v-if="system?.ALL_BRANCHES && brOf(u)">· {{ brOf(u) }}</span>
             </span>
           </div>
           <div class="bu-row__state">
@@ -163,11 +218,35 @@ const systemName = (s: BranchSystemModel) => (en.value ? s.PRO_NAME_EN || s.PRO_
 
 const system = computed(() => systems.value.find((s) => s.PRO_ID == projectId.value));
 const systemItems = computed(() => systems.value.map((s) => ({ title: systemName(s), value: s.PRO_ID })));
+const brOf = (u: { BR_NAME?: string; BR_NAME_EN?: string; BR_CODE?: string }) =>
+  (en.value ? u.BR_NAME_EN || u.BR_NAME : u.BR_NAME) || u.BR_CODE || "";
 const branchNames = computed(() =>
-  (system.value?.BRANCHES ?? []).map((b) => (en.value ? b.BR_NAME_EN || b.BR_NAME : b.BR_NAME) || b.BR_CODE).join(", ")
+  system.value?.ALL_BRANCHES ? t("allBranches") : (system.value?.BRANCHES ?? []).map(brOf).join(", ")
 );
+// An assistant sees every branch, so they can narrow it down
+const branchFilter = ref<string | null>(null);
+const branchItems = computed(() => {
+  const seen = new Map<string, string>();
+  for (const u of people.value) if (u.BR_CODE && !seen.has(u.BR_CODE)) seen.set(u.BR_CODE, brOf(u));
+  return [...seen].map(([value, title]) => ({ value, title })).sort((a, b) => a.title.localeCompare(b.title));
+});
 const lockedCount = computed(() => people.value.filter((u) => u.IS_LOCK == 1).length);
-const shown = computed(() => sortPeople(searchPeople(people.value, search.value)));
+const shown = computed(() =>
+  sortPeople(searchPeople(people.value, search.value)).filter((u) => !branchFilter.value || u.BR_CODE == branchFilter.value)
+);
+
+// ---- Selection: user names; cleared when the list is loaded again ----
+const selected = ref<string[]>([]);
+const selectedRows = computed(() => people.value.filter((u) => selected.value.includes(u.USER_NAME)));
+const allShown = computed(() => shown.value.length > 0 && shown.value.every((u) => selected.value.includes(u.USER_NAME)));
+const someShown = computed(() => !allShown.value && shown.value.some((u) => selected.value.includes(u.USER_NAME)));
+const toggleAll = () => {
+  const names = shown.value.map((u) => u.USER_NAME);
+  selected.value = allShown.value
+    ? selected.value.filter((n) => !names.includes(n))
+    : [...new Set([...selected.value, ...names])];
+};
+const plan = (kind: BulkKind) => bulkPlan(selectedRows.value, kind);
 
 const load = async () => {
   nuxtApp.$openLoading();
@@ -179,6 +258,7 @@ const load = async () => {
       nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
       return;
     }
+    selected.value = [];
     systems.value = result.SYSTEMS ?? [];
     people.value = dataOf<BranchUserModel>(result);
     if (result.PRO_ID) projectId.value = String(result.PRO_ID);
@@ -192,6 +272,7 @@ watch(projectId, (id, old) => {
   if (!old || !id) return;
   router.replace({ query: { ...route.query, system: id } });
   search.value = "";
+  branchFilter.value = null;
   load();
 });
 
@@ -230,6 +311,45 @@ const onResetPassword = (u: BranchUserModel) =>
       }),
     t("passwordResetDone", { name: nameOf(u), password: DEFAULT_PASSWORD })
   );
+// ---- Bulk: one person at a time, so the API checks and logs each ----
+const runBulk = (kind: BulkKind, u: BranchUserModel) =>
+  kind == "device"
+    ? userStore.acResetDeviceCode({ ...target(u), user: by() })
+    : kind == "unlock"
+      ? userStore.acUnlockUserLogin({ ...target(u), action_by: by() })
+      : userStore.acResetPasswordUserLogin({
+          ...target(u),
+          new_password: DEFAULT_PASSWORD,
+          confirm_password: DEFAULT_PASSWORD,
+          action_by: by(),
+        });
+
+const onBulk = (kind: BulkKind) => {
+  const { todo, skipped } = plan(kind);
+  if (todo.length == 0) return nuxtApp.$openAlert("W", t("bulkNoneCan"));
+  const n = todo.length;
+  const question =
+    kind == "device"
+      ? t("bulkResetConfirm", { n }, n)
+      : kind == "unlock"
+        ? t("bulkUnlockConfirm", { n }, n)
+        : t("bulkPasswordConfirm", { n, password: DEFAULT_PASSWORD }, n);
+  const skip = skipped.length
+    ? " " + t(kind == "device" ? "bulkSkipNoDevice" : "bulkSkipNotLocked", { n: skipped.length }, skipped.length)
+    : "";
+  nuxtApp
+    .$openAlert("Q", question + skip)
+    .then(async () => {
+      nuxtApp.$openLoading();
+      const { done, failed } = await runEachPerson(todo, (u) => runBulk(kind, u));
+      nuxtApp.$closeLoading();
+      if (failed.length == 0) return nuxtApp.$openAlert("S", t("bulkDone", { n: done }, done)).then(load);
+      const names = failed.map((f) => `${nameOf(f.item)} (${f.error})`).join(", ");
+      nuxtApp.$openAlert("E", t("bulkPartly", { done, failed: failed.length, names })).then(load);
+    })
+    .catch(() => {});
+};
+
 // The API refuses an account that is not locked: UNLOCK_USER_LOGIN would lock it
 const onUnlock = (u: BranchUserModel) =>
   confirmThen(
@@ -283,6 +403,37 @@ const onUnlock = (u: BranchUserModel) =>
   color: inherit;
 }
 
+.bu-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 48px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+.bu-bulk--on {
+  background: var(--color-surface-page);
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+.bu-bulk__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+  font-weight: 400;
+}
+.bu-check {
+  flex: none;
+  margin-left: -8px;
+}
+.bu-row--selected {
+  background: var(--color-surface-page);
+}
+
 .pc-table {
   border: 1px solid var(--color-line);
   overflow: hidden;
@@ -303,6 +454,10 @@ const onUnlock = (u: BranchUserModel) =>
   font-weight: 600;
   color: var(--color-text-strong);
   margin-right: auto;
+}
+.pc-table__filter {
+  flex: 0 1 200px;
+  min-width: 150px;
 }
 .pc-table__search {
   flex: 1 1 220px;
@@ -431,7 +586,7 @@ const onUnlock = (u: BranchUserModel) =>
   .bu-row__state {
     order: 3;
     flex-basis: 100%;
-    padding-left: 52px;
+    padding-left: 92px; /* past the checkbox and the picture */
   }
 }
 </style>
