@@ -463,11 +463,21 @@ const onDeleteItem = (r: RoleModel) => {
   font-size: 13px;
   color: var(--color-text-strong);
 }
+/* Quiet code chip: grey fill, no border, one height for every row */
 .role-code--chip {
-  padding: 1px 7px;
-  border: 1px solid var(--color-line);
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
   border-radius: 6px;
-  background: var(--color-surface);
+  background: var(--color-surface-page);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+/* Row hover uses the same grey; step the chip up so it stays visible */
+.roles-table__grid :deep(tbody tr:hover) .role-code--chip {
+  background: var(--color-line);
 }
 .role-count {
   display: inline-flex;

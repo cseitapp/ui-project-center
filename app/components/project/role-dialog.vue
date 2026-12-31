@@ -21,7 +21,7 @@
               persistent-hint
               placeholder="ADMIN"
               :readonly="codeLocked"
-              :rules="[(v) => $textFieldRule(v), (v) => /^[A-Z][A-Z0-9_]*$/.test(v ?? '') || $t('roleCodeFormat')]"
+              :rules="[(v) => $textFieldRule(v), (v) => /^[A-Z][A-Z0-9_-]*$/.test(v ?? '') || $t('roleCodeFormat')]"
               v-bind="FIELD"
               @update:model-value="code = (code ?? '').toUpperCase().replace(/\s+/g, '_')"
             />
