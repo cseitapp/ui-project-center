@@ -27,8 +27,8 @@
           </template>
           <v-list-item-title>{{ $t("edit") }}</v-list-item-title>
         </v-list-item>
-        <v-divider class="my-1" />
-        <v-list-item base-color="error" @click="emit('delete')">
+        <v-divider v-if="props.canDelete !== false" class="my-1" />
+        <v-list-item v-if="props.canDelete !== false" base-color="error" @click="emit('delete')">
           <template #prepend>
             <Icon name="material-symbols:delete-outline-rounded" class="mr-3" />
           </template>
@@ -40,6 +40,6 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ canEdit: boolean }>();
+const props = defineProps<{ canEdit: boolean; canDelete?: boolean }>();
 const emit = defineEmits<{ view: []; edit: []; delete: [] }>();
 </script>

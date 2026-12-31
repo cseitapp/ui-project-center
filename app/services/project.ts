@@ -10,4 +10,5 @@ export const projectService = {
   units: (body: object | null) => apiGet("/api/project/unit", body),
   saveUnit: (body: object) => apiPost("/api/project/unit", body),
   mine: (body: object | null) => apiGet("/api/project/mine", body),
+  stats: () => apiGet("/api/project/stats", {}),
 };

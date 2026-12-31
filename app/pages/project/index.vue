@@ -4,20 +4,30 @@
       <div>
         <h1 class="project-page__title">{{ $t("systemInfo") }}</h1>
         <p class="project-page__count">
-          {{ $t("systemCount", { n: dataList.length }) }}
+          {{
+            hasFilter
+              ? $t("systemCountOf", { n: filteredList.length, total: dataList.length }, dataList.length)
+              : $t("systemCount", { n: dataList.length })
+          }}
         </p>
       </div>
-      <v-btn
-        v-if="canEdit"
-        color="primary"
-        variant="flat"
-        rounded="lg"
-        height="40"
-        @click="goToAddNewItem('NEW')"
-      >
-        <Icon name="material-symbols:add-rounded" size="1.25rem" class="project-page__add-icon mr-1" />
-        {{ $t("addNew") }}
-      </v-btn>
+      <div class="project-page__actions">
+        <v-btn
+          variant="outlined"
+          rounded="lg"
+          height="40"
+          class="text-none project-neutral"
+          :disabled="filteredList.length == 0"
+          @click="onExport"
+        >
+          <Icon name="material-symbols:download-rounded" size="1.2rem" class="mr-1" />
+          {{ $t("exportCsv") }}
+        </v-btn>
+        <v-btn v-if="canEdit" color="primary" variant="flat" rounded="lg" height="40" class="text-none" @click="goToAddNewItem('NEW')">
+          <Icon name="material-symbols:add-rounded" size="1.25rem" class="project-page__add-icon mr-1" />
+          {{ $t("addNew") }}
+        </v-btn>
+      </div>
     </header>
 
     <v-card class="project-table" rounded="lg" elevation="0">
@@ -40,14 +50,12 @@
         </v-text-field>
 
         <v-select
-          v-for="f in filters"
-          :key="f.key"
-          v-model="f.model.value"
+          v-model="filterType"
           class="project-table__filter"
-          :items="f.items"
+          :items="typeItems"
           item-title="TEXT"
           item-value="CODE"
-          :label="f.label"
+          :label="$t('type')"
           variant="outlined"
           density="compact"
           rounded="lg"
@@ -55,32 +63,109 @@
           hide-details
           clearable
         />
-
-        <v-btn
-          v-if="hasFilter"
-          variant="text"
-          color="primary"
+        <v-select
+          v-model="filterGroup"
+          class="project-table__filter"
+          :items="groupItems"
+          item-title="TEXT"
+          item-value="CODE"
+          :label="$t('group')"
+          variant="outlined"
+          density="compact"
           rounded="lg"
-          @click="clearFilters"
-        >
+          color="primary"
+          hide-details
+          clearable
+        />
+        <v-btn v-if="hasFilter" variant="text" color="primary" rounded="lg" class="text-none" @click="clearFilters">
           {{ $t("clearFilter") }}
         </v-btn>
+        <v-btn-toggle
+          v-model="view"
+          mandatory
+          density="compact"
+          rounded="lg"
+          variant="outlined"
+          divided
+          class="project-view"
+          :aria-label="$t('viewAs')"
+        >
+          <v-btn value="table" size="small" class="text-none">
+            <Icon name="material-symbols:table-rows-outline-rounded" size="1.1rem" class="mr-1" />
+            {{ $t("tableView") }}
+          </v-btn>
+          <v-btn value="group" size="small" class="text-none">
+            <Icon name="material-symbols:folder-open-outline-rounded" size="1.1rem" class="mr-1" />
+            {{ $t("groupView") }}
+          </v-btn>
+        </v-btn-toggle>
+
+        <div class="project-table__chips">
+          <v-chip-group v-model="filterStatus" mandatory class="project-chips" :aria-label="$t('status')">
+            <v-chip
+              v-for="c in statusChips"
+              :key="c.value"
+              :value="c.value"
+              variant="outlined"
+              size="small"
+              class="project-chip"
+              selected-class="project-chip--on"
+            >
+              <span v-if="c.dot" class="project-status__dot mr-2" :class="c.dot" />
+              {{ c.title }}
+              <span class="project-chip__n">{{ c.n }}</span>
+            </v-chip>
+          </v-chip-group>
+          <v-chip
+            variant="outlined"
+            size="small"
+            :class="['project-chip', { 'project-chip--on': mine }]"
+            :aria-pressed="mine"
+            @click="mine = !mine"
+          >
+            <Icon name="material-symbols:person-check-outline-rounded" size="1rem" class="mr-1" />
+            {{ $t("myManagedSystems") }}
+            <span class="project-chip__n">{{ mineCount }}</span>
+          </v-chip>
+        </div>
       </div>
 
       <v-data-table
         v-model:page="page"
         class="project-table__grid"
         :headers="headers"
-        :items="filteredList"
-        :items-per-page="12"
-        :items-per-page-options="[12, 24, 48]"
+        :items="rows"
+        :group-by="view == 'group' ? groupBy : []"
+        :items-per-page="view == 'group' ? -1 : 12"
+        :items-per-page-options="[12, 24, 48, { value: -1, title: $t('all') }]"
         :items-per-page-text="$t('itemShowing')"
         :hide-default-header="mobile"
+        :hide-default-footer="view == 'group'"
         item-value="PRO_ID"
         density="comfortable"
         hover
         @click:row="onRowClick"
       >
+        <template #group-header="{ item, columns, toggleGroup, isGroupOpen }: any">
+          <tr class="project-group">
+            <td :colspan="columns.length">
+              <button
+                type="button"
+                class="project-group__btn"
+                :aria-expanded="isGroupOpen(item)"
+                @click="toggleGroup(item)"
+              >
+                <Icon
+                  :name="isGroupOpen(item) ? 'material-symbols:expand-more-rounded' : 'material-symbols:chevron-right-rounded'"
+                  size="1.2rem"
+                />
+                <span class="project-group__name">{{ groupLabel(item.value) }}</span>
+                <span class="project-group__n">{{ item.items.length }}</span>
+              </button>
+            </td>
+          </tr>
+        </template>
+
         <template v-if="mobile" #item="{ item }: any">
           <tr class="project-row-mobile" @click="goToProjectDetail(item.PRO_ID)">
             <td>
@@ -89,21 +174,18 @@
                   <Icon :name="item.PRO_ICON || 'gg:website'" size="1.25rem" />
                 </span>
                 <div class="project-name__text">
-                  <nuxt-link
-                    :to="'/project/details/' + item.PRO_ID"
-                    class="project-name__la"
-                    @click.stop
-                  >
-                    {{ item.PRO_NAME_LA }}
+                  <nuxt-link :to="'/project/details/' + item.PRO_ID" class="project-name__la" @click.stop>
+                    {{ nameOf(item) }}
                   </nuxt-link>
                   <span class="project-row-mobile__meta">
                     <span class="project-code">{{ item.PRO_ID }}</span>
                     <span v-if="statusOf(item.PRO_STATUS)" class="project-status">
-                      <span
-                        class="project-status__dot"
-                        :class="statusOf(item.PRO_STATUS)?.CLASS?.replace('text-', 'bg-')"
-                      />
+                      <span class="project-status__dot" :class="statusOf(item.PRO_STATUS)?.CLASS?.replace('text-', 'bg-')" />
                       {{ statusOf(item.PRO_STATUS)?.TEXT }}
+                    </span>
+                    <span v-if="statsOf(item)" class="project-num--plain">
+                      {{ $t("usersShort", { n: statsOf(item)!.USER_COUNT }) }} ·
+                      {{ $t("sessionsShort", { n: statsOf(item)!.ACTIVE_SESSIONS }) }}
                     </span>
                   </span>
                 </div>
@@ -112,6 +194,7 @@
             <td class="text-end project-row-mobile__action">
               <project-row-actions
                 :can-edit="canEdit"
+                :can-delete="canDelete(item)"
                 @view="goToProjectDetail(item.PRO_ID)"
                 @edit="goToAddNewItem(item.PRO_ID)"
                 @delete="onDeleteItem(item)"
@@ -126,11 +209,7 @@
               <Icon :name="item.PRO_ICON || 'gg:website'" size="1.25rem" />
             </span>
             <div class="project-name__text">
-              <nuxt-link
-                :to="'/project/details/' + item.PRO_ID"
-                class="project-name__la"
-                @click.stop
-              >
+              <nuxt-link :to="'/project/details/' + item.PRO_ID" class="project-name__la" @click.stop>
                 {{ item.PRO_NAME_LA }}
               </nuxt-link>
               <span class="project-name__en">{{ item.PRO_NAME_EN }}</span>
@@ -164,12 +243,36 @@
           <span v-else class="project-address" :title="item.ADDRESS">{{ item.ADDRESS }}</span>
         </template>
 
+        <template #item.USER_COUNT="{ item }: any">
+          <nuxt-link
+            v-if="statsOf(item)"
+            :to="'/project/user/' + item.PRO_ID"
+            class="project-num"
+            :aria-label="$t('usersOf', { n: item.USER_COUNT, name: nameOf(item) })"
+            @click.stop
+          >
+            {{ item.USER_COUNT }}
+          </nuxt-link>
+          <span v-else class="project-num--plain">—</span>
+        </template>
+
+        <template #item.ACTIVE_SESSIONS="{ item }: any">
+          <nuxt-link
+            v-if="statsOf(item)"
+            :to="'/project/session/' + item.PRO_ID"
+            class="project-num"
+            :title="item.LAST_ACTIVE_AT ? $t('lastActiveAt', { at: item.LAST_ACTIVE_AT }) : ''"
+            :aria-label="$t('sessionsOf', { n: item.ACTIVE_SESSIONS, name: nameOf(item) })"
+            @click.stop
+          >
+            {{ item.ACTIVE_SESSIONS }}
+          </nuxt-link>
+          <span v-else class="project-num--plain">—</span>
+        </template>
+
         <template #item.PRO_STATUS="{ item }: any">
           <span v-if="statusOf(item.PRO_STATUS)" class="project-status">
-            <span
-              class="project-status__dot"
-              :class="statusOf(item.PRO_STATUS)?.CLASS?.replace('text-', 'bg-')"
-            />
+            <span class="project-status__dot" :class="statusOf(item.PRO_STATUS)?.CLASS?.replace('text-', 'bg-')" />
             {{ statusOf(item.PRO_STATUS)?.TEXT }}
           </span>
         </template>
@@ -177,6 +280,7 @@
         <template #item.ACTION="{ item }: any">
           <project-row-actions
             :can-edit="canEdit"
+            :can-delete="canDelete(item)"
             @view="goToProjectDetail(item.PRO_ID)"
             @edit="goToAddNewItem(item.PRO_ID)"
             @delete="onDeleteItem(item)"
@@ -188,26 +292,13 @@
             <Icon name="material-symbols:apps-outage-outline-rounded" size="2.5rem" class="project-empty__icon" />
             <template v-if="dataList.length == 0">
               <p class="project-empty__title">{{ $t("noSystemYet") }}</p>
-              <v-btn
-                v-if="canEdit"
-                color="primary"
-                variant="tonal"
-                rounded="lg"
-                class="mt-3"
-                @click="goToAddNewItem('NEW')"
-              >
+              <v-btn v-if="canEdit" variant="outlined" rounded="lg" class="text-none mt-3 project-neutral" @click="goToAddNewItem('NEW')">
                 {{ $t("addNew") }}
               </v-btn>
             </template>
             <template v-else>
               <p class="project-empty__title">{{ $t("noSystemFound") }}</p>
-              <v-btn
-                variant="tonal"
-                color="primary"
-                rounded="lg"
-                class="mt-3"
-                @click="clearFilters"
-              >
+              <v-btn variant="outlined" rounded="lg" class="text-none mt-3 project-neutral" @click="clearFilters">
                 {{ $t("clearFilter") }}
               </v-btn>
             </template>
@@ -216,6 +307,8 @@
       </v-data-table>
     </v-card>
   </div>
+
+  <project-delete-dialog ref="deleteDialog" @deleted="onLoadProjectList" />
 </template>
 
 <script setup lang="ts">
@@ -229,7 +322,7 @@ definePageMeta({
 
 const nuxtApp: any = useNuxtApp();
 const route: any = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { smAndDown: mobile } = useDisplay();
 
 const projectStore = useProjectStore();
@@ -237,16 +330,33 @@ const loginStore = useLoginStore();
 const utilStore = useUtilStore();
 
 const canEdit = computed(() => loginStore.isAdmin || loginStore.isDev);
-
+// Project Center itself is never deleted from here
+const canDelete = (p: ProjectListModel) => canEdit.value && p.PRO_ID != nuxtApp.$env.projectID;
 const dataList = ref<ProjectListModel[]>([]);
-const txtSearch = ref("");
-const page = ref(1);
-const filterStatus = ref<string | null>(null);
-const filterType = ref<string | null>(null);
-const filterGroup = ref<number | null>(null);
+const stats = ref<Map<string, ProjectStatsModel>>(new Map());
+const managers = ref<ProjectManagerModel[]>([]);
+const deleteDialog = ref();
 
+const en = computed(() => locale.value == "en");
+const nameOf = (p: ProjectListModel) => (en.value ? p.PRO_NAME_EN || p.PRO_NAME_LA : p.PRO_NAME_LA);
+const statsOf = (p: ProjectListModel) => stats.value.get(p.PRO_ID) ?? null;
+
+// ---- Filters, kept in the URL (?q=&status=&type=&group=&mine=1&view=group) ----
 const statusItems = computed(() => projectStore.getProjectStatus);
 const typeItems = computed(() => projectStore.getProjectType);
+const start = filterFromQuery(
+  route.query,
+  statusItems.value.map((s) => s.CODE),
+  typeItems.value.map((s) => s.CODE)
+);
+const txtSearch = ref(start.q);
+const filterStatus = ref<string>(start.status ?? "all");
+const filterType = ref<string | null>(start.type);
+const filterGroup = ref<number | null>(start.group);
+const mine = ref(start.mine);
+const view = ref<string>(start.view);
+const page = ref(1);
+
 const groupItems = computed(() => {
   const seen = new Map<number, ProjectListModel>();
   for (const p of dataList.value) {
@@ -257,123 +367,128 @@ const groupItems = computed(() => {
     .map((p) => ({ CODE: p.GROUP_ID, TEXT: p.GROUP_NAME }));
 });
 
-const filters = computed(() => [
-  { key: "status", label: t("status"), items: statusItems.value, model: filterStatus },
-  { key: "type", label: t("type"), items: typeItems.value, model: filterType },
-  { key: "group", label: t("group"), items: groupItems.value, model: filterGroup },
-]);
-
+const myIds = computed(() => managedBy(managers.value, loginStore.loginUser?.USER_NAME));
+const filter = computed<ProjectFilter>(() => ({
+  q: txtSearch.value,
+  status: filterStatus.value == "all" ? null : filterStatus.value,
+  type: filterType.value,
+  group: filterGroup.value,
+  only: mine.value ? myIds.value : null,
+}));
 const hasFilter = computed(
-  () =>
-    !!txtSearch.value ||
-    filterStatus.value != null ||
-    filterType.value != null ||
-    filterGroup.value != null
+  () => !!(txtSearch.value ?? "").trim() || filterStatus.value != "all" || filterType.value != null || filterGroup.value != null || mine.value
 );
-
-const filteredList = computed(() => {
-  const q = (txtSearch.value ?? "").trim().toLowerCase();
-  return dataList.value.filter((p) => {
-    if (filterStatus.value != null && p.PRO_STATUS != filterStatus.value) return false;
-    if (filterType.value != null && p.PRO_TYPE != filterType.value) return false;
-    if (filterGroup.value != null && p.GROUP_ID != filterGroup.value) return false;
-    if (!q) return true;
-    return [p.PRO_NAME_LA, p.PRO_NAME_EN, p.PRO_ID].some((v) =>
-      (v ?? "").toLowerCase().includes(q)
-    );
-  });
+const filteredList = computed(() => dataList.value.filter((p) => matchesProject(p, filter.value)));
+const statusChips = computed(() => {
+  const n = countStatuses(dataList.value, filter.value);
+  return [
+    { value: "all", title: t("all"), n: n.all ?? 0, dot: "" },
+    ...statusItems.value.map((s) => ({ value: s.CODE, title: s.TEXT, n: n[s.CODE] ?? 0, dot: s.CLASS?.replace("text-", "bg-") ?? "" })),
+  ];
 });
+const mineCount = computed(() => dataList.value.filter((p) => matchesProject(p, { ...filter.value, only: myIds.value })).length);
 
-watch([txtSearch, filterStatus, filterType, filterGroup], () => {
+watch([txtSearch, filterStatus, filterType, filterGroup, mine, view], () => {
   page.value = 1;
+  const query = filterToQuery({
+    q: txtSearch.value ?? "",
+    status: filterStatus.value == "all" ? null : filterStatus.value,
+    type: filterType.value,
+    group: filterGroup.value,
+    mine: mine.value,
+    view: view.value,
+  });
+  navigateTo({ query }, { replace: true });
 });
+const clearFilters = () => {
+  txtSearch.value = "";
+  filterStatus.value = "all";
+  filterType.value = null;
+  filterGroup.value = null;
+  mine.value = false;
+};
+
+// Rows carry their counts so the count columns can sort; the group key sorts groups by their order
+const NO_GROUP = "9999|";
+const rows = computed(() =>
+  filteredList.value.map((p) => {
+    const s = statsOf(p);
+    return {
+      ...p,
+      USER_COUNT: s?.USER_COUNT ?? -1,
+      ACTIVE_SESSIONS: s?.ACTIVE_SESSIONS ?? -1,
+      LAST_ACTIVE_AT: s?.LAST_ACTIVE_AT ?? null,
+      GROUP_KEY: p.GROUP_ID != null ? `${String(p.GROUP_ORDER ?? 0).padStart(4, "0")}|${p.GROUP_NAME ?? ""}` : NO_GROUP,
+    };
+  })
+);
+const groupBy = [{ key: "GROUP_KEY", order: "asc" as const }];
+const groupLabel = (key: string) => (key == NO_GROUP ? t("noGroup") : String(key).slice(5));
 
 const allHeaders = computed(() => [
   { title: t("system"), key: "PRO_NAME_LA", align: "start" },
   { title: t("id"), key: "PRO_ID", align: "start" },
-  { title: t("group"), key: "GROUP_NAME", align: "start" },
+  ...(view.value == "group" ? [] : [{ title: t("group"), key: "GROUP_NAME", align: "start" }]),
   { title: t("type"), key: "PRO_TYPE", align: "start" },
   { title: t("Address"), key: "ADDRESS", align: "start", sortable: false },
+  ...(canEdit.value
+    ? [
+        { title: t("usersColumn"), key: "USER_COUNT", align: "end" },
+        { title: t("sessionsColumn"), key: "ACTIVE_SESSIONS", align: "end" },
+      ]
+    : []),
   { title: t("status"), key: "PRO_STATUS", align: "start" },
   { title: "", key: "ACTION", align: "end", sortable: false, width: 56 },
 ]);
 const MOBILE_KEYS = ["PRO_NAME_LA", "ACTION"];
 const headers = computed<any[]>(() =>
-  mobile.value
-    ? allHeaders.value.filter((h) => MOBILE_KEYS.includes(h.key))
-    : allHeaders.value
+  mobile.value ? allHeaders.value.filter((h) => MOBILE_KEYS.includes(h.key)) : allHeaders.value
 );
 
-const typeOf = (code: string) =>
-  utilStore.acGetCodetoText(projectStore.getProjectType, code);
-const statusOf = (code: string) =>
-  utilStore.acGetCodetoText(projectStore.getProjectStatus, code);
+const typeOf = (code: string) => utilStore.acGetCodetoText(projectStore.getProjectType, code);
+const statusOf = (code: string) => utilStore.acGetCodetoText(projectStore.getProjectStatus, code);
 
-const clearFilters = () => {
-  txtSearch.value = "";
-  filterStatus.value = null;
-  filterType.value = null;
-  filterGroup.value = null;
+// ---- CSV of the filtered list, headings in the chosen language ----
+const onExport = () => {
+  const managerNames = (id: string) =>
+    managers.value
+      .filter((m) => m.PRO_ID == id && (m.MN_STATUS ?? "A") == "A")
+      .map((m) => (en.value ? m.FULL_NAME_EN || m.FULL_NAME_LA : m.FULL_NAME_LA) || m.USER_NAME)
+      .join(", ");
+  const head = [t("id"), t("nameLa"), t("nameEn"), t("group"), t("type"), t("status"), t("Address"),
+    ...(canEdit.value ? [t("usersColumn"), t("activeSessions")] : []), t("systemManagers")];
+  const body = filteredList.value.map((p) => {
+    const s = statsOf(p);
+    return [p.PRO_ID, p.PRO_NAME_LA, p.PRO_NAME_EN, p.GROUP_NAME, typeOf(p.PRO_TYPE)?.TEXT, statusOf(p.PRO_STATUS)?.TEXT, p.ADDRESS,
+      ...(canEdit.value ? [s?.USER_COUNT ?? "", s?.ACTIVE_SESSIONS ?? ""] : []), managerNames(p.PRO_ID)];
+  });
+  const url = URL.createObjectURL(new Blob([toCsv(head, body)], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "systems.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-onMounted(async () => {
-  // Opened from the groups page with ?group=: show only that group
-  if (route.query.group) filterGroup.value = Number(route.query.group);
-  await onLoadProjectList();
-});
-// Drop ?group= once the group filter changes, so a reload doesn't filter again
-watch(filterGroup, (v) => {
-  if (route.query.group && Number(route.query.group) !== v) {
-    const { group: _group, ...query } = route.query;
-    navigateTo({ query }, { replace: true });
-  }
-});
+onMounted(onLoadProjectList);
 
-const onLoadProjectList = async () => {
+async function onLoadProjectList() {
   nuxtApp.$openLoading();
-  await projectStore.acGetProjectList({ status: "", type: "" });
+  const [, statsResult, managerResult] = await Promise.all([
+    projectStore.acGetProjectList({ status: "", type: "" }),
+    canEdit.value ? projectService.stats() : Promise.resolve(null),
+    projectService.managers({ project_id: "", status: "" }),
+  ]);
   dataList.value = projectStore.getProjectList;
+  stats.value = new Map(dataOf<ProjectStatsModel>(statsResult as ResponseModel).map((s) => [s.PRO_ID, s]));
+  managers.value = dataOf<ProjectManagerModel>(managerResult as ResponseModel);
   nuxtApp.$closeLoading();
-};
+}
 
-const onRowClick = (_e: Event, row: any) => {
-  goToProjectDetail(row.item.PRO_ID);
-};
-
-const goToAddNewItem = (id: string) => {
-  nuxtApp.$router.push("/project/addNew/" + id);
-};
-
-const goToProjectDetail = (id: string) => {
-  nuxtApp.$router.push("/project/details/" + id);
-};
-
-const onDeleteItem = async (item: ProjectListModel) => {
-  nuxtApp
-    .$openAlert("Q", nuxtApp.$t("AreYouSureToDelete"))
-    .then(async () => {
-      const body = {
-        project_id: item.PRO_ID,
-        action: utilStore.getActnoCode.DELETE,
-      };
-      nuxtApp.$openLoading();
-      await projectStore
-        .acInsertProjectInfo(body)
-        .then(async (result: ResponseModel) => {
-          nuxtApp.$closeLoading();
-          if (result.ERROR_CODE == "00") {
-            nuxtApp
-              .$openAlert("S", result.ERROR_CODE + ": " + result.ERROR_DESC)
-              .then(async () => {
-                await onLoadProjectList();
-              });
-          } else {
-            nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
-          }
-        });
-    })
-    .catch(() => {});
-};
+const onRowClick = (_e: Event, row: any) => goToProjectDetail(row.item.PRO_ID);
+const goToAddNewItem = (id: string) => nuxtApp.$router.push("/project/addNew/" + id);
+const goToProjectDetail = (id: string) => nuxtApp.$router.push("/project/details/" + id);
+const onDeleteItem = (item: ProjectListModel) => deleteDialog.value.show(item, statsOf(item));
 </script>
 
 <style scoped>
@@ -385,10 +500,106 @@ const onDeleteItem = async (item: ProjectListModel) => {
   margin-bottom: 20px;
 }
 .project-page__title {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.3;
   color: var(--color-text-strong);
+}
+.project-page__actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.project-neutral {
+  border-color: var(--color-line-strong);
+  color: var(--color-text-strong);
+}
+.project-view {
+  margin-left: auto;
+}
+.project-view :deep(.v-btn) {
+  border-color: var(--color-line-strong);
+}
+.project-view :deep(.v-btn--active) {
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary-dark);
+}
+.project-table__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.project-chips :deep(.v-slide-group__content) {
+  gap: 6px;
+}
+.project-chip {
+  margin: 0 !important;
+  border-color: var(--color-line-strong) !important;
+  border-radius: 8px !important;
+  color: var(--color-text-strong) !important;
+}
+.project-chip--on {
+  border-color: var(--color-primary) !important;
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
+  color: var(--color-primary-dark) !important;
+  font-weight: 600;
+}
+.project-chip__n {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.project-num {
+  display: inline-block;
+  min-width: 28px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.project-num:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.project-num:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.project-num--plain {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
+}
+.project-group td {
+  height: 44px !important;
+  background: var(--color-surface-page);
+  cursor: default;
+}
+.project-group__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+.project-group__btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.project-group__n {
+  padding: 0 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
 }
 .project-page__add-icon {
   color: inherit;
@@ -579,8 +790,24 @@ const onDeleteItem = async (item: ProjectListModel) => {
   .project-page__head {
     align-items: center;
   }
+  .project-page__head {
+    flex-wrap: wrap;
+  }
   .project-page__title {
-    font-size: 19px;
+    font-size: 20px;
+  }
+  .project-page__actions {
+    width: 100%;
+  }
+  .project-page__actions > * {
+    flex: 1;
+  }
+  .project-view {
+    margin-left: 0;
+    flex: 1 1 100%;
+  }
+  .project-view :deep(.v-btn) {
+    flex: 1;
   }
   .project-table__toolbar {
     padding: 12px;
@@ -590,7 +817,7 @@ const onDeleteItem = async (item: ProjectListModel) => {
     max-width: none;
   }
   .project-table__filter {
-    flex: 1 1 0;
+    flex: 1 1 calc(50% - 6px);
     min-width: 0;
   }
 }

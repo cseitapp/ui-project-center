@@ -44,6 +44,7 @@ const RULES: Record<string, Rule> = {
   "GET /api/project/manager": {},
   "GET /api/project/deploy": { roles: ADMIN_DEV },
   "GET /api/project/unit": { roles: ADMIN_DEV },
+  "GET /api/project/stats": { roles: ADMIN_DEV },
   "GET /api/project/mine": { actor: "user_name" },
   "GET /api/passcode/type": {},
   "GET /api/menu": {},

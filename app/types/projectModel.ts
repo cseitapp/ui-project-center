@@ -79,3 +79,15 @@ export interface ProjectManagerModel {
   BR_CODE: string
   BR_NAME_EN: string
 }
+
+// Counts of one system (GET_PROJECT_STATS, /api/project/stats; ADMIN and DEV)
+export interface ProjectStatsModel {
+  PRO_ID: string;
+  USER_COUNT: number;
+  ROLE_COUNT: number;
+  MENU_COUNT: number;
+  DEPLOY_COUNT: number;
+  MANAGER_COUNT: number;
+  ACTIVE_SESSIONS: number;
+  LAST_ACTIVE_AT: string | null;
+}
