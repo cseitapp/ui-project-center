@@ -894,5 +894,14 @@
   "passcodeTypesHint": "The passcode types this system uses. Branch managers and assistants manage only these passcodes.",
   "passcodeTypesNone": "This system uses no passcode",
   "passcodeTypesSaved": "Passcodes used saved",
-  "noPasscodeTypes": "There are no active passcode types"
+  "noPasscodeTypes": "There are no active passcode types",
+  "accountTab": "Accounts",
+  "bulkPasscodeUnlockConfirm": "Unlock {n} passcode? | Unlock {n} passcodes?",
+  "bulkSkipNoLockedPasscode": "{n} person without a locked passcode is skipped. | {n} people without a locked passcode are skipped.",
+  "passcodeBulkDone": "Unlocked {n} passcode | Unlocked {n} passcodes",
+  "passcodeBulkPartly": "Done for {done}, failed for {failed}: {names}",
+  "alertConfirm": "Please confirm",
+  "loadingText": "Loading...",
+  "usedColors": "Colours in use",
+  "baseColors": "Base colours"
 }

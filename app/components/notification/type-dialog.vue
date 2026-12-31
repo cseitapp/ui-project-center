@@ -59,28 +59,12 @@
           />
 
           <div class="nt__row mt-2">
-            <v-text-field
+            <base-color-field
               v-model="color"
               :label="$t('backgroundColor')"
-              :rules="[(v: string) => !v || isHexColor(v) || $t('colorHint')]"
-              placeholder="#0059FF"
-              maxlength="7"
-              variant="outlined"
-              density="comfortable"
-              rounded="lg"
-              class="nt__mono"
-            >
-              <template #prepend-inner>
-                <label class="nt-swatch" :style="{ background: colorOk ? color : 'transparent' }">
-                  <input
-                    type="color"
-                    :value="colorOk ? color : '#0059FF'"
-                    :aria-label="$t('pickColor')"
-                    @input="color = ($event.target as HTMLInputElement).value.toUpperCase()"
-                  />
-                </label>
-              </template>
-            </v-text-field>
+              :suggested="props.colors ?? []"
+              class="nt__color"
+            />
             <v-switch v-model="active" color="primary" density="compact" hide-details inset class="nt__switch">
               <template #label>{{ active ? $t("statusOn") : $t("statusOff") }}</template>
             </v-switch>
@@ -153,7 +137,8 @@
 <script setup lang="ts">
 import { useDisplay } from "vuetify";
 
-const props = defineProps<{ codes: NotificationCodeModel[] }>();
+// colors: of the other types, offered first in the colour picker
+const props = defineProps<{ codes: NotificationCodeModel[]; colors?: (string | null | undefined)[] }>();
 const emit = defineEmits<{ saved: [] }>();
 
 const nuxtApp: any = useNuxtApp();
@@ -294,26 +279,6 @@ const onSave = async () => {
   color: var(--color-text-subtle);
 }
 
-.nt-swatch {
-  position: relative;
-  display: inline-block;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 6px;
-  cursor: pointer;
-  overflow: hidden;
-}
-.nt-swatch input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.nt-swatch:focus-within {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
 
 .nt-pics {
   margin-top: 12px;

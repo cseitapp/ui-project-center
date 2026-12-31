@@ -894,5 +894,14 @@
   "passcodeTypesHint": "ປະເພດ passcode ທີ່ລະບົບນີ້ໃຊ້. ຜູ້ຄຸ້ມຄອງສາຂາ ແລະ ຜູ້ຊ່ວຍ ຈັດການ passcode ໄດ້ສະເພາະປະເພດເຫຼົ່ານີ້.",
   "passcodeTypesNone": "ລະບົບນີ້ບໍ່ໃຊ້ passcode",
   "passcodeTypesSaved": "ບັນທຶກ passcode ທີ່ໃຊ້ແລ້ວ",
-  "noPasscodeTypes": "ຍັງບໍ່ມີປະເພດ passcode ທີ່ເປີດໃຊ້"
+  "noPasscodeTypes": "ຍັງບໍ່ມີປະເພດ passcode ທີ່ເປີດໃຊ້",
+  "accountTab": "ບັນຊີ",
+  "bulkPasscodeUnlockConfirm": "ປົດລັອກ passcode {n} ລາຍການບໍ? | ປົດລັອກ passcode {n} ລາຍການບໍ?",
+  "bulkSkipNoLockedPasscode": "ຂ້າມ {n} ຄົນທີ່ບໍ່ມີ passcode ລັອກ. | ຂ້າມ {n} ຄົນທີ່ບໍ່ມີ passcode ລັອກ.",
+  "passcodeBulkDone": "ປົດລັອກ passcode ສຳເລັດ {n} ລາຍການ | ປົດລັອກ passcode ສຳເລັດ {n} ລາຍການ",
+  "passcodeBulkPartly": "ສຳເລັດ {done} ລາຍການ, ບໍ່ສຳເລັດ {failed} ລາຍການ: {names}",
+  "alertConfirm": "ຢືນຢັນ",
+  "loadingText": "ກຳລັງໂຫຼດ...",
+  "usedColors": "ສີທີ່ໃຊ້ແລ້ວ",
+  "baseColors": "ສີພື້ນຖານ"
 }

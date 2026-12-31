@@ -284,7 +284,7 @@
       </v-data-table>
     </v-card>
 
-    <notification-type-dialog ref="typeDialog" :codes="codes" @saved="onLoad" />
+    <notification-type-dialog ref="typeDialog" :codes="codes" :colors="types.map((t) => t.BG_COLOR)" @saved="onLoad" />
     <notification-code-dialog ref="codeDialog" @saved="onLoad" />
   </div>
 </template>

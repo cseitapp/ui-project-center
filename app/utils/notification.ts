@@ -97,3 +97,17 @@ export const notReceiving = <T extends { USER_NAME: string }>(people: T[], rows:
 };
 // The user names for SET_USER_EMAIL: upper case, once each, at most 200
 export const userNamesParam = (names: string[]) => [...new Set(names.map((n) => n.trim().toUpperCase()).filter(Boolean))].slice(0, 200).join(",");
+
+// Base colours offered by the colour picker (base/color-field.vue), after the ones in use
+export const BASE_COLORS = [
+  "#2B6BA0",
+  "#0059FF",
+  "#08437D",
+  "#0E9F6E",
+  "#3F7D20",
+  "#F87217",
+  "#E3A008",
+  "#C41E3A",
+  "#9C27B0",
+  "#5F6B7A",
+];
