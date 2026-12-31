@@ -43,4 +43,8 @@ export interface AllMenuModel {
     MENU_DESC: any
     CSS_ICON: any
   }
-  
+
+// A personal menu: one user may open it on top of their role's menus
+export interface UserMenuModel extends MenuModel {
+    USER_NAME: string;
+}

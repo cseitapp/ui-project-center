@@ -9,6 +9,7 @@ export const useMenuStore = defineStore("menu", {
   state: () => ({
     menuList: [] as MenuModel[],
     roleMenuList: [] as MenuModel[],
+    userMenuList: [] as UserMenuModel[],
     allMenuList: [] as AllMenuModel[],
   }),
   getters: {
@@ -30,6 +31,14 @@ export const useMenuStore = defineStore("menu", {
       const result = await menuService.roleMenus(body);
       this.roleMenuList = dataOf(result);
       return result;
+    },
+    async acGetUserMenuList(body: object) {
+      const result = await menuService.userMenus(body);
+      this.userMenuList = dataOf(result);
+      return result;
+    },
+    acInsertMenuUser(body: Object) {
+      return menuService.saveUserMenu(body);
     },
     async acGetAllMenuList(body: object) {
       const result = await menuService.list(body);

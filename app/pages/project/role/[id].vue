@@ -84,7 +84,13 @@
                   >
                     {{ $t("userCount", { n: userCount(item) }, userCount(item)) }}
                   </nuxt-link>
-                  <span>{{ $t("menuCount", { n: menuCount(item) }, menuCount(item)) }}</span>
+                  <nuxt-link
+                    :to="menuLink(item)"
+                    class="role-count role-count--inline"
+                    :aria-label="$t('viewMenusOfRole', { n: menuCount(item), name: nameOf(item) }, menuCount(item))"
+                  >
+                    {{ $t("menuCount", { n: menuCount(item) }, menuCount(item)) }}
+                  </nuxt-link>
                 </span>
               </div>
             </td>
@@ -128,10 +134,14 @@
         </template>
 
         <template #item.MENUS="{ item }: any">
-          <span class="role-count role-count--plain">
+          <nuxt-link
+            :to="menuLink(item)"
+            class="role-count"
+            :aria-label="$t('viewMenusOfRole', { n: menuCount(item), name: nameOf(item) }, menuCount(item))"
+          >
             <Icon name="material-symbols:menu-rounded" class="role-muted" />
             {{ menuCount(item) }}
-          </span>
+          </nuxt-link>
         </template>
 
         <template #item.MODIFIED_AT="{ item }: any">
@@ -224,6 +234,7 @@ const menuCounts = computed(() => {
   }
   return m;
 });
+const menuLink = (r: RoleModel) => ({ path: "/project/menu/" + r.PRO_ID, query: { tab: "roles", role: r.ROLE_ID } });
 const userCount = (r: RoleModel) => userCounts.value.get(String(r.ROLE_ID)) ?? 0;
 const menuCount = (r: RoleModel) => menuCounts.value.get(String(r.ROLE_ID)) ?? 0;
 
@@ -521,13 +532,6 @@ const onDeleteItem = (r: RoleModel) => {
   margin-top: 2px;
   font-size: var(--font-size-small);
   color: var(--color-text-subtle);
-}
-.role-count--plain {
-  cursor: default;
-}
-.role-count--plain:hover {
-  background: none;
-  color: var(--color-text-strong);
 }
 .role-count--inline {
   min-width: 0;
