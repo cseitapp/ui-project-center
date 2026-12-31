@@ -100,3 +100,40 @@ export const passcodeChips = (
       canToggle: !!p && !person.IS_SELF,
     };
   });
+
+type PasscodePerson = Parameters<typeof passcodeChips>[0] & { USER_NAME: string };
+type PasscodeType = { TYPE_CODE: string; TYPE_NAME?: string };
+const typesOf = (types: PasscodeType[], code?: string | null) =>
+  code ? types.filter((ty) => String(ty.TYPE_CODE).toUpperCase() == String(code).toUpperCase()) : types;
+
+// Passcode tab filter: someone with a passcode of the type (or any type) in that state
+export const filterByPasscode = <T extends PasscodePerson>(
+  people: T[],
+  types: PasscodeType[],
+  type?: string | null,
+  state?: PasscodeState | null
+) =>
+  !type && !state
+    ? people
+    : people.filter((u) => passcodeChips(u, typesOf(types, type)).some((c) => !state || c.state == state));
+
+// Locked passcodes first, then by name
+export const sortByPasscode = <T extends PasscodePerson & { FULL_NAME_LA?: string }>(people: T[], types: PasscodeType[]) => {
+  const locked = (u: T) => passcodeChips(u, types).filter((c) => c.state == "locked").length;
+  return [...people].sort(
+    (a, b) => locked(b) - locked(a) || String(a.FULL_NAME_LA ?? a.USER_NAME).localeCompare(String(b.FULL_NAME_LA ?? b.USER_NAME))
+  );
+};
+
+// Bulk unlock: every locked passcode of the selected people (of one type when filtered);
+// people with none locked are skipped
+export const passcodeUnlockPlan = <T extends PasscodePerson>(selected: T[], types: PasscodeType[], type?: string | null) => {
+  const todo: { person: T; code: string }[] = [];
+  const skipped: T[] = [];
+  for (const u of selected) {
+    const codes = passcodeChips(u, typesOf(types, type)).filter((c) => c.canUnlock).map((c) => c.code);
+    if (codes.length == 0) skipped.push(u);
+    for (const code of codes) todo.push({ person: u, code });
+  }
+  return { todo, skipped };
+};

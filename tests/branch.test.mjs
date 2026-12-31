@@ -94,3 +94,29 @@ test("passcode chips: state of each type the system uses, and what may be done",
   assert.ok(own.every(([add, toggle]) => !add && !toggle));
   assert.deepEqual(b.passcodeChips({}, []), []);
 });
+
+test("passcode tab: filter by type and state, locked first, bulk unlock of the locked ones", () => {
+  const types = [{ TYPE_CODE: "PAYSLIP" }, { TYPE_CODE: "LEAVE" }];
+  const pc = (PUREPOSE, IS_LOCKED, PASSCODE_STATUS = "A") => ({ PUREPOSE, IS_LOCKED, PASSCODE_STATUS });
+  const people = [
+    { USER_NAME: "A", FULL_NAME_LA: "A", PASSCODES: [pc("PAYSLIP", 0)] },
+    { USER_NAME: "B", FULL_NAME_LA: "B", PASSCODES: [pc("PAYSLIP", 1), pc("LEAVE", 1)] },
+    { USER_NAME: "C", FULL_NAME_LA: "C", PASSCODES: [pc("LEAVE", 1), pc("PAYSLIP", 0, "U")] },
+    { USER_NAME: "D", FULL_NAME_LA: "D" },
+  ];
+  const names = (list) => list.map((u) => u.USER_NAME);
+  assert.deepEqual(names(b.filterByPasscode(people, types)), ["A", "B", "C", "D"]);
+  assert.deepEqual(names(b.filterByPasscode(people, types, null, "locked")), ["B", "C"]);
+  assert.deepEqual(names(b.filterByPasscode(people, types, "payslip", "locked")), ["B"]);
+  assert.deepEqual(names(b.filterByPasscode(people, types, "PAYSLIP", "none")), ["D"]);
+  assert.deepEqual(names(b.filterByPasscode(people, types, null, "off")), ["C"]);
+  assert.deepEqual(names(b.filterByPasscode(people, types, "LEAVE")), ["A", "B", "C", "D"]);
+  assert.deepEqual(names(b.sortByPasscode(people, types)), ["B", "C", "A", "D"]);
+
+  const plan = b.passcodeUnlockPlan(people, types);
+  assert.deepEqual(plan.todo.map((x) => [x.person.USER_NAME, x.code]), [["B", "PAYSLIP"], ["B", "LEAVE"], ["C", "LEAVE"]]);
+  assert.deepEqual(names(plan.skipped), ["A", "D"]);
+  const leave = b.passcodeUnlockPlan(people, types, "PAYSLIP");
+  assert.deepEqual(leave.todo.map((x) => [x.person.USER_NAME, x.code]), [["B", "PAYSLIP"]]);
+  assert.deepEqual(names(leave.skipped), ["A", "C", "D"]);
+});

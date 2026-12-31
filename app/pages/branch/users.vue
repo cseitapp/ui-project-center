@@ -69,6 +69,21 @@
         </v-text-field>
       </div>
 
+      <!-- Systems that use passcodes: accounts and passcodes on two tabs -->
+      <v-tabs v-if="types.length" v-model="tab" color="primary" density="comfortable" class="bu-tabs">
+        <v-tab value="account" class="text-none">
+          {{ $t("accountTab") }}
+          <span class="bu-tab-count">{{ people.length }}</span>
+        </v-tab>
+        <v-tab value="passcode" class="text-none">
+          {{ $t("passcodeTitle") }}
+          <span v-if="passcodeLockedCount" class="bu-tab-count bu-tab-count--locked">
+            <Icon name="material-symbols:lock" size="0.8rem" /> {{ passcodeLockedCount }}
+          </span>
+        </v-tab>
+      </v-tabs>
+
+      <template v-if="!onPasscode">
       <!-- Select all shown; the bulk buttons appear once someone is selected -->
       <div v-if="shown.length" :class="['bu-bulk', { 'bu-bulk--on': selected.length }]">
         <v-checkbox-btn
@@ -124,13 +139,6 @@
               <span v-if="secOf(u)" class="d-none d-sm-inline">· {{ secOf(u) }}</span>
               <span v-if="system?.ALL_BRANCHES && brOf(u)">· {{ brOf(u) }}</span>
             </span>
-            <!-- Passcodes of the types this system uses -->
-            <span v-if="types.length" class="bu-row__passcodes">
-              <span v-for="c in passcodeChips(u, types)" :key="c.code" :class="['bu-pc', 'bu-pc--' + c.state]">
-                <Icon :name="PC_ICONS[c.state]" size="0.9rem" />
-                {{ c.name }} · {{ pcStateText(c.state) }}
-              </span>
-            </span>
           </div>
           <div class="bu-row__state">
             <span v-if="u.IS_LOCK == 1" class="bu-locked">
@@ -177,40 +185,6 @@
                   </template>
                   <v-list-item-title>{{ $t("resetPasswordTo", { password: DEFAULT_PASSWORD }) }}</v-list-item-title>
                 </v-list-item>
-                <template v-for="c in passcodeChips(u, types)" :key="c.code">
-                  <v-divider class="my-1" />
-                  <v-list-subheader>{{ $t("passcodeOfType", { type: c.name }) }}</v-list-subheader>
-                  <v-list-item v-if="c.state == 'none'" :disabled="!c.canAdd" @click="onPasscodeAdd(u, c.code)">
-                    <template #prepend>
-                      <Icon name="material-symbols:add-rounded" size="1.2rem" class="mr-3" />
-                    </template>
-                    <v-list-item-title>{{ $t("addPasscode") }}</v-list-item-title>
-                  </v-list-item>
-                  <template v-else>
-                    <v-list-item v-if="c.canUnlock" @click="onPasscodeUnlock(u, c.code)">
-                      <template #prepend>
-                        <Icon name="material-symbols:lock-open-right-outline-rounded" size="1.2rem" class="mr-3" />
-                      </template>
-                      <v-list-item-title>{{ $t("unlockPasscode") }}</v-list-item-title>
-                    </v-list-item>
-                    <v-list-item :disabled="!c.canReset" @click="onPasscodeReset(u, c.code)">
-                      <template #prepend>
-                        <Icon name="material-symbols:password-rounded" size="1.2rem" class="mr-3" />
-                      </template>
-                      <v-list-item-title>{{ $t("resetPasscode") }}</v-list-item-title>
-                    </v-list-item>
-                    <v-list-item v-if="c.canToggle" @click="onPasscodeStatus(u, c.code, !c.on)">
-                      <template #prepend>
-                        <Icon
-                          :name="c.on ? 'material-symbols:toggle-off-outline' : 'material-symbols:toggle-on-outline'"
-                          size="1.2rem"
-                          class="mr-3"
-                        />
-                      </template>
-                      <v-list-item-title>{{ c.on ? $t("turnOffPasscode") : $t("turnOnPasscode") }}</v-list-item-title>
-                    </v-list-item>
-                  </template>
-                </template>
               </v-list>
             </v-menu>
           </div>
@@ -228,6 +202,167 @@
           </v-btn>
         </template>
       </div>
+      </template>
+
+      <!-- Passcode tab: one row per person, every type the system uses -->
+      <template v-else>
+        <div class="bu-filters">
+          <v-select
+            v-model="pcType"
+            class="bu-filters__select"
+            :items="typeItems"
+            :label="$t('passcodeType')"
+            variant="outlined"
+            density="compact"
+            rounded="lg"
+            color="primary"
+            hide-details
+            clearable
+          />
+          <v-select
+            v-model="pcState"
+            class="bu-filters__select"
+            :items="stateItems"
+            :label="$t('status')"
+            variant="outlined"
+            density="compact"
+            rounded="lg"
+            color="primary"
+            hide-details
+            clearable
+          />
+        </div>
+
+        <div v-if="shownPc.length" :class="['bu-bulk', { 'bu-bulk--on': pcSelected.length }]">
+          <v-checkbox-btn
+            :model-value="allPcShown"
+            :indeterminate="somePcShown"
+            :aria-label="$t('selectAllShown')"
+            density="compact"
+            color="primary"
+            class="bu-check"
+            @update:model-value="togglePcAll"
+          />
+          <span class="bu-bulk__label">{{ pcSelected.length ? $t("selectedCount", { n: pcSelected.length }) : $t("selectAllShown") }}</span>
+          <div v-if="pcSelected.length" class="bu-bulk__actions">
+            <v-btn
+              variant="outlined"
+              size="small"
+              rounded="lg"
+              class="text-none pc-neutral"
+              :disabled="!pcPlan.todo.length"
+              @click="onBulkPasscodeUnlock"
+            >
+              <Icon name="material-symbols:lock-open-right-outline-rounded" size="1rem" class="mr-1 bu-btn-icon" />
+              {{ $t("unlockPasscode") }}
+            </v-btn>
+            <v-btn variant="text" size="small" rounded="lg" color="primary" class="text-none" @click="pcSelected = []">
+              {{ $t("clearSelection") }}
+            </v-btn>
+          </div>
+        </div>
+
+        <ul v-if="shownPc.length" class="bu-list">
+          <li v-for="u in shownPc" :key="u.USER_NAME" :class="['bu-row', { 'bu-row--selected': pcSelected.includes(u.USER_NAME) }]">
+            <v-checkbox-btn
+              v-model="pcSelected"
+              :value="u.USER_NAME"
+              :aria-label="$t('selectPerson', { name: nameOf(u) })"
+              density="compact"
+              color="primary"
+              class="bu-check"
+            />
+            <base-avatar :picture="u.PICTURE" size="40" />
+            <div class="bu-row__who">
+              <span class="bu-row__name">
+                {{ nameOf(u) }}
+                <span v-if="u.IS_SELF" class="bu-you">{{ $t("you") }}</span>
+              </span>
+              <span class="bu-row__meta">
+                <span class="pc-code">{{ u.USER_NAME }}</span>
+                <span v-if="secOf(u)" class="d-none d-sm-inline">· {{ secOf(u) }}</span>
+                <span v-if="system?.ALL_BRANCHES && brOf(u)">· {{ brOf(u) }}</span>
+              </span>
+            </div>
+            <div class="bu-row__passcodes">
+              <span v-for="c in passcodeChips(u, types)" :key="c.code" :class="['bu-pc', 'bu-pc--' + c.state]">
+                <Icon :name="PC_ICONS[c.state]" size="0.9rem" />
+                {{ c.name }} · {{ pcStateText(c.state) }}
+              </span>
+            </div>
+            <div class="bu-row__actions">
+              <!-- One locked passcode: unlock here; more: pick the type in the menu -->
+              <v-btn
+                v-if="lockedCodes(u).length == 1"
+                variant="outlined"
+                size="small"
+                rounded="lg"
+                class="text-none pc-neutral"
+                @click="onPasscodeUnlock(u, lockedCodes(u)[0]!)"
+              >
+                <Icon name="material-symbols:lock-open-right-outline-rounded" size="1rem" class="mr-1 bu-btn-icon" />
+                {{ $t("unlock") }}
+              </v-btn>
+              <v-menu location="bottom end">
+                <template #activator="{ props: menu }">
+                  <v-btn v-bind="menu" icon="" variant="text" size="small" :aria-label="$t('moreActionsFor', { name: nameOf(u) })">
+                    <Icon name="material-symbols:more-vert" size="1.25rem" />
+                  </v-btn>
+                </template>
+                <v-list density="compact" rounded="lg" class="bu-pc-menu">
+                  <template v-for="c in passcodeChips(u, types)" :key="c.code">
+                    <v-divider v-if="c.code != types[0]?.TYPE_CODE" class="my-1" />
+                    <v-list-subheader>{{ $t("passcodeOfType", { type: c.name }) }}</v-list-subheader>
+                    <v-list-item v-if="c.state == 'none'" :disabled="!c.canAdd" @click="onPasscodeAdd(u, c.code)">
+                      <template #prepend>
+                        <Icon name="material-symbols:add-rounded" size="1.2rem" class="mr-3" />
+                      </template>
+                      <v-list-item-title>{{ $t("addPasscode") }}</v-list-item-title>
+                    </v-list-item>
+                    <template v-else>
+                      <v-list-item v-if="c.canUnlock" @click="onPasscodeUnlock(u, c.code)">
+                        <template #prepend>
+                          <Icon name="material-symbols:lock-open-right-outline-rounded" size="1.2rem" class="mr-3" />
+                        </template>
+                        <v-list-item-title>{{ $t("unlockPasscode") }}</v-list-item-title>
+                      </v-list-item>
+                      <v-list-item :disabled="!c.canReset" @click="onPasscodeReset(u, c.code)">
+                        <template #prepend>
+                          <Icon name="material-symbols:password-rounded" size="1.2rem" class="mr-3" />
+                        </template>
+                        <v-list-item-title>{{ $t("resetPasscode") }}</v-list-item-title>
+                      </v-list-item>
+                      <v-list-item v-if="c.canToggle" @click="onPasscodeStatus(u, c.code, !c.on)">
+                        <template #prepend>
+                          <Icon
+                            :name="c.on ? 'material-symbols:toggle-off-outline' : 'material-symbols:toggle-on-outline'"
+                            size="1.2rem"
+                            class="mr-3"
+                          />
+                        </template>
+                        <v-list-item-title>{{ c.on ? $t("turnOffPasscode") : $t("turnOnPasscode") }}</v-list-item-title>
+                      </v-list-item>
+                    </template>
+                  </template>
+                </v-list>
+              </v-menu>
+            </div>
+          </li>
+        </ul>
+        <div v-else class="pc-empty">
+          <Icon name="material-symbols:password-rounded" size="2.5rem" class="pc-empty__icon" />
+          <p class="pc-empty__title">{{ people.length == 0 ? $t("noBranchUsers") : $t("noUserFound") }}</p>
+          <v-btn
+            v-if="people.length"
+            variant="outlined"
+            rounded="lg"
+            class="text-none mt-3 pc-neutral"
+            @click="clearPcFilters"
+          >
+            {{ $t("clearFilter") }}
+          </v-btn>
+        </div>
+      </template>
     </v-card>
     <passcode-form-dialog ref="passcodeDialog" @saved="load" />
   </div>
@@ -281,9 +416,37 @@ const branchItems = computed(() => {
   return [...seen].map(([value, title]) => ({ value, title })).sort((a, b) => a.title.localeCompare(b.title));
 });
 const lockedCount = computed(() => people.value.filter((u) => u.IS_LOCK == 1).length);
-const shown = computed(() =>
-  sortPeople(searchPeople(people.value, search.value)).filter((u) => !branchFilter.value || u.BR_CODE == branchFilter.value)
+// Search and branch: both tabs
+const found = computed(() =>
+  searchPeople(people.value, search.value).filter((u) => !branchFilter.value || u.BR_CODE == branchFilter.value)
 );
+const shown = computed(() => sortPeople(found.value));
+
+// ---- Tabs: only for a system that uses passcodes; kept in the URL ----
+type Tab = "account" | "passcode";
+const tab = ref<Tab>(route.query.tab == "passcode" ? "passcode" : "account");
+const onPasscode = computed(() => types.value.length > 0 && tab.value == "passcode");
+const pcType = ref<string | null>(null);
+const pcState = ref<PasscodeState | null>(null);
+const clearPcFilters = () => {
+  pcType.value = pcState.value = null;
+  search.value = "";
+  branchFilter.value = null;
+};
+const typeItems = computed(() => types.value.map((ty) => ({ value: ty.TYPE_CODE, title: ty.TYPE_NAME || ty.TYPE_CODE })));
+const stateItems = computed(() =>
+  (["locked", "on", "off", "none"] as PasscodeState[]).map((value) => ({ value, title: pcStateText(value) }))
+);
+const shownPc = computed(() =>
+  sortByPasscode(filterByPasscode(found.value, types.value, pcType.value, pcState.value), types.value)
+);
+const passcodeLockedCount = computed(() =>
+  people.value.reduce((n, u) => n + passcodeChips(u, types.value).filter((c) => c.state == "locked").length, 0)
+);
+const lockedCodes = (u: BranchUserModel) =>
+  passcodeChips(u, types.value)
+    .filter((c) => c.canUnlock)
+    .map((c) => c.code);
 
 // ---- Selection: user names; cleared when the list is loaded again ----
 const selected = ref<string[]>([]);
@@ -297,6 +460,29 @@ const toggleAll = () => {
     : [...new Set([...selected.value, ...names])];
 };
 const plan = (kind: BulkKind) => bulkPlan(selectedRows.value, kind);
+
+// Passcode tab selection, apart from the accounts one
+const pcSelected = ref<string[]>([]);
+const allPcShown = computed(() => shownPc.value.length > 0 && shownPc.value.every((u) => pcSelected.value.includes(u.USER_NAME)));
+const somePcShown = computed(() => !allPcShown.value && shownPc.value.some((u) => pcSelected.value.includes(u.USER_NAME)));
+const togglePcAll = () => {
+  const names = shownPc.value.map((u) => u.USER_NAME);
+  pcSelected.value = allPcShown.value
+    ? pcSelected.value.filter((n) => !names.includes(n))
+    : [...new Set([...pcSelected.value, ...names])];
+};
+const pcPlan = computed(() =>
+  passcodeUnlockPlan(
+    people.value.filter((u) => pcSelected.value.includes(u.USER_NAME)),
+    types.value,
+    pcType.value
+  )
+);
+watch(tab, (value) => {
+  selected.value = [];
+  pcSelected.value = [];
+  router.replace({ query: { ...route.query, tab: value == "passcode" ? "passcode" : undefined } });
+});
 
 const load = async () => {
   nuxtApp.$openLoading();
@@ -313,6 +499,7 @@ const load = async () => {
       return;
     }
     selected.value = [];
+    pcSelected.value = [];
     systems.value = result.SYSTEMS ?? [];
     types.value = result.TYPES ?? [];
     people.value = dataOf<BranchUserModel>(result);
@@ -328,6 +515,7 @@ watch(projectId, (id, old) => {
   router.replace({ query: { ...route.query, system: id } });
   search.value = "";
   branchFilter.value = null;
+  pcType.value = pcState.value = null;
   load();
 });
 
@@ -445,6 +633,26 @@ const onPasscodeUnlock = (u: BranchUserModel, code: string) =>
     () => passcodeStore.acUnlockPasscode({ ...target(u), purepose: code, action_by: by() }),
     t("passcodeUnlockDone", { name: nameOf(u) })
   );
+// One at a time, so the API checks and logs each; only locked ones (UNLOCK_PASSCODE flips)
+const onBulkPasscodeUnlock = () => {
+  const { todo, skipped } = pcPlan.value;
+  if (todo.length == 0) return nuxtApp.$openAlert("W", t("bulkNoneCan"));
+  const n = todo.length;
+  const skip = skipped.length ? " " + t("bulkSkipNoLockedPasscode", { n: skipped.length }, skipped.length) : "";
+  nuxtApp
+    .$openAlert("Q", t("bulkPasscodeUnlockConfirm", { n }, n) + skip)
+    .then(async () => {
+      nuxtApp.$openLoading();
+      const { done, failed } = await runEachPerson(todo, ({ person, code }) =>
+        passcodeStore.acUnlockPasscode({ ...target(person), purepose: code, action_by: by() })
+      );
+      nuxtApp.$closeLoading();
+      if (failed.length == 0) return nuxtApp.$openAlert("S", t("passcodeBulkDone", { n: done }, done)).then(load);
+      const names = failed.map((f) => `${nameOf(f.item.person)} ${f.item.code} (${f.error})`).join(", ");
+      nuxtApp.$openAlert("E", t("passcodeBulkPartly", { done, failed: failed.length, names })).then(load);
+    })
+    .catch(() => {});
+};
 const onPasscodeStatus = (u: BranchUserModel, code: string, on: boolean) =>
   confirmThen(
     t(on ? "confirmTurnOnPasscode" : "confirmTurnOffPasscode", { name: nameOf(u) }),
@@ -620,11 +828,46 @@ const onPasscodeStatus = (u: BranchUserModel, code: string, on: boolean) =>
   min-width: 140px;
   text-align: end;
 }
+.bu-tabs {
+  border-bottom: 1px solid var(--color-line);
+  padding: 0 8px;
+}
+.bu-tab-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  padding: 0 6px;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--color-surface-page);
+  border: 1px solid var(--color-line);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
+}
+.bu-tab-count--locked {
+  border-color: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-error));
+  font-weight: 600;
+}
+.bu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+.bu-filters__select {
+  flex: 0 1 220px;
+  min-width: 160px;
+}
 .bu-row__passcodes {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px 6px;
-  margin-top: 4px;
 }
 .bu-pc {
   display: inline-flex;
@@ -722,8 +965,10 @@ const onPasscodeStatus = (u: BranchUserModel, code: string, on: boolean) =>
   .bu-row__actions {
     min-width: 0;
   }
-  .bu-row__state {
+  .bu-row__state,
+  .bu-row__passcodes {
     order: 3;
+    justify-content: flex-start;
     flex-basis: 100%;
     padding-left: 92px; /* past the checkbox and the picture */
   }
