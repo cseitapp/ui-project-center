@@ -1,5 +1,6 @@
 <template>
-  <!-- Add a passcode, reset one, or change one with the old passcode. Opened from the passcode page. -->
+  <!-- Add a passcode, reset one, or change one with the old passcode. Opened from the passcode page,
+       and from the branch page for one person and type of one system (project_id is sent). -->
   <v-dialog v-model="open" max-width="520" :fullscreen="phone" scrollable>
     <v-card rounded="lg" class="pc-dialog">
       <header class="pc-dialog__head">
@@ -12,7 +13,7 @@
       <v-card-text class="pc-dialog__body">
         <v-form ref="form" @submit.prevent="onSubmit">
           <!-- Who it is for: picked when adding, shown otherwise -->
-          <template v-if="mode == 'add'">
+          <template v-if="mode == 'add' && !fixed">
             <v-autocomplete
               v-model="userName"
               :items="employeeItems"
@@ -95,7 +96,7 @@ import { useI18n } from "vue-i18n";
 import { useDisplay } from "vuetify";
 
 type Mode = "add" | "reset" | "change";
-const props = defineProps<{ existing: PasscodeInfoModel[] }>();
+const props = withDefaults(defineProps<{ existing?: PasscodeInfoModel[] }>(), { existing: () => [] });
 const emit = defineEmits<{ saved: [] }>();
 
 const { t, locale } = useI18n();
@@ -117,6 +118,9 @@ const again = ref("");
 const show = ref(false);
 const error = ref("");
 const saving = ref(false);
+// From the branch page: the person and type are given, and the system goes along for the check
+const fixed = ref(false);
+const projectId = ref("");
 const uid = useId();
 const ids = { old: `${uid}-old`, pin: `${uid}-pin`, again: `${uid}-again` };
 
@@ -167,11 +171,13 @@ const duplicate = computed(
     )
 );
 
-function show_(m: Mode, row: PasscodeInfoModel | null = null) {
+function show_(m: Mode, row: PasscodeInfoModel | null = null, system = "") {
   mode.value = m;
   item.value = row;
-  userName.value = null;
-  type.value = null;
+  fixed.value = !!system;
+  projectId.value = system;
+  userName.value = system ? (row?.USER_NAME ?? null) : null;
+  type.value = system ? (row?.PUREPOSE ?? null) : null;
   oldPin.value = pin.value = again.value = "";
   show.value = false;
   error.value = "";
@@ -182,6 +188,9 @@ defineExpose({
   openAdd: () => show_("add"),
   openReset: (row: PasscodeInfoModel) => show_("reset", row),
   openChange: (row: PasscodeInfoModel) => show_("change", row),
+  // Branch page: row has USER_NAME, PUREPOSE and the name, picture and branch to show
+  openAddFor: (row: PasscodeInfoModel, system: string) => show_("add", row, system),
+  openResetFor: (row: PasscodeInfoModel, system: string) => show_("reset", row, system),
 });
 
 const sixDigits = (v: string) => /^\d{6}$/.test(v ?? "");
@@ -204,10 +213,12 @@ async function onSubmit() {
   }
 
   const by = loginStore.loginUser?.USER_NAME;
+  const system = projectId.value ? { project_id: projectId.value } : {};
   saving.value = true;
   const result: ResponseModel =
     mode.value == "add"
       ? await passcodeStore.acCreatePasscode({
+          ...system,
           user_name: userName.value,
           purepose: type.value,
           passcode: pin.value,
@@ -217,6 +228,7 @@ async function onSubmit() {
         })
       : mode.value == "reset"
         ? await passcodeStore.acResetPasscode({
+            ...system,
             user_name: item.value?.USER_NAME,
             purepose: item.value?.PUREPOSE,
             new_passcode: pin.value,

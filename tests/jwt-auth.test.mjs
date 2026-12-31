@@ -490,3 +490,68 @@ test("a branch manager resets the people the API lists for them in that system",
   upstream["/api/project/branch/users"] = () => { throw new Error("offline"); };
   assert.equal((await device({ project_id: "PR3", user_name: "U1" })).status, 503);
 });
+
+test("a branch manager manages the passcodes of the types the system uses", async () => {
+  const cookie = await login(1800, "GENERAL");
+  upstream["/api/menu/role"] = rows();
+  const people = (...data) => () => ({
+    ERROR_CODE: "00",
+    ERROR_DESC: "Successful",
+    PRO_ID: "PR3",
+    TYPES: [{ TYPE_CODE: "TRANSFER", TYPE_NAME: "Transfer" }],
+    DATA: data,
+  });
+  upstream["/api/project/branch/users"] = people(
+    { PRO_ID: "PR3", USER_NAME: "U1", PASSCODES: [{ PUREPOSE: "TRANSFER", IS_LOCKED: 1, PASSCODE_STATUS: "A" }] },
+    { PRO_ID: "PR3", USER_NAME: "U2", PASSCODES: [{ PUREPOSE: "TRANSFER", IS_LOCKED: 0, PASSCODE_STATUS: "A" }] },
+    { PRO_ID: "PR3", USER_NAME: "U3", PASSCODES: [] },
+  );
+  const base = { project_id: "PR3", purepose: "TRANSFER" };
+  const create = { ...base, passcode: "135790", status: "A", action: "INSERT" };
+
+  assert.equal((await post(cookie, "/api/passcode", { ...create, user_name: "U3", created_by: "FAKE" })).status, 200);
+  assert.equal(sent("/api/passcode")[0].body.created_by, "CSE153");
+  assert.equal((await post(cookie, "/api/passcode/reset", { ...base, user_name: "U1", new_passcode: "246810", confirm_passcode: "246810" })).status, 200);
+  assert.equal(sent("/api/passcode/reset")[0].body.action_by, "CSE153");
+  assert.equal((await post(cookie, "/api/passcode/unlock", { ...base, user_name: "U1" })).status, 200);
+  assert.equal((await post(cookie, "/api/passcode/update", { ...base, user_name: "U1", status: "U", action: "UPDATE" })).status, 200);
+
+  calls.length = 0;
+  for (const [path, body] of [
+    ["/api/passcode", { ...create, user_name: "U3", purepose: "OTHER" }], // not a type of the system
+    ["/api/passcode", { ...create, user_name: "U3", action: "DELETE" }],
+    ["/api/passcode", { ...create, user_name: "U3", status: "U" }],
+    ["/api/passcode/update", { ...base, user_name: "U1", status: "U", action: "DELETE" }],
+    ["/api/passcode/update", { ...base, user_name: "U3", status: "U", action: "UPDATE" }], // has none
+    ["/api/passcode/reset", { ...base, user_name: "U3", new_passcode: "246810", confirm_passcode: "246810" }],
+    ["/api/passcode/unlock", { ...base, user_name: "U2" }], // not locked: would lock it
+    ["/api/passcode/unlock", { ...base, user_name: "OTHER" }], // not listed
+    ["/api/passcode/unlock", { ...base, project_id: "PR4", user_name: "U1" }], // the list is of PR3
+    ["/api/passcode/change", { ...base, user_name: "U1", old_passcode: "111111" }],
+  ]) {
+    assert.equal((await post(cookie, path, body)).status, 403, `${path} ${JSON.stringify(body)}`);
+  }
+  assert.equal(calls.filter((c) => c.path.startsWith("/api/passcode")).length, 0);
+
+  // An assistant: their own reset and unlock, never create or on / off
+  upstream["/api/project/branch/users"] = people({
+    PRO_ID: "PR3",
+    USER_NAME: "CSE153",
+    IS_SELF: true,
+    PASSCODES: [{ PUREPOSE: "TRANSFER", IS_LOCKED: 1, PASSCODE_STATUS: "A" }],
+  });
+  const own = { ...base, user_name: "CSE153" };
+  assert.equal((await post(cookie, "/api/passcode/unlock", own)).status, 200);
+  assert.equal((await post(cookie, "/api/passcode/update", { ...own, status: "U", action: "UPDATE" })).status, 403);
+  assert.equal((await post(cookie, "/api/passcode", { ...create, user_name: "CSE153" })).status, 403);
+});
+
+test("passcode types of a system: read by anyone, set by ADMIN / DEV as the session user", async () => {
+  upstream["/api/project/passcode-types"] = rows();
+  const general = await login(1800, "GENERAL");
+  assert.equal((await post(general, "/api/project/passcode-types", { project_id: "PR3", type_codes: "TRANSFER" })).status, 403);
+  assert.equal((await get(general, "/api/project/passcode-types", { project_id: "PR3" })).status, 200);
+  const admin = await login(1800, "ADMIN");
+  assert.equal((await post(admin, "/api/project/passcode-types", { project_id: "PR3", type_codes: "TRANSFER", action_by: "FAKE" })).status, 200);
+  assert.equal(sent("/api/project/passcode-types").at(-1).body.action_by, "CSE153");
+});

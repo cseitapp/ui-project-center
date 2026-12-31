@@ -124,6 +124,13 @@
               <span v-if="secOf(u)" class="d-none d-sm-inline">· {{ secOf(u) }}</span>
               <span v-if="system?.ALL_BRANCHES && brOf(u)">· {{ brOf(u) }}</span>
             </span>
+            <!-- Passcodes of the types this system uses -->
+            <span v-if="types.length" class="bu-row__passcodes">
+              <span v-for="c in passcodeChips(u, types)" :key="c.code" :class="['bu-pc', 'bu-pc--' + c.state]">
+                <Icon :name="PC_ICONS[c.state]" size="0.9rem" />
+                {{ c.name }} · {{ pcStateText(c.state) }}
+              </span>
+            </span>
           </div>
           <div class="bu-row__state">
             <span v-if="u.IS_LOCK == 1" class="bu-locked">
@@ -170,6 +177,40 @@
                   </template>
                   <v-list-item-title>{{ $t("resetPasswordTo", { password: DEFAULT_PASSWORD }) }}</v-list-item-title>
                 </v-list-item>
+                <template v-for="c in passcodeChips(u, types)" :key="c.code">
+                  <v-divider class="my-1" />
+                  <v-list-subheader>{{ $t("passcodeOfType", { type: c.name }) }}</v-list-subheader>
+                  <v-list-item v-if="c.state == 'none'" :disabled="!c.canAdd" @click="onPasscodeAdd(u, c.code)">
+                    <template #prepend>
+                      <Icon name="material-symbols:add-rounded" size="1.2rem" class="mr-3" />
+                    </template>
+                    <v-list-item-title>{{ $t("addPasscode") }}</v-list-item-title>
+                  </v-list-item>
+                  <template v-else>
+                    <v-list-item v-if="c.canUnlock" @click="onPasscodeUnlock(u, c.code)">
+                      <template #prepend>
+                        <Icon name="material-symbols:lock-open-right-outline-rounded" size="1.2rem" class="mr-3" />
+                      </template>
+                      <v-list-item-title>{{ $t("unlockPasscode") }}</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item :disabled="!c.canReset" @click="onPasscodeReset(u, c.code)">
+                      <template #prepend>
+                        <Icon name="material-symbols:password-rounded" size="1.2rem" class="mr-3" />
+                      </template>
+                      <v-list-item-title>{{ $t("resetPasscode") }}</v-list-item-title>
+                    </v-list-item>
+                    <v-list-item v-if="c.canToggle" @click="onPasscodeStatus(u, c.code, !c.on)">
+                      <template #prepend>
+                        <Icon
+                          :name="c.on ? 'material-symbols:toggle-off-outline' : 'material-symbols:toggle-on-outline'"
+                          size="1.2rem"
+                          class="mr-3"
+                        />
+                      </template>
+                      <v-list-item-title>{{ c.on ? $t("turnOffPasscode") : $t("turnOnPasscode") }}</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </template>
               </v-list>
             </v-menu>
           </div>
@@ -188,6 +229,7 @@
         </template>
       </div>
     </v-card>
+    <passcode-form-dialog ref="passcodeDialog" @saved="load" />
   </div>
 </template>
 
@@ -207,12 +249,16 @@ const router = useRouter();
 const { t, locale } = useI18n();
 const userStore = useUserStore();
 const loginStore = useLoginStore();
+const passcodeStore = usePasscodeStore();
 
 const systems = ref<BranchSystemModel[]>([]);
 const people = ref<BranchUserModel[]>([]);
 const projectId = ref<string>(String(route.query.system ?? ""));
 const search = ref<string | null>("");
 const loaded = ref(false);
+// The passcode types the chosen system uses (none: no passcode rows or actions)
+const types = ref<ProjectPasscodeTypeModel[]>([]);
+const passcodeDialog = ref();
 
 const en = computed(() => locale.value == "en");
 const nameOf = (u: BranchUserModel) => (en.value ? u.FULL_NAME_EN || u.FULL_NAME_LA : u.FULL_NAME_LA) || u.USER_NAME;
@@ -255,7 +301,11 @@ const plan = (kind: BulkKind) => bulkPlan(selectedRows.value, kind);
 const load = async () => {
   nuxtApp.$openLoading();
   try {
-    const result: ResponseModel & { SYSTEMS?: BranchSystemModel[]; PRO_ID?: string } = await projectService.branchUsers({
+    const result: ResponseModel & {
+      SYSTEMS?: BranchSystemModel[];
+      PRO_ID?: string;
+      TYPES?: ProjectPasscodeTypeModel[];
+    } = await projectService.branchUsers({
       project_id: projectId.value,
     });
     if (result.ERROR_CODE != "00") {
@@ -264,6 +314,7 @@ const load = async () => {
     }
     selected.value = [];
     systems.value = result.SYSTEMS ?? [];
+    types.value = result.TYPES ?? [];
     people.value = dataOf<BranchUserModel>(result);
     if (result.PRO_ID) projectId.value = String(result.PRO_ID);
   } finally {
@@ -360,6 +411,46 @@ const onUnlock = (u: BranchUserModel) =>
     t("confirmUnlockUser", { name: nameOf(u) }),
     () => userStore.acUnlockUserLogin({ ...target(u), action_by: by() }),
     t("unlockDone", { name: nameOf(u) })
+  );
+
+// ---- Passcodes: only of the types this system uses; the API checks each again ----
+const PC_ICONS: Record<PasscodeState, string> = {
+  none: "material-symbols:remove-rounded",
+  locked: "material-symbols:lock",
+  off: "material-symbols:toggle-off-outline",
+  on: "material-symbols:check-rounded",
+};
+const pcStateText = (state: PasscodeState) =>
+  state == "none" ? t("passcodeStateNone") : state == "locked" ? t("lockedState") : state == "on" ? t("statusOn") : t("statusOff");
+// What the passcode dialog shows of the person
+const passcodeRow = (u: BranchUserModel, code: string) =>
+  ({
+    USER_NAME: u.USER_NAME,
+    PUREPOSE: code,
+    FULL_NAME_LA: u.FULL_NAME_LA,
+    FULL_NAME_EN: u.FULL_NAME_EN,
+    PICTURE: u.PICTURE,
+    BR_NAME: u.BR_NAME,
+    BR_NAME_EN: u.BR_NAME_EN,
+    SEC_NAME: u.SEC_NAME,
+    SEC_NAME_EN: u.SEC_NAME_EN,
+  }) as PasscodeInfoModel;
+const onPasscodeAdd = (u: BranchUserModel, code: string) => passcodeDialog.value?.openAddFor(passcodeRow(u, code), u.PRO_ID);
+const onPasscodeReset = (u: BranchUserModel, code: string) =>
+  passcodeDialog.value?.openResetFor(passcodeRow(u, code), u.PRO_ID);
+// The API refuses a passcode that is not locked: UNLOCK_PASSCODE would lock it
+const onPasscodeUnlock = (u: BranchUserModel, code: string) =>
+  confirmThen(
+    t("confirmUnlockPasscode", { name: nameOf(u) }),
+    () => passcodeStore.acUnlockPasscode({ ...target(u), purepose: code, action_by: by() }),
+    t("passcodeUnlockDone", { name: nameOf(u) })
+  );
+const onPasscodeStatus = (u: BranchUserModel, code: string, on: boolean) =>
+  confirmThen(
+    t(on ? "confirmTurnOnPasscode" : "confirmTurnOffPasscode", { name: nameOf(u) }),
+    () =>
+      passcodeStore.acInsertUpdatePasscode({ ...target(u), purepose: code, status: on ? "A" : "U", action: ACTION_CODE.UPDATE }),
+    t(on ? "passcodeOnDone" : "passcodeOffDone", { name: nameOf(u) })
   );
 </script>
 
@@ -528,6 +619,36 @@ const onUnlock = (u: BranchUserModel) =>
 .bu-row__last {
   min-width: 140px;
   text-align: end;
+}
+.bu-row__passcodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+.bu-pc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-size: 12px;
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+.bu-pc--on {
+  color: var(--color-text-strong);
+}
+.bu-pc--locked {
+  border-color: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-error));
+  font-weight: 600;
+}
+.bu-pc--none {
+  border-style: dashed;
 }
 .bu-you {
   display: inline-flex;

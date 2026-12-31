@@ -210,6 +210,12 @@
           :can-edit="canEdit"
           @count="counts.units = $event"
         />
+        <project-passcode-section
+          id="passcodes"
+          :project-id="item.PRO_ID"
+          :can-edit="canEdit"
+          @count="counts.passcodes = $event"
+        />
         <project-document-section
           id="documents"
           :project-id="item.PRO_ID"
@@ -397,6 +403,7 @@ const counts = reactive<Record<string, number | null>>({
   deploy: null,
   people: null,
   units: null,
+  passcodes: null,
   documents: null,
   push: null,
   email: null,
@@ -409,6 +416,7 @@ const sections = computed(() =>
     { id: "deploy", title: t("deployInfo"), count: counts.deploy, show: true },
     { id: "people", title: t("responsiblePeople"), count: counts.people, show: true },
     { id: "units", title: t("userUnits"), count: counts.units, show: true },
+    { id: "passcodes", title: t("passcodeTypesTitle"), count: counts.passcodes, show: true },
     { id: "documents", title: t("systemDocuments"), count: counts.documents, show: true },
     { id: "push", title: t("pushNotifications"), count: counts.push, show: canSetup.value },
     { id: "email", title: t("emailNotifications"), count: counts.email, show: canSetup.value },

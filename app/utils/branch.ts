@@ -75,3 +75,28 @@ export async function runEachPerson<T>(
   }
   return { done, failed };
 }
+
+// A person's passcode of each type the system uses, and what a branch manager may do with it.
+// Reset needs one that is on and open (GET_PASSCODE_BY_USER answers nothing otherwise), unlock
+// a locked one (UNLOCK_PASSCODE flips the lock). Oneself (assistants): reset and unlock only.
+export type PasscodeState = "none" | "locked" | "off" | "on";
+export const passcodeChips = (
+  person: { IS_SELF?: boolean; PASSCODES?: { PUREPOSE: string; IS_LOCKED: number; PASSCODE_STATUS: string }[] },
+  types: { TYPE_CODE: string; TYPE_NAME?: string }[]
+) =>
+  types.map((ty) => {
+    const p = (person.PASSCODES ?? []).find((x) => String(x.PUREPOSE).toUpperCase() == String(ty.TYPE_CODE).toUpperCase());
+    const locked = !!p && p.IS_LOCKED == 1;
+    const on = !!p && p.PASSCODE_STATUS == "A";
+    const state: PasscodeState = !p ? "none" : locked ? "locked" : on ? "on" : "off";
+    return {
+      code: ty.TYPE_CODE,
+      name: ty.TYPE_NAME || ty.TYPE_CODE,
+      state,
+      on,
+      canAdd: !p && !person.IS_SELF,
+      canReset: on && !locked,
+      canUnlock: locked,
+      canToggle: !!p && !person.IS_SELF,
+    };
+  });

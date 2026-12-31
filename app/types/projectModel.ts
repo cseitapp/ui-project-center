@@ -135,4 +135,24 @@ export interface BranchUserModel {
   IS_LOCK: number;
   // The caller's own row (assistants only): password and lock, not the device
   IS_SELF?: boolean;
+  // Passcodes of the types the system uses; the hash is never sent
+  PASSCODES?: BranchPasscodeModel[];
+}
+
+export interface BranchPasscodeModel {
+  PUREPOSE: string;
+  IS_LOCKED: number;
+  // A = on, U = off
+  PASSCODE_STATUS: string;
+  LOCKED_AT?: string;
+}
+
+// A passcode type a system uses (/api/project/passcode-types, TYPES of the branch list)
+export interface ProjectPasscodeTypeModel {
+  PRO_ID?: string;
+  TYPE_CODE: string;
+  TYPE_NAME: string;
+  TYPE_STATUS?: string;
+  CREATED_BY?: string;
+  CREATED_AT?: string;
 }

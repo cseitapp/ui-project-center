@@ -11,6 +11,8 @@ export const projectService = {
   saveUnit: (body: object) => apiPost("/api/project/unit", body),
   mine: (body: object | null) => apiGet("/api/project/mine", body),
   branchUsers: (body: object | null) => apiGet("/api/project/branch/users", body),
+  passcodeTypes: (body: object) => apiGet("/api/project/passcode-types", body),
+  savePasscodeTypes: (body: object) => apiPost("/api/project/passcode-types", body),
   stats: () => apiGet("/api/project/stats", {}),
   close: (body: object) => apiPost("/api/project/close", body),
 };

@@ -17,8 +17,19 @@ import { DEFAULT_PASSWORD } from "../../shared/utils/password";
 //   branchManager: when the rule above refuses, a branch manager (MN_TYPE "B") of
 //            body.project_id may still act on the people of that system in their branch;
 //            "password" only back to the default password, "unlock" only a locked account
-//            (UNLOCK_USER_LOGIN flips the lock)
-type BranchKind = "any" | "password" | "unlock";
+//            (UNLOCK_USER_LOGIN flips the lock). "passcode-*": only the passcode types the
+//            system uses (TYPES of the list); "passcode-create" only adds an active one,
+//            "passcode-status" only turns one on / off, "passcode-unlock" only a locked one.
+//            Themselves (assistants only): SELF_KINDS.
+type BranchKind =
+  | "any"
+  | "password"
+  | "unlock"
+  | "passcode-create"
+  | "passcode-reset"
+  | "passcode-unlock"
+  | "passcode-status";
+const SELF_KINDS: BranchKind[] = ["password", "unlock", "passcode-reset", "passcode-unlock"];
 type Rule = {
   roles?: string[];
   menu?: string;
@@ -101,11 +112,13 @@ const RULES: Record<string, Rule> = {
   "GET /api/project/branch/users": { actor: "user_name" },
   "PUT /api/login/password/change": { menu: USER_PAGE, target: true, actor: "action_by" },
 
-  "POST /api/passcode": { menu: PASSCODE_PAGE, target: true, actor: "created_by" },
-  "POST /api/passcode/update": { menu: PASSCODE_PAGE, target: true },
+  "POST /api/passcode": { menu: PASSCODE_PAGE, target: true, actor: "created_by", branchManager: "passcode-create" },
+  "POST /api/passcode/update": { menu: PASSCODE_PAGE, target: true, branchManager: "passcode-status" },
   "POST /api/passcode/change": { menu: PASSCODE_PAGE, target: true, actor: "action_by" },
-  "POST /api/passcode/reset": { menu: PASSCODE_PAGE, target: true, actor: "action_by" },
-  "POST /api/passcode/unlock": { menu: PASSCODE_PAGE, target: true, actor: "action_by" },
+  "POST /api/passcode/reset": { menu: PASSCODE_PAGE, target: true, actor: "action_by", branchManager: "passcode-reset" },
+  "POST /api/passcode/unlock": { menu: PASSCODE_PAGE, target: true, actor: "action_by", branchManager: "passcode-unlock" },
+  "GET /api/project/passcode-types": {},
+  "POST /api/project/passcode-types": { roles: ADMIN_DEV, actor: "action_by" },
 };
 
 // The only folders the UI works with
@@ -126,11 +139,11 @@ function roleOf(event: H3Event): string {
   }
 }
 
-async function readRows(
+async function readResult(
   event: H3Event,
   path: string,
   query: Record<string, unknown>,
-): Promise<Record<string, any>[]> {
+): Promise<{ DATA: Record<string, any>[]; [key: string]: any }> {
   let result: any;
   try {
     result = await fetchData(config().projectCenterPath + path, {
@@ -145,7 +158,15 @@ async function readRows(
   if (result?.ERROR_CODE !== "00" || !Array.isArray(result.DATA)) {
     throw createError({ statusCode: 503, statusMessage: "Unable to check permission" });
   }
-  return result.DATA;
+  return result;
+}
+
+async function readRows(
+  event: H3Event,
+  path: string,
+  query: Record<string, unknown>,
+): Promise<Record<string, any>[]> {
+  return (await readResult(event, path, query)).DATA;
 }
 
 async function hasMenu(event: H3Event, path: string): Promise<boolean> {
@@ -219,16 +240,31 @@ async function checkPasswordReset(event: H3Event, body: Record<string, any>) {
 async function checkBranchManager(event: H3Event, body: Record<string, any>, kind: BranchKind) {
   const name = String(body.user_name ?? "").trim().toUpperCase();
   const project = idKey(body.project_id);
-  // Their own device never; their own password or lock only when the API lists them (assistants)
+  // Themselves only SELF_KINDS, and only when the API lists them (assistants)
   const self = name === String(event.context.auth.USER_NAME ?? "").toUpperCase();
-  if (!name || !project || (self && kind === "any")) throw forbidden();
+  if (!name || !project || (self && !SELF_KINDS.includes(kind))) throw forbidden();
   if (kind === "password" && body.new_password !== DEFAULT_PASSWORD) throw forbidden();
-  const rows = await readRows(event, "/api/project/branch/users", {
+  if (kind === "passcode-create" && (body.action !== "INSERT" || body.status !== "A")) throw forbidden();
+  if (kind === "passcode-status" && (body.action !== "UPDATE" || !["A", "U"].includes(body.status))) throw forbidden();
+  const purepose = String(body.purepose ?? "").trim().toUpperCase();
+  if (kind.startsWith("passcode-") && !purepose) throw forbidden();
+
+  const list = await readResult(event, "/api/project/branch/users", {
     project_id: body.project_id,
     user_name: event.context.auth.USER_NAME,
   });
-  const target = rows.find((row) => idKey(row.PRO_ID) === project && String(row.USER_NAME).toUpperCase() === name);
+  const target = list.DATA.find((row) => idKey(row.PRO_ID) === project && String(row.USER_NAME).toUpperCase() === name);
   if (!target || (kind === "unlock" && Number(target.IS_LOCK) !== 1)) throw forbidden();
+  if (!kind.startsWith("passcode-")) return;
+  // The list is of the system asked for (PRO_ID), with its passcode types
+  if (idKey(list.PRO_ID) !== project) throw forbidden();
+  const types: Record<string, any>[] = Array.isArray(list.TYPES) ? list.TYPES : [];
+  if (!types.some((row) => String(row.TYPE_CODE).toUpperCase() === purepose)) throw forbidden();
+  const passcode = (Array.isArray(target.PASSCODES) ? target.PASSCODES : []).find(
+    (row: Record<string, any>) => String(row.PUREPOSE).toUpperCase() === purepose,
+  );
+  if (kind !== "passcode-create" && !passcode) throw forbidden();
+  if (kind === "passcode-unlock" && Number(passcode?.IS_LOCKED) !== 1) throw forbidden();
 }
 
 async function checkRule(event: H3Event, rule: Rule, route: string, body: Record<string, any>, role: string) {

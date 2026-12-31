@@ -71,3 +71,26 @@ test("bulk runs one at a time and goes on after a failure", async () => {
   assert.equal(done, 2);
   assert.deepEqual(failed, [{ item: "B", error: "403: Permission denied" }, { item: "C", error: "offline" }]);
 });
+
+test("passcode chips: state of each type the system uses, and what may be done", () => {
+  const types = [{ TYPE_CODE: "TRANSFER", TYPE_NAME: "Transfer" }, { TYPE_CODE: "PAY" }, { TYPE_CODE: "SIGN" }, { TYPE_CODE: "LOCK" }];
+  const person = {
+    PASSCODES: [
+      { PUREPOSE: "transfer", IS_LOCKED: 0, PASSCODE_STATUS: "A" },
+      { PUREPOSE: "PAY", IS_LOCKED: 0, PASSCODE_STATUS: "U" },
+      { PUREPOSE: "LOCK", IS_LOCKED: 1, PASSCODE_STATUS: "A" },
+      { PUREPOSE: "OTHER", IS_LOCKED: 1, PASSCODE_STATUS: "A" }, // not a type of the system
+    ],
+  };
+  const pick = (c) => [c.code, c.name, c.state, c.canAdd, c.canReset, c.canUnlock, c.canToggle];
+  assert.deepEqual(b.passcodeChips(person, types).map(pick), [
+    ["TRANSFER", "Transfer", "on", false, true, false, true],
+    ["PAY", "PAY", "off", false, false, false, true],
+    ["SIGN", "SIGN", "none", true, false, false, false],
+    ["LOCK", "LOCK", "locked", false, false, true, true],
+  ]);
+  // Oneself: never add or turn on / off
+  const own = b.passcodeChips({ ...person, IS_SELF: true }, types).map((c) => [c.canAdd, c.canToggle]);
+  assert.ok(own.every(([add, toggle]) => !add && !toggle));
+  assert.deepEqual(b.passcodeChips({}, []), []);
+});

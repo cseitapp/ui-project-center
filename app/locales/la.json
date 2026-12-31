@@ -883,5 +883,16 @@
   "branchHomeTitle": "ຜູ້ໃຊ້ໃນສາຂາ",
   "branchHomeHint": "Reset ອຸປະກອນ, ລະຫັດຜ່ານ ແລະ ປົດລັອກ ໃຫ້ຄົນທີ່ທ່ານຮັບຜິດຊອບ",
   "branchHomeLocked": "ລັອກຢູ່ {n} ຄົນ | ລັອກຢູ່ {n} ຄົນ",
-  "you": "ທ່ານ"
+  "you": "ທ່ານ",
+  "unlockPasscode": "ປົດລັອກ passcode",
+  "passcodeOfType": "Passcode {type}",
+  "passcodeStateNone": "ຍັງບໍ່ມີ",
+  "passcodeUnlockDone": "ປົດລັອກ passcode ຂອງ {name} ແລ້ວ",
+  "passcodeOnDone": "ເປີດໃຊ້ passcode ຂອງ {name} ແລ້ວ",
+  "passcodeOffDone": "ປິດໃຊ້ passcode ຂອງ {name} ແລ້ວ",
+  "passcodeTypesTitle": "Passcode ທີ່ໃຊ້",
+  "passcodeTypesHint": "ປະເພດ passcode ທີ່ລະບົບນີ້ໃຊ້. ຜູ້ຄຸ້ມຄອງສາຂາ ແລະ ຜູ້ຊ່ວຍ ຈັດການ passcode ໄດ້ສະເພາະປະເພດເຫຼົ່ານີ້.",
+  "passcodeTypesNone": "ລະບົບນີ້ບໍ່ໃຊ້ passcode",
+  "passcodeTypesSaved": "ບັນທຶກ passcode ທີ່ໃຊ້ແລ້ວ",
+  "noPasscodeTypes": "ຍັງບໍ່ມີປະເພດ passcode ທີ່ເປີດໃຊ້"
 }

@@ -883,5 +883,16 @@
   "branchHomeTitle": "People of my branch",
   "branchHomeHint": "Reset devices and passwords, and unlock accounts, for the people you look after",
   "branchHomeLocked": "{n} locked | {n} locked",
-  "you": "You"
+  "you": "You",
+  "unlockPasscode": "Unlock passcode",
+  "passcodeOfType": "Passcode {type}",
+  "passcodeStateNone": "not set",
+  "passcodeUnlockDone": "Unlocked the passcode of {name}",
+  "passcodeOnDone": "Turned on the passcode of {name}",
+  "passcodeOffDone": "Turned off the passcode of {name}",
+  "passcodeTypesTitle": "Passcodes used",
+  "passcodeTypesHint": "The passcode types this system uses. Branch managers and assistants manage only these passcodes.",
+  "passcodeTypesNone": "This system uses no passcode",
+  "passcodeTypesSaved": "Passcodes used saved",
+  "noPasscodeTypes": "There are no active passcode types"
 }
