@@ -98,7 +98,7 @@ const RULES: Record<string, Rule> = {
 };
 
 // The only folders the UI works with
-const FILE_PATH = /^\/[\w-]+\/(GUIDELINE|SYS_DOCUMENT|MENU)(\/|$)/;
+const FILE_PATH = /^\/[\w-]+\/(GUIDELINE|SYS_DOCUMENT|MENU|NOTIFICATION_TYPE)(\/|$)/;
 
 const forbidden = () => createError({ statusCode: 403, statusMessage: "Permission denied" });
 

@@ -316,7 +316,7 @@ test("DEV manages other projects but not the roles and menus of this one", async
 test("only the UI's document folders can be used", async () => {
   const cookie = await login();
   for (const [path, status] of [
-    ["/PR1/GUIDELINE/a.pdf", 200], ["/COMMUNITY/MENU/M1/a.png", 200],
+    ["/PR1/GUIDELINE/a.pdf", 200], ["/COMMUNITY/MENU/M1/a.png", 200], ["/PR0001/NOTIFICATION_TYPE/a.png", 200],
     ["/PR0002/LEAVE/CSE891/a.jpg", 403], ["/PROFILE/a.jpg", 403], [undefined, 403],
   ]) {
     assert.equal((await post(cookie, "/api/files/remove", { path })).status, status, String(path));
