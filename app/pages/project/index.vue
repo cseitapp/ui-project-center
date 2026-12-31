@@ -174,9 +174,15 @@
                   <Icon :name="item.PRO_ICON || 'gg:website'" size="1.25rem" />
                 </span>
                 <div class="project-name__text">
-                  <nuxt-link :to="'/project/details/' + item.PRO_ID" class="project-name__la" @click.stop>
-                    {{ nameOf(item) }}
-                  </nuxt-link>
+                  <span class="project-name__row">
+                    <nuxt-link :to="'/project/details/' + item.PRO_ID" class="project-name__la" @click.stop>
+                      {{ nameOf(item) }}
+                    </nuxt-link>
+                    <span v-if="isClosed(item)" class="closed-tag" :title="item.CLOSE_REASON || undefined">
+                      <Icon name="material-symbols:lock-outline-rounded" size="0.85rem" />
+                      {{ $t("closedTag") }}
+                    </span>
+                  </span>
                   <span class="project-row-mobile__meta">
                     <span class="project-code">{{ item.PRO_ID }}</span>
                     <span v-if="statusOf(item.PRO_STATUS)" class="project-status">
@@ -209,9 +215,15 @@
               <Icon :name="item.PRO_ICON || 'gg:website'" size="1.25rem" />
             </span>
             <div class="project-name__text">
-              <nuxt-link :to="'/project/details/' + item.PRO_ID" class="project-name__la" @click.stop>
-                {{ item.PRO_NAME_LA }}
-              </nuxt-link>
+              <span class="project-name__row">
+                <nuxt-link :to="'/project/details/' + item.PRO_ID" class="project-name__la" @click.stop>
+                  {{ item.PRO_NAME_LA }}
+                </nuxt-link>
+                <span v-if="isClosed(item)" class="closed-tag" :title="item.CLOSE_REASON || undefined">
+                  <Icon name="material-symbols:lock-outline-rounded" size="0.85rem" />
+                  {{ $t("closedTag") }}
+                </span>
+              </span>
               <span class="project-name__en">{{ item.PRO_NAME_EN }}</span>
             </div>
           </div>
@@ -455,11 +467,11 @@ const onExport = () => {
       .filter((m) => m.PRO_ID == id && (m.MN_STATUS ?? "A") == "A")
       .map((m) => (en.value ? m.FULL_NAME_EN || m.FULL_NAME_LA : m.FULL_NAME_LA) || m.USER_NAME)
       .join(", ");
-  const head = [t("id"), t("nameLa"), t("nameEn"), t("group"), t("type"), t("status"), t("Address"),
+  const head = [t("id"), t("nameLa"), t("nameEn"), t("group"), t("type"), t("status"), t("closeReason"), t("Address"),
     ...(canEdit.value ? [t("usersColumn"), t("activeSessions")] : []), t("systemManagers")];
   const body = filteredList.value.map((p) => {
     const s = statsOf(p);
-    return [p.PRO_ID, p.PRO_NAME_LA, p.PRO_NAME_EN, p.GROUP_NAME, typeOf(p.PRO_TYPE)?.TEXT, statusOf(p.PRO_STATUS)?.TEXT, p.ADDRESS,
+    return [p.PRO_ID, p.PRO_NAME_LA, p.PRO_NAME_EN, p.GROUP_NAME, typeOf(p.PRO_TYPE)?.TEXT, statusOf(p.PRO_STATUS)?.TEXT, isClosed(p) ? p.CLOSE_REASON ?? "" : "", p.ADDRESS,
       ...(canEdit.value ? [s?.USER_COUNT ?? "", s?.ACTIVE_SESSIONS ?? ""] : []), managerNames(p.PRO_ID)];
   });
   const url = URL.createObjectURL(new Blob([toCsv(head, body)], { type: "text/csv;charset=utf-8" }));
@@ -700,6 +712,27 @@ const onDeleteItem = (item: ProjectListModel) => deleteDialog.value.show(item, s
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 2px;
+}
+.project-name__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* A closed system: login refuses everyone but its ADMIN and DEV */
+.closed-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  padding: 0 6px;
+  height: 20px;
+  border: 1px solid rgb(var(--v-theme-warning), 0.6);
+  border-radius: 6px;
+  background: rgb(var(--v-theme-warning), 0.1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-strong);
 }
 .project-name__en {
   font-size: var(--font-size-small);

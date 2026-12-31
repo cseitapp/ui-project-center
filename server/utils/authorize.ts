@@ -62,6 +62,7 @@ const RULES: Record<string, Rule> = {
   "GET /api/session/tokens": { roles: ADMIN_DEV },
 
   "POST /api/project/info": { roles: ADMIN_DEV, actor: "user" },
+  "POST /api/project/close": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/manager": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/deploy": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/unit": { roles: ADMIN_DEV, actor: "user" },

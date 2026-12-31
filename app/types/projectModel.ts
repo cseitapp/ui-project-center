@@ -14,6 +14,12 @@ export interface ProjectListModel {
   GROUP_ID: number;
   GROUP_NAME: string;
   GROUP_ORDER: number;
+  // Closed: login answers CLS with the reason (database/project_info/02_close_system.sql)
+  IS_CLOSED?: number;
+  CLOSE_REASON?: string | null;
+  CLOSED_BY?: string | null;
+  CLOSED_AT?: string | null;
+  REOPEN_AT?: string | null;
 }
 
 export interface ProjectDeployModel {

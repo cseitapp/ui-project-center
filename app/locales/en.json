@@ -436,7 +436,9 @@
     "LOCKED_PASSCODE": "Passcode locked",
     "UNLOCKED_USER": "User unlocked",
     "LOCKED_USER": "User locked",
-    "REVOKE_SESSION": "Sessions ended"
+    "REVOKE_SESSION": "Sessions ended",
+    "CLOSE_SYSTEM": "System closed",
+    "OPEN_SYSTEM": "System reopened"
   },
   "passcodeTitle": "Passcodes",
   "passcodeCount": "{n} passcode | {n} passcodes",
@@ -742,5 +744,25 @@
   "changeStatus": "Change status",
   "confirmChangeStatus": "Change {name} to \"{status}\"?",
   "statusChanged": "Status changed to \"{status}\"",
-  "deleteSystemHelp": "Deletes the system with its deployments, units and managers. Possible only once its roles and menus are gone. This can't be undone."
+  "deleteSystemHelp": "Deletes the system with its deployments, units and managers. Possible only once its roles and menus are gone. This can't be undone.",
+  "closeSystem": "Close system",
+  "closeSystemTitle": "Close {name}?",
+  "editCloseNotice": "Edit closing notice",
+  "closeReason": "Reason for closing",
+  "closeReasonHint": "People see this when they try to log in.",
+  "reopenAt": "Expected back (optional)",
+  "reopenAtHint": "Shown with the reason. The system does not reopen by itself.",
+  "reopenAtPast": "Pick a time later than now",
+  "closeEndsSessions": "Everyone logged in is signed out, except people with the ADMIN or DEV role of this system.",
+  "closeEndsSessionsN": "About {n} active session will end. People with the ADMIN or DEV role of this system stay signed in. | About {n} active sessions will end. People with the ADMIN or DEV role of this system stay signed in.",
+  "systemClosedN": "System closed. {n} session ended. | System closed. {n} sessions ended.",
+  "closeNoticeSaved": "Closing notice saved",
+  "systemIsClosed": "This system is closed",
+  "expectedBackAt": "Expected back {at}",
+  "closedWhoCanLogin": "Only people with the ADMIN or DEV role of this system can log in.",
+  "reopenSystem": "Reopen system",
+  "confirmReopenSystem": "Reopen {name}? Everyone can log in again.",
+  "systemReopened": "System reopened",
+  "closedTag": "Closed",
+  "reasonSystemClosed": "System closed"
 }

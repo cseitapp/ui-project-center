@@ -57,6 +57,17 @@
         <p class="detail-print-note">{{ printNote }}</p>
       </div>
       <div class="detail-head__actions">
+        <v-btn
+          v-if="canClose && !closed"
+          variant="outlined"
+          rounded="lg"
+          height="40"
+          class="text-none detail-head__open no-print"
+          @click="closeDialog.show(item, stats?.ACTIVE_SESSIONS ?? null)"
+        >
+          <Icon name="material-symbols:lock-outline-rounded" size="1.1rem" class="mr-1" />
+          {{ $t("closeSystem") }}
+        </v-btn>
         <v-btn variant="outlined" rounded="lg" height="40" class="text-none detail-head__open" @click="onPrint">
           <Icon name="material-symbols:print-outline-rounded" size="1.1rem" class="mr-1" />
           {{ $t("print") }}
@@ -88,6 +99,29 @@
         </v-btn>
       </div>
     </header>
+
+    <!-- While closed, login answers with this reason (ADMIN and DEV of the system still get in) -->
+    <section v-if="closed" class="closed-band" role="status" :aria-label="$t('systemIsClosed')">
+      <Icon name="material-symbols:lock-outline-rounded" size="1.4rem" class="closed-band__icon" />
+      <div class="closed-band__text">
+        <p class="closed-band__title">
+          {{ $t("systemIsClosed") }}
+          <span class="closed-band__meta">{{ closedMeta }}</span>
+        </p>
+        <p class="closed-band__reason">{{ item.CLOSE_REASON }}</p>
+        <p v-if="item.REOPEN_AT" class="closed-band__meta">{{ $t("expectedBackAt", { at: item.REOPEN_AT }) }}</p>
+        <p class="closed-band__meta">{{ $t("closedWhoCanLogin") }}</p>
+      </div>
+      <div v-if="canClose" class="closed-band__actions no-print">
+        <v-btn variant="text" rounded="lg" class="text-none" @click="closeDialog.show(item, null)">
+          {{ $t("editCloseNotice") }}
+        </v-btn>
+        <v-btn variant="outlined" rounded="lg" class="text-none closed-band__open" @click="onReopen">
+          <Icon name="material-symbols:lock-open-outline-rounded" size="1.1rem" class="mr-1" />
+          {{ $t("reopenSystem") }}
+        </v-btn>
+      </div>
+    </section>
 
     <div class="detail-body">
       <nav ref="tocEl" class="detail-toc" :aria-label="$t('onThisPage')">
@@ -216,6 +250,7 @@
       </div>
     </div>
     <project-delete-dialog ref="deleteDialog" @deleted="navigateTo('/project')" />
+    <project-close-dialog ref="closeDialog" @saved="reloadItem" />
   </div>
 </template>
 
@@ -246,6 +281,41 @@ const canSetup = computed(
 // Project Center cannot delete itself; the database also refuses while roles or menus remain
 const canDelete = computed(() => canEdit.value && item.value?.PRO_ID != nuxtApp.$env.projectID);
 const deleteDialog = ref();
+const closeDialog = ref();
+// Closing ends the system's sessions; Project Center itself stays open (the API refuses it too)
+const canClose = computed(() => canEdit.value && item.value?.PRO_ID != nuxtApp.$env.projectID);
+const closed = computed(() => isClosed(item.value));
+const closedMeta = computed(() =>
+  [item.value?.CLOSED_AT, item.value?.CLOSED_BY].filter(Boolean).join(" · ")
+);
+// After closing or reopening: the closed fields and the session count changed
+const reloadItem = async () => {
+  await projectStore.acGetProjectList({ status: "", type: "" });
+  item.value = projectStore.getProjectList.find((el) => el.PRO_ID == route.params.id) ?? item.value;
+  loadStats();
+};
+const onReopen = () => {
+  const p = item.value;
+  if (!p) return;
+  nuxtApp
+    .$openAlert("Q", t("confirmReopenSystem", { name: primaryName.value }))
+    .then(async () => {
+      nuxtApp.$openLoading();
+      const result: ResponseModel = await projectService.close({
+        project_id: p.PRO_ID,
+        close: "N",
+        user: loginStore.loginUser?.USER_NAME,
+      });
+      nuxtApp.$closeLoading();
+      if (result.ERROR_CODE != "00") {
+        nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC);
+        return;
+      }
+      await reloadItem();
+      nuxtApp.$openAlert("S", t("systemReopened"));
+    })
+    .catch(() => {});
+};
 // This system's row from /project/stats (admin/dev); null when not loaded
 const stats = ref<ProjectStatsModel | null>(null);
 const loadStats = async () => {
@@ -549,6 +619,64 @@ onBeforeUnmount(() => {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+.closed-band {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid rgb(var(--v-theme-warning), 0.5);
+  border-radius: 10px;
+  background: rgb(var(--v-theme-warning), 0.08);
+}
+.closed-band__icon {
+  flex: none;
+  margin-top: 1px;
+  color: rgb(var(--v-theme-warning));
+}
+.closed-band__text {
+  flex: 1;
+  min-width: 0;
+}
+.closed-band__title {
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+.closed-band__reason {
+  margin: 4px 0 6px;
+  max-width: 75ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-text-strong);
+}
+.closed-band__meta {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-subtle);
+}
+.closed-band__title .closed-band__meta {
+  margin-left: 8px;
+}
+.closed-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.closed-band__open {
+  border-color: var(--color-line-strong);
+  color: var(--color-text-strong);
+  background: var(--color-surface);
+}
+@media (max-width: 599px) {
+  .closed-band {
+    flex-wrap: wrap;
+  }
+  .closed-band__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 .danger {
   display: flex;

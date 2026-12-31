@@ -436,7 +436,9 @@
     "LOCKED_PASSCODE": "ລັອກ passcode",
     "UNLOCKED_USER": "ປົດລັອກຜູ້ໃຊ້",
     "LOCKED_USER": "ລັອກຜູ້ໃຊ້",
-    "REVOKE_SESSION": "ປິດ session"
+    "REVOKE_SESSION": "ປິດ session",
+    "CLOSE_SYSTEM": "ປິດລະບົບ",
+    "OPEN_SYSTEM": "ເປີດລະບົບຄືນ"
   },
   "passcodeTitle": "Passcode",
   "passcodeCount": "{n} ລາຍການ",
@@ -742,5 +744,25 @@
   "changeStatus": "ປ່ຽນສະຖານະ",
   "confirmChangeStatus": "ປ່ຽນ {name} ເປັນ \"{status}\" ບໍ?",
   "statusChanged": "ປ່ຽນສະຖານະເປັນ \"{status}\" ແລ້ວ",
-  "deleteSystemHelp": "ລົບລະບົບພ້ອມຂໍ້ມູນ deploy, ພາກສ່ວນ ແລະ ຜູ້ຮັບຜິດຊອບ. ລົບໄດ້ເມື່ອບໍ່ມີສິດ ແລະ ເມນູເຫຼືອແລ້ວເທົ່ານັ້ນ. ລົບແລ້ວກູ້ຄືນບໍ່ໄດ້."
+  "deleteSystemHelp": "ລົບລະບົບພ້ອມຂໍ້ມູນ deploy, ພາກສ່ວນ ແລະ ຜູ້ຮັບຜິດຊອບ. ລົບໄດ້ເມື່ອບໍ່ມີສິດ ແລະ ເມນູເຫຼືອແລ້ວເທົ່ານັ້ນ. ລົບແລ້ວກູ້ຄືນບໍ່ໄດ້.",
+  "closeSystem": "ປິດລະບົບ",
+  "closeSystemTitle": "ປິດ {name} ບໍ?",
+  "editCloseNotice": "ແກ້ໄຂແຈ້ງການປິດລະບົບ",
+  "closeReason": "ເຫດຜົນທີ່ປິດ",
+  "closeReasonHint": "ຜູ້ໃຊ້ຈະເຫັນຂໍ້ຄວາມນີ້ ເວລາ login.",
+  "reopenAt": "ຄາດວ່າຈະເປີດ (ບໍ່ບັງຄັບ)",
+  "reopenAtHint": "ສະແດງພ້ອມເຫດຜົນ. ລະບົບບໍ່ເປີດຄືນເອງ.",
+  "reopenAtPast": "ເລືອກເວລາທີ່ຫຼັງຈາກຕອນນີ້",
+  "closeEndsSessions": "ທຸກຄົນທີ່ເຂົ້າລະບົບຢູ່ຈະຖືກອອກຈາກລະບົບ ຍົກເວັ້ນຜູ້ມີສິດ ADMIN ຫຼື DEV ຂອງລະບົບນີ້.",
+  "closeEndsSessionsN": "ປະມານ {n} session ທີ່ໃຊ້ຢູ່ຈະຖືກຢຸດ. ຜູ້ມີສິດ ADMIN ຫຼື DEV ຂອງລະບົບນີ້ຍັງໃຊ້ຕໍ່ໄດ້. | ປະມານ {n} session ທີ່ໃຊ້ຢູ່ຈະຖືກຢຸດ. ຜູ້ມີສິດ ADMIN ຫຼື DEV ຂອງລະບົບນີ້ຍັງໃຊ້ຕໍ່ໄດ້.",
+  "systemClosedN": "ປິດລະບົບແລ້ວ. ຢຸດ {n} session. | ປິດລະບົບແລ້ວ. ຢຸດ {n} session.",
+  "closeNoticeSaved": "ບັນທຶກແຈ້ງການປິດລະບົບແລ້ວ",
+  "systemIsClosed": "ລະບົບນີ້ປິດຢູ່",
+  "expectedBackAt": "ຄາດວ່າຈະເປີດ {at}",
+  "closedWhoCanLogin": "ມີແຕ່ຜູ້ມີສິດ ADMIN ຫຼື DEV ຂອງລະບົບນີ້ທີ່ login ໄດ້.",
+  "reopenSystem": "ເປີດລະບົບຄືນ",
+  "confirmReopenSystem": "ເປີດ {name} ຄືນບໍ? ທຸກຄົນຈະ login ໄດ້ອີກ.",
+  "systemReopened": "ເປີດລະບົບຄືນແລ້ວ",
+  "closedTag": "ປິດຢູ່",
+  "reasonSystemClosed": "ປິດລະບົບ"
 }

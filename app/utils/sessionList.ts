@@ -12,16 +12,19 @@ const REASONS: Record<string, string> = {
   "USER NOT FOUND": "reasonUserNotFound",
   "REFRESH TOKEN REUSE": "reasonTokenReuse",
 };
-const ADMIN_PREFIX = "ADMIN REVOKE:";
+// Reasons that carry the text someone typed after a prefix
+const PREFIXES: [string, string][] = [
+  ["ADMIN REVOKE:", "reasonAdmin"],
+  ["SYSTEM CLOSED:", "reasonSystemClosed"],
+];
 
 // { key, note }: key is a locale key (or null when the reason is unknown), note is the
 // text an admin typed, or the reason itself when there is no key for it
 export const sessionReason = (reason: string | null | undefined) => {
   const r = (reason ?? "").trim();
   if (!r) return { key: null, note: "" };
-  if (r.toUpperCase().startsWith(ADMIN_PREFIX)) {
-    return { key: "reasonAdmin", note: r.slice(ADMIN_PREFIX.length).trim() };
-  }
+  const prefix = PREFIXES.find(([p]) => r.toUpperCase().startsWith(p));
+  if (prefix) return { key: prefix[1], note: r.slice(prefix[0].length).trim() };
   const key = REASONS[r.toUpperCase()];
   return key ? { key, note: "" } : { key: null, note: r };
 };
