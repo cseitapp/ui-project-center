@@ -20,7 +20,17 @@
       </div>
     </header>
 
-    <v-card class="pc-table" rounded="lg" elevation="0">
+    <v-tabs v-model="tab" color="primary" density="comfortable" class="pc-tabs">
+      <v-tab value="list" class="text-none">
+        {{ $t("passcodeTitle") }}
+        <span class="pc-tabs__count">{{ dataList.length }}</span>
+      </v-tab>
+      <v-tab value="log" class="text-none">{{ $t("history") }}</v-tab>
+    </v-tabs>
+
+    <div role="tabpanel" :aria-label="tab == 'log' ? $t('history') : $t('passcodeTitle')">
+    <base-action-log v-if="tab == 'log'" v-model:user="logUser" :people="people" :loader="loadLog" />
+    <v-card v-else class="pc-table" rounded="lg" elevation="0">
       <div class="pc-table__toolbar">
         <v-text-field
           v-model="txtSearch"
@@ -83,7 +93,7 @@
               </div>
             </td>
             <td class="text-end pc-row-mobile__action">
-              <passcode-row-actions :item="item" :can-delete="canDelete" @reset="dialog.openReset(item)" @change="dialog.openChange(item)" @lock="onLock(item)" @toggle="onToggle(item)" @delete="onDelete(item)" />
+              <passcode-row-actions :item="item" :can-delete="canDelete" @reset="dialog.openReset(item)" @change="dialog.openChange(item)" @history="openHistory(item)" @lock="onLock(item)" @toggle="onToggle(item)" @delete="onDelete(item)" />
             </td>
           </tr>
         </template>
@@ -132,7 +142,7 @@
               <Icon name="material-symbols:lock-open-right-outline-rounded" size="1rem" class="mr-1" />
               {{ $t("unlock") }}
             </v-btn>
-            <passcode-row-actions :item="item" :can-delete="canDelete" @reset="dialog.openReset(item)" @change="dialog.openChange(item)" @lock="onLock(item)" @toggle="onToggle(item)" @delete="onDelete(item)" />
+            <passcode-row-actions :item="item" :can-delete="canDelete" @reset="dialog.openReset(item)" @change="dialog.openChange(item)" @history="openHistory(item)" @lock="onLock(item)" @toggle="onToggle(item)" @delete="onDelete(item)" />
           </div>
         </template>
 
@@ -151,6 +161,7 @@
         </template>
       </v-data-table>
     </v-card>
+    </div>
   </div>
 
   <passcode-form-dialog ref="dialog" :existing="dataList" @saved="onLoad" />
@@ -166,6 +177,7 @@ definePageMeta({
 });
 
 const nuxtApp: any = useNuxtApp();
+const route: any = useRoute();
 const { t, locale } = useI18n();
 const { smAndDown: mobile } = useDisplay();
 
@@ -246,6 +258,27 @@ const clearFilters = () => {
   txtSearch.value = "";
   filterType.value = filterState.value = filterBranch.value = filterSection.value = null;
 };
+
+// Tabs kept in the URL: ?tab=log&user=
+const tab = ref<string>(route.query.tab == "log" ? "log" : "list");
+const logUser = ref<string | null>(route.query.user ? String(route.query.user).toUpperCase() : null);
+watch([tab, logUser], ([t, u]) => {
+  const { tab: _tab, user: _user, ...query } = route.query;
+  navigateTo({ query: t == "log" ? { ...query, tab: "log", ...(u ? { user: u } : {}) } : query }, { replace: true });
+});
+const openHistory = (p: PasscodeInfoModel) => {
+  logUser.value = String(p.USER_NAME).toUpperCase();
+  tab.value = "log";
+};
+// One entry per person, for names and the user filter of the log
+const people = computed(() => {
+  const seen = new Map<string, PasscodeInfoModel>();
+  for (const p of dataList.value) if (!seen.has(String(p.USER_NAME).toUpperCase())) seen.set(String(p.USER_NAME).toUpperCase(), p);
+  return [...seen.values()];
+});
+// The server keeps people other than ADMIN / DEV to their own branch
+const loadLog = (q: { user_name: string; days: number }) =>
+  passcodeStore.acGetPasscodeLog({ ...q, branch_code: canDelete.value ? "" : loginStore.loginUser?.BR_CODE });
 
 const headers = computed<any[]>(() =>
   mobile.value
@@ -369,6 +402,21 @@ const onDelete = (p: PasscodeInfoModel) =>
 .pc-neutral {
   border-color: var(--color-line-strong);
   color: var(--color-text-strong);
+}
+
+.pc-tabs {
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+.pc-tabs__count {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface-page);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
 }
 
 .pc-table {

@@ -33,5 +33,8 @@ export const usePasscodeStore = defineStore("passcode", {
     acUnlockPasscode(body: Object) {
       return passcodeService.unlock(body);
     },
+    async acGetPasscodeLog(body: Object | null): Promise<UserActionLogModel[]> {
+      return dataOf(await passcodeService.log(body));
+    },
   },
 });

@@ -56,12 +56,7 @@
     </v-tabs>
 
     <div role="tabpanel" :aria-label="tab == 'log' ? $t('history') : $t('usersColumn')">
-    <project-action-log
-      v-if="tab == 'log' && item"
-      v-model:user="logUser"
-      :project-id="item.PRO_ID"
-      :people="dataList"
-    />
+    <base-action-log v-if="tab == 'log' && item" v-model:user="logUser" :people="dataList" :loader="loadLog" />
     <v-card v-else class="users-table" rounded="lg" elevation="0">
       <div class="users-table__toolbar">
         <v-text-field
@@ -376,6 +371,10 @@ watch([tab, logUser], ([t, u]) => {
   const { tab: _tab, user: _user, ...query } = route.query;
   navigateTo({ query: t == "log" ? { ...query, tab: "log", ...(u ? { user: u } : {}) } : query }, { replace: true });
 });
+const loadLog = async (q: { user_name: string; days: number }) => {
+  await userStore.acGetActionLog({ project_id: item.value?.PRO_ID, ...q });
+  return userStore.actionLogList;
+};
 const openHistory = (u: UserRoleModel) => {
   logUser.value = String(u.USER_NAME).toUpperCase();
   tab.value = "log";

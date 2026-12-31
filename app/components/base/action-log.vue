@@ -1,5 +1,5 @@
 <template>
-  <!-- Action log of one system: device resets here and account actions of its people (ADMIN / DEV) -->
+  <!-- Action log table. The page says where rows come from (loader) and who its people are, for names and the user filter. -->
   <v-card class="log-card" rounded="lg" elevation="0">
     <div class="log-card__toolbar">
       <v-autocomplete
@@ -128,25 +128,30 @@
 import { useI18n } from "vue-i18n";
 import { useDisplay } from "vuetify";
 
-const props = defineProps<{ projectId: string; user: string | null; people: UserRoleModel[] }>();
+type Person = { USER_NAME: string; FULL_NAME_LA?: string | null; FULL_NAME_EN?: string | null };
+const props = defineProps<{
+  user: string | null;
+  people: Person[];
+  loader: (query: { user_name: string; days: number }) => Promise<UserActionLogModel[]>;
+}>();
 const emit = defineEmits<{ "update:user": [string | null] }>();
 
 const { t, te, locale } = useI18n();
 const { smAndDown: mobile } = useDisplay();
-const userStore = useUserStore();
 
 const DAYS = [7, 30, 90];
 const days = ref(30);
 const filterType = ref<string | null>(null);
 const page = ref(1);
 const loading = ref(false);
+const rows = ref<UserActionLogModel[]>([]);
 
 const en = computed(() => locale.value == "en");
 const failed = (r: UserActionLogModel) => r.ACTION_STATUS == "F";
 
 // Names of the people of this system come from the users list; others from the log itself
 const peopleByName = computed(() => {
-  const map = new Map<string, UserRoleModel>();
+  const map = new Map<string, Person>();
   for (const u of props.people) map.set(String(u.USER_NAME).toUpperCase(), u);
   return map;
 });
@@ -175,10 +180,10 @@ const userItems = computed(() => {
   return [...seen].map(([value, title]) => ({ value, title }));
 });
 const typeItems = computed(() =>
-  [...new Set(userStore.actionLogList.map((r) => r.ACTION_TYPE))].map((v) => ({ value: v, title: typeName(v) }))
+  [...new Set(rows.value.map((r) => r.ACTION_TYPE))].map((v) => ({ value: v, title: typeName(v) }))
 );
 const shown = computed(() =>
-  userStore.actionLogList.filter((r) => !filterType.value || r.ACTION_TYPE == filterType.value)
+  rows.value.filter((r) => !filterType.value || r.ACTION_TYPE == filterType.value)
 );
 
 const headers = computed<any[]>(() =>
@@ -196,12 +201,12 @@ const headers = computed<any[]>(() =>
 
 const load = async () => {
   loading.value = true;
-  await userStore.acGetActionLog({ project_id: props.projectId, user_name: props.user ?? "", days: days.value });
+  rows.value = await props.loader({ user_name: props.user ?? "", days: days.value });
   loading.value = false;
   page.value = 1;
   if (filterType.value && !typeItems.value.some((o) => o.value == filterType.value)) filterType.value = null;
 };
-watch(() => [props.projectId, props.user, days.value], load, { immediate: true });
+watch(() => [props.loader, props.user, days.value], load, { immediate: true });
 watch(filterType, () => (page.value = 1));
 
 defineExpose({ load });

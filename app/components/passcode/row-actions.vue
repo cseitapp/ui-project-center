@@ -15,6 +15,10 @@
         <template #prepend><Icon name="material-symbols:password-rounded" class="mr-3" /></template>
         <v-list-item-title>{{ $t("changePasscode") }}</v-list-item-title>
       </v-list-item>
+      <v-list-item @click="emit('history')">
+        <template #prepend><Icon name="material-symbols:history-rounded" class="mr-3" /></template>
+        <v-list-item-title>{{ $t("viewHistory") }}</v-list-item-title>
+      </v-list-item>
       <v-list-item v-if="!locked" @click="emit('lock')">
         <template #prepend><Icon name="material-symbols:lock-outline" class="mr-3" /></template>
         <v-list-item-title>{{ $t("lockPasscode") }}</v-list-item-title>
@@ -38,7 +42,7 @@
 
 <script setup lang="ts">
 const props = defineProps<{ item: PasscodeInfoModel; canDelete: boolean }>();
-const emit = defineEmits<{ reset: []; change: []; lock: []; toggle: []; delete: [] }>();
+const emit = defineEmits<{ reset: []; change: []; history: []; lock: []; toggle: []; delete: [] }>();
 const locked = computed(() => props.item.IS_LOCKED == 1);
 const active = computed(() => props.item.PASSCODE_STATUS == "A");
 </script>
