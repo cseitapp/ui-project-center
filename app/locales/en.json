@@ -482,5 +482,17 @@
   "confirmTurnOffGroup": "Turn off the group {name}?",
   "confirmTurnOnGroup": "Turn on the group {name}?",
   "confirmDeleteGroup": "Delete the group {name}? This can't be undone.",
-  "groupSystemCount": "{n} system | {n} systems"
+  "groupSystemCount": "{n} system | {n} systems",
+  "lockResetCounts": "Locked {locks} · reset {resets}",
+  "lockUser": "Lock user",
+  "turnOffUser": "Turn off account",
+  "turnOnUser": "Turn on account",
+  "resetAllDevices": "Reset devices on every system",
+  "passwordSameAsOld": "The new password must differ from the old one",
+  "confirmUnlockUser": "Unlock the account of {name}?",
+  "confirmLockUser": "Lock the account of {name}? They can't log in until it is unlocked.",
+  "confirmTurnOffUser": "Turn off the account of {name}?",
+  "confirmTurnOnUser": "Turn on the account of {name}?",
+  "confirmResetDefaultPassword": "Reset the password of {name} to {password}? Anyone who knows it can log in: tell them to change it right away.",
+  "confirmResetAllDevices": "Reset the devices of {name} on every system? They will have to log in again on every device."
 }

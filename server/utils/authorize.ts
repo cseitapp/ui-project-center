@@ -2,6 +2,7 @@ import { createError, type H3Event } from "h3";
 import config from "./config";
 import fetchData from "./fetchData";
 import { projectCenterHeaders } from "./projectCenter";
+import { DEFAULT_PASSWORD } from "../../shared/utils/password";
 
 // Who may call what through the UI server. Anything not listed is refused.
 // The API checks the changes again (api/middlewares/permission.js): change both together.
@@ -27,7 +28,6 @@ const ADMIN = ["ADMIN"];
 const ADMIN_DEV = ["ADMIN", "DEV"];
 const USER_PAGE = "/manage/user";
 const PASSCODE_PAGE = "/manage/passcode";
-const DEFAULT_PASSWORD = "123456";
 
 const RULES: Record<string, Rule> = {
   "GET /api/user": {},
@@ -53,6 +53,7 @@ const RULES: Record<string, Rule> = {
   "GET /api/files": { files: true },
   "GET /api/role/detail": { roles: ADMIN_DEV },
   "GET /api/user/login": { menu: USER_PAGE, branch: true },
+  "GET /api/user/account/log": { menu: USER_PAGE, branch: true },
   "GET /api/user/action/log": { roles: ADMIN_DEV },
   "GET /api/passcode/list": { menu: PASSCODE_PAGE, branch: true },
   "GET /api/passcode/log": { menu: PASSCODE_PAGE, branch: true },

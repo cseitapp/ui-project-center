@@ -482,5 +482,17 @@
   "confirmTurnOffGroup": "ປິດໃຊ້ກຸ່ມ {name} ບໍ?",
   "confirmTurnOnGroup": "ເປີດໃຊ້ກຸ່ມ {name} ບໍ?",
   "confirmDeleteGroup": "ລຶບກຸ່ມ {name} ບໍ? ບໍ່ສາມາດກູ້ຄືນໄດ້.",
-  "groupSystemCount": "{n} ລະບົບ"
+  "groupSystemCount": "{n} ລະບົບ",
+  "lockResetCounts": "ລັອກ {locks} · reset {resets}",
+  "lockUser": "ລັອກຜູ້ໃຊ້",
+  "turnOffUser": "ປິດໃຊ້ບັນຊີ",
+  "turnOnUser": "ເປີດໃຊ້ບັນຊີ",
+  "resetAllDevices": "Reset ອຸປະກອນທຸກລະບົບ",
+  "passwordSameAsOld": "ລະຫັດຜ່ານໃໝ່ຕ້ອງບໍ່ຄືກັບລະຫັດເກົ່າ",
+  "confirmUnlockUser": "ປົດລັອກບັນຊີຂອງ {name} ບໍ?",
+  "confirmLockUser": "ລັອກບັນຊີຂອງ {name} ບໍ? ເຂົາຈະເຂົ້າລະບົບບໍ່ໄດ້ຈົນກວ່າຈະປົດລັອກ.",
+  "confirmTurnOffUser": "ປິດໃຊ້ບັນຊີຂອງ {name} ບໍ?",
+  "confirmTurnOnUser": "ເປີດໃຊ້ບັນຊີຂອງ {name} ບໍ?",
+  "confirmResetDefaultPassword": "Reset ລະຫັດຜ່ານຂອງ {name} ເປັນ {password} ບໍ? ໃຜຮູ້ລະຫັດນີ້ກໍເຂົ້າບັນຊີໄດ້: ບອກເຈົ້າຂອງໃຫ້ປ່ຽນລະຫັດທັນທີ.",
+  "confirmResetAllDevices": "Reset ອຸປະກອນຂອງ {name} ໃນທຸກລະບົບບໍ? ເຂົາຕ້ອງເຂົ້າລະບົບໃໝ່ໃນທຸກເຄື່ອງ."
 }

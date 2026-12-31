@@ -27,6 +27,9 @@ export const useUserStore = defineStore("user", {
     acResetDeviceCode(body: Object | null) {
       return userService.resetDevice(body);
     },
+    async acGetAccountLog(body: Object | null): Promise<UserActionLogModel[]> {
+      return dataOf(await userService.accountLog(body));
+    },
     async acGetActionLog(body: Object | null) {
       const result = await userService.actionLog(body);
       this.actionLogList = dataOf(result);
