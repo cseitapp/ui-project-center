@@ -28,14 +28,27 @@
           <Icon name="material-symbols:menu-rounded" size="1.2rem" class="mr-1" />
           {{ $t("menuSettings") }}
         </v-btn>
-        <v-btn color="primary" variant="flat" rounded="lg" height="40" class="text-none" @click="openNew">
+        <v-btn v-if="tab == 'roles'" color="primary" variant="flat" rounded="lg" height="40" class="text-none" @click="openNew">
           <Icon name="material-symbols:add-rounded" size="1.25rem" class="roles-head__btn-icon mr-1" />
           {{ $t("addRole") }}
         </v-btn>
       </div>
     </header>
 
-    <v-card class="roles-table" rounded="lg" elevation="0">
+    <v-tabs v-model="tab" color="primary" density="comfortable" class="roles-tabs" :grow="phone">
+      <v-tab value="roles" class="text-none">
+        {{ $t("rolesTab") }}
+        <span class="roles-tabs__count">{{ dataList.length }}</span>
+      </v-tab>
+      <v-tab value="matrix" class="text-none">
+        {{ $t("roleMatrix") }}
+        <span v-if="matrix?.changeCount" class="roles-tabs__count roles-tabs__count--changed">{{ matrix.changeCount }}</span>
+      </v-tab>
+    </v-tabs>
+
+    <project-role-matrix v-show="tab == 'matrix'" ref="matrix" :roles="ordered" @saved="onLoad" />
+
+    <v-card v-show="tab == 'roles'" class="roles-table" rounded="lg" elevation="0">
       <div class="roles-table__toolbar">
         <v-text-field
           v-model="txtSearch"
@@ -53,6 +66,14 @@
             <Icon name="material-symbols:search-rounded" size="1.25rem" class="roles-muted" />
           </template>
         </v-text-field>
+        <p class="roles-table__order-note" aria-live="polite">
+          <template v-if="orderState == 'saving'">{{ $t("savingOrder") }}</template>
+          <template v-else-if="orderState == 'saved'">
+            <Icon name="material-symbols:check-rounded" size="1rem" class="roles-ok" />
+            {{ $t("orderSaved") }}
+          </template>
+          <template v-else-if="!mobile && !canReorder && dataList.length > 1">{{ $t("reorderRolesNeedsOrder") }}</template>
+        </p>
       </div>
 
       <v-data-table
@@ -60,7 +81,8 @@
         :headers="headers"
         :items="filteredList"
         :items-per-page="-1"
-        :sort-by="[{ key: 'ROLE_ORDER', order: 'asc' }]"
+        v-model:sort-by="sortBy"
+        :row-props="rowProps"
         :hide-default-header="mobile"
         item-value="ROLE_ID"
         density="comfortable"
@@ -96,16 +118,33 @@
             </td>
             <td class="text-end role-row-mobile__action">
               <project-role-row-actions
-                :block-reason="blockReason(item)"
+                v-bind="rowActionProps(item)"
                 @edit="roleDialog.openEdit(item, userCount(item))"
                 @delete="onDeleteItem(item)"
+                @copy="copyDialog.show(item)"
+                @move="moveDialog.show(item)"
+                @set-default="onSetDefault(item)"
+                @up="moveBy(item, -1)"
+                @down="moveBy(item, 1)"
               />
             </td>
           </tr>
         </template>
 
         <template #item.ROLE_ORDER="{ item }: any">
-          <span class="role-order">{{ item.ROLE_ORDER }}</span>
+          <span class="role-order">
+            <span
+              v-if="canReorder"
+              class="role-handle"
+              :title="$t('dragToReorder', { name: nameOf(item) })"
+              aria-hidden="true"
+              @pointerdown="drag.armed = String(item.ROLE_ID)"
+              @pointerup="drag.armed = ''"
+            >
+              <Icon name="material-symbols:drag-indicator" size="1.1rem" />
+            </span>
+            {{ item.ROLE_ORDER }}
+          </span>
         </template>
 
         <template #item.ROLE_NAME_LA="{ item }: any">
@@ -153,9 +192,14 @@
 
         <template #item.ACTION="{ item }: any">
           <project-role-row-actions
-            :block-reason="blockReason(item)"
+            v-bind="rowActionProps(item)"
             @edit="roleDialog.openEdit(item, userCount(item))"
             @delete="onDeleteItem(item)"
+            @copy="copyDialog.show(item)"
+            @move="moveDialog.show(item)"
+            @set-default="onSetDefault(item)"
+            @up="moveBy(item, -1)"
+            @down="moveBy(item, 1)"
           />
         </template>
 
@@ -181,6 +225,8 @@
       :default-role="defaultRole"
       @saved="onLoad"
     />
+    <project-role-copy-dialog v-if="item" ref="copyDialog" :project-id="item.PRO_ID" :roles="dataList" @saved="onLoad" />
+    <project-role-move-users-dialog ref="moveDialog" :roles="ordered" :users="users" @saved="onLoad" />
   </div>
 </template>
 
@@ -197,7 +243,7 @@ definePageMeta({
 const nuxtApp: any = useNuxtApp();
 const route: any = useRoute();
 const { t, locale } = useI18n();
-const { smAndDown: mobile } = useDisplay();
+const { smAndDown: mobile, xs: phone } = useDisplay();
 
 const projectStore = useProjectStore();
 const roleStore = useRoleStore();
@@ -208,6 +254,13 @@ const dataList = ref<RoleModel[]>([]);
 const users = ref<UserRoleModel[]>([]);
 const txtSearch = ref("");
 const roleDialog = ref();
+const copyDialog = ref();
+const moveDialog = ref();
+const matrix = ref();
+
+// The open tab lives in the URL (?tab=matrix) so other pages can link to it
+const tab = ref<string>(route.query.tab == "matrix" ? "matrix" : "roles");
+watch(tab, () => navigateTo({ query: { ...route.query, tab: tab.value == "roles" ? undefined : tab.value } }, { replace: true }));
 
 const en = computed(() => locale.value == "en");
 const systemName = computed(() =>
@@ -245,6 +298,17 @@ const blockReason = (r: RoleModel) => {
   return n > 0 ? t("roleHasUsers", { n }, n) : "";
 };
 
+// Roles by their order number: the order that drag, move up/down and the matrix use
+const ordered = computed(() => [...dataList.value].sort((a, b) => (Number(a.ROLE_ORDER) || 0) - (Number(b.ROLE_ORDER) || 0)));
+const indexOf = (r: RoleModel) => ordered.value.findIndex((x) => x.ROLE_ID == r.ROLE_ID);
+const rowActionProps = (r: RoleModel) => ({
+  blockReason: blockReason(r),
+  isDefault: isDefault(r),
+  users: userCount(r),
+  canUp: indexOf(r) > 0,
+  canDown: indexOf(r) >= 0 && indexOf(r) < ordered.value.length - 1,
+});
+
 const filteredList = computed(() => {
   const q = (txtSearch.value ?? "").trim().toLowerCase();
   if (!q) return dataList.value;
@@ -270,6 +334,97 @@ const headers = computed<any[]>(() =>
         { title: "", key: "ACTION", align: "end", sortable: false, width: 56 },
       ]
 );
+
+// ---- Order: drag a row by its handle (desktop), or move up/down in the row menu ----
+// Dragging works only on the full list sorted by order, where the order on screen is the real one
+const sortBy = ref<any[]>([{ key: "ROLE_ORDER", order: "asc" }]);
+const canReorder = computed(
+  () =>
+    !mobile.value &&
+    !(txtSearch.value ?? "").trim() &&
+    sortBy.value.length == 1 &&
+    sortBy.value[0].key == "ROLE_ORDER" &&
+    sortBy.value[0].order == "asc"
+);
+const drag = reactive({ id: "", over: "", armed: "" });
+const onDragEnd = () => Object.assign(drag, { id: "", over: "", armed: "" });
+const rowProps = ({ item: r }: { item: RoleModel }) => {
+  const id = String(r.ROLE_ID);
+  return {
+    draggable: canReorder.value && drag.armed == id ? "true" : "false",
+    class: { "role-drop": drag.id && drag.over == id && drag.id != id, "role-dragging": drag.id == id },
+    onDragstart: (e: DragEvent) => {
+      if (!canReorder.value || drag.armed != id) return e.preventDefault();
+      drag.id = id;
+      e.dataTransfer?.setData("text/plain", id);
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+    },
+    onDragover: (e: DragEvent) => {
+      if (!drag.id) return;
+      e.preventDefault();
+      drag.over = id;
+    },
+    onDrop: (e: DragEvent) => {
+      if (!drag.id) return;
+      e.preventDefault();
+      const list = [...ordered.value];
+      const from = list.findIndex((x) => String(x.ROLE_ID) == drag.id);
+      const to = list.findIndex((x) => String(x.ROLE_ID) == id);
+      onDragEnd();
+      if (from < 0 || to < 0 || from == to) return;
+      const [moved] = list.splice(from, 1);
+      list.splice(to, 0, moved!);
+      saveOrder(list);
+    },
+    onDragend: onDragEnd,
+  };
+};
+const moveBy = (r: RoleModel, step: number) => {
+  const list = [...ordered.value];
+  const from = indexOf(r);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= list.length) return;
+  [list[from], list[to]] = [list[to]!, list[from]!];
+  saveOrder(list);
+};
+const orderState = ref<"" | "saving" | "saved">("");
+let orderTimer: ReturnType<typeof setTimeout> | undefined;
+// Numbers the list 1..n and saves the roles whose number changed, one by one
+const saveOrder = async (list: RoleModel[]) => {
+  const changed = list.map((r, i) => ({ r, order: i + 1 })).filter((x) => Number(x.r.ROLE_ORDER) != x.order);
+  if (changed.length == 0) return;
+  changed.forEach((x) => (x.r.ROLE_ORDER = x.order)); // shows the new order at once
+  clearTimeout(orderTimer);
+  orderState.value = "saving";
+  for (const x of changed) {
+    const result: ResponseModel = await roleStore.acInsertRole(roleUpdateBody(x.r, { order: x.order }));
+    if (result.ERROR_CODE != "00") {
+      orderState.value = "";
+      nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC).then(onLoad);
+      return;
+    }
+  }
+  orderState.value = "saved";
+  orderTimer = setTimeout(() => (orderState.value = ""), 2500);
+};
+onBeforeUnmount(() => clearTimeout(orderTimer));
+
+// The default role is the one new users get; the server clears the old default
+const onSetDefault = (r: RoleModel) => {
+  const old = defaultRole.value;
+  const text = old
+    ? t("confirmSetDefault", { name: nameOf(r), old: nameOf(old) })
+    : t("confirmSetDefaultFirst", { name: nameOf(r) });
+  nuxtApp
+    .$openAlert("Q", text)
+    .then(async () => {
+      nuxtApp.$openLoading();
+      const result: ResponseModel = await roleStore.acInsertRole(roleUpdateBody(r, { is_default: 1 }));
+      nuxtApp.$closeLoading();
+      nuxtApp.$openAlert(result.ERROR_CODE == "00" ? "S" : "E", result.ERROR_CODE + ": " + result.ERROR_DESC).then(onLoad);
+    })
+    .catch(() => {});
+};
 
 const openNew = () => {
   const next = Math.max(0, ...dataList.value.map((r) => Number(r.ROLE_ORDER) || 0)) + 1;
@@ -297,6 +452,7 @@ const onLoad = async () => {
     roleStore.acGetRoleList({ project_id: id }),
     roleStore.acGetRoleDetailList({ project_id: id, role_id: "" }),
     menuStore.acGetRoleMenuList({ project_id: id, role_id: "" }),
+    menuStore.acGetAllMenuList({ project_id: id }),
   ]);
   dataList.value = roleStore.getRoleList;
   users.value = roleStore.getUserRoleList;
@@ -402,11 +558,71 @@ const onDeleteItem = (r: RoleModel) => {
   overflow: hidden;
 }
 .roles-table__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
   padding: 16px;
   border-bottom: 1px solid var(--color-line);
 }
 .roles-table__search {
-  max-width: 360px;
+  flex: 0 1 360px;
+  min-width: 220px;
+}
+.roles-table__order-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--font-size-small);
+  color: var(--color-text-subtle);
+}
+.roles-ok {
+  color: rgb(var(--v-theme-success));
+}
+
+.roles-tabs {
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+.roles-tabs__count {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface-page);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
+}
+.roles-tabs__count--changed {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary-dark);
+}
+
+/* Drag to reorder */
+.role-handle {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 28px;
+  margin-right: 6px;
+  border-radius: 6px;
+  color: var(--color-line-strong);
+  cursor: grab;
+  touch-action: none;
+  vertical-align: middle;
+}
+.role-handle:hover {
+  color: var(--color-text-subtle);
+  background: var(--color-surface-page);
+}
+.roles-table__grid :deep(tr.role-dragging) td {
+  opacity: 0.45;
+}
+.roles-table__grid :deep(tr.role-drop) td {
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
 }
 
 /* Quiet table: overrides the global .v-table styles in vuetify.css */
@@ -440,6 +656,8 @@ const onDeleteItem = (r: RoleModel) => {
 }
 
 .role-order {
+  display: inline-flex;
+  align-items: center;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-subtle);
 }
@@ -579,7 +797,7 @@ const onDeleteItem = (r: RoleModel) => {
     padding: 12px;
   }
   .roles-table__search {
-    max-width: none;
+    flex: 1 1 100%;
   }
 }
 </style>
