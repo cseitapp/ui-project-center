@@ -1,72 +1,84 @@
 <template>
-  <v-dialog v-model="$isLoading.open" :scrim="true" persistent width="auto">
-    <div>
-      <div>
-        <span class="loader"></span>
-      </div>
-      <span style="color: #1a5cff">Loading...</span>
+  <!-- $openLoading / $closeLoading. Clicks are blocked at once; the card shows only after
+       200ms, so quick calls don't flash. -->
+  <div v-if="$isLoading.open" :class="['fb-loading', { 'fb-loading--shown': shown }]" aria-busy="true">
+    <div v-if="shown" class="fb-loading__card" role="status" aria-live="polite">
+      <span class="fb-loading__spinner" aria-hidden="true" />
+      <span class="fb-loading__text">{{ $t("loadingText") }}</span>
     </div>
-  </v-dialog>
+  </div>
 </template>
 
-<style>
-.loader {
-  width: 48px;
-  height: 48px;
+<script setup lang="ts">
+const nuxtApp: any = useNuxtApp();
+const shown = ref(false);
+let timer: ReturnType<typeof setTimeout> | undefined;
+watch(
+  () => nuxtApp.$isLoading.open,
+  (open) => {
+    clearTimeout(timer);
+    shown.value = false;
+    if (open) timer = setTimeout(() => (shown.value = true), 200);
+  },
+  { immediate: true }
+);
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<style scoped>
+.fb-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  cursor: progress;
+  transition: background-color 0.2s ease;
+}
+.fb-loading--shown {
+  background: rgba(15, 23, 42, 0.24);
+}
+.fb-loading__card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+  animation: fb-fade 0.15s ease-out;
+}
+.fb-loading__spinner {
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  display: inline-block;
-  position: relative;
-  border: 3px solid;
-  border-color: #fff #fff transparent transparent;
-  box-sizing: border-box;
-  animation: rotation 1s linear infinite;
+  border: 3px solid rgba(var(--v-theme-primary), 0.18);
+  border-top-color: rgb(var(--v-theme-primary));
+  animation: fb-spin 0.8s linear infinite;
 }
-
-.loader::after,
-.loader::before {
-  content: "";
-  box-sizing: border-box;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  margin: auto;
-  border: 3px solid;
-  border-color: transparent transparent #1a5cff #1a5cff;
-  /* border-color: transparent transparent #ff3d00 #ff3d00; */
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  box-sizing: border-box;
-  animation: rotationBack 0.5s linear infinite;
-  transform-origin: center center;
+.fb-loading__text {
+  font-weight: 600;
+  color: var(--color-text-strong);
 }
-
-.loader::before {
-  width: 32px;
-  height: 32px;
-  border-color: #eed66f #eed66f transparent transparent;
-  animation: rotation 1.5s linear infinite;
-}
-
-@keyframes rotation {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
+@keyframes fb-spin {
+  to {
     transform: rotate(360deg);
   }
 }
-
-@keyframes rotationBack {
-  0% {
-    transform: rotate(0deg);
+@keyframes fb-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
   }
-
-  100% {
-    transform: rotate(-360deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-loading__spinner {
+    animation-duration: 2.4s;
+  }
+  .fb-loading__card {
+    animation: none;
   }
 }
 </style>

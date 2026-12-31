@@ -4,6 +4,7 @@
       <NuxtPage />
     </v-app>
     <feedback-alert />
+    <feedback-toast />
     <feedback-loading />
   </NuxtLayout>
 </template>
