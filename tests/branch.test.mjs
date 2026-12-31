@@ -50,11 +50,13 @@ test("a bulk action skips who it does not apply to", () => {
     { USER_NAME: "A", HAS_DEVICE: true, IS_LOCK: 1 },
     { USER_NAME: "B", HAS_DEVICE: false, IS_LOCK: 0 },
     { USER_NAME: "C", HAS_DEVICE: true, IS_LOCK: 0 },
+    { USER_NAME: "ME", HAS_DEVICE: true, IS_LOCK: 0, IS_SELF: true },
   ];
   const names = ({ todo, skipped }) => [todo.map((r) => r.USER_NAME), skipped.map((r) => r.USER_NAME)];
-  assert.deepEqual(names(b.bulkPlan(rows, "device")), [["A", "C"], ["B"]]);
-  assert.deepEqual(names(b.bulkPlan(rows, "unlock")), [["A"], ["B", "C"]]);
-  assert.deepEqual(names(b.bulkPlan(rows, "password")), [["A", "B", "C"], []]);
+  // Never one's own device
+  assert.deepEqual(names(b.bulkPlan(rows, "device")), [["A", "C"], ["B", "ME"]]);
+  assert.deepEqual(names(b.bulkPlan(rows, "unlock")), [["A"], ["B", "C", "ME"]]);
+  assert.deepEqual(names(b.bulkPlan(rows, "password")), [["A", "B", "C", "ME"], []]);
 });
 
 test("bulk runs one at a time and goes on after a failure", async () => {

@@ -133,4 +133,6 @@ export interface BranchUserModel {
   LAST_RESET_CODE: string;
   RESETED_COUNT: number;
   IS_LOCK: number;
+  // The caller's own row (assistants only): password and lock, not the device
+  IS_SELF?: boolean;
 }

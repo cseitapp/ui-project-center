@@ -875,12 +875,13 @@
   "bulkNoneCan": "None of the selected people can get this",
   "bulkUnlockConfirm": "Unlock the account of {n} person? | Unlock the accounts of {n} people?",
   "bulkPasswordConfirm": "Reset the password of {n} person to {password}? It works in every system: ask them to change it at once. | Reset the passwords of {n} people to {password}? They all get the same password, in every system: ask them to change it at once.",
-  "bulkSkipNoDevice": "{n} person without a device is skipped. | {n} people without a device are skipped.",
+  "bulkSkipNoDevice": "{n} person without a device, or yourself, is skipped. | {n} people without a device, or yourself, are skipped.",
   "bulkSkipNotLocked": "{n} person who is not locked is skipped. | {n} people who are not locked are skipped.",
   "bulkPartly": "Done for {done}, failed for {failed}: {names}",
   "allBranches": "Every branch",
   "branchName": "Branch",
   "branchHomeTitle": "People of my branch",
   "branchHomeHint": "Reset devices and passwords, and unlock accounts, for the people you look after",
-  "branchHomeLocked": "{n} locked | {n} locked"
+  "branchHomeLocked": "{n} locked | {n} locked",
+  "you": "You"
 }

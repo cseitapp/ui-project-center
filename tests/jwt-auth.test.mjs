@@ -474,12 +474,18 @@ test("a branch manager resets the people the API lists for them in that system",
   for (const body of [
     { project_id: "PR3", user_name: "OTHER" }, // not listed
     { project_id: "PR4", user_name: "U1" }, // not their system
-    { project_id: "PR3", user_name: "CSE153" }, // themselves
+    { project_id: "PR3", user_name: "CSE153" }, // their own device
     { user_name: "U1" }, // no system
   ]) {
     assert.equal((await device(body)).status, 403, JSON.stringify(body));
   }
   assert.equal(sent("/api/login/device/reset").length, 0);
+
+  // An assistant is listed themselves: their own password, never their own device
+  upstream["/api/project/branch/users"] = rows({ PRO_ID: "PR3", USER_NAME: "CSE153", IS_SELF: true });
+  const own = (new_password) => put(cookie, "/api/login/password/reset", { project_id: "PR3", user_name: "CSE153", new_password });
+  assert.equal((await own("123456")).status, 200);
+  assert.equal((await device({ project_id: "PR3", user_name: "CSE153" })).status, 403);
 
   upstream["/api/project/branch/users"] = () => { throw new Error("offline"); };
   assert.equal((await device({ project_id: "PR3", user_name: "U1" })).status, 503);

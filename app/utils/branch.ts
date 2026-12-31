@@ -49,10 +49,11 @@ export const sortPeople = <T extends PersonRow & { IS_LOCK?: number }>(rows: T[]
   );
 
 // Who of the selected people a bulk action applies to, and who is skipped:
-// a device reset needs a device, unlock needs a locked account (UNLOCK_USER_LOGIN flips the lock)
+// a device reset needs a device and is never for oneself, unlock needs a locked account
+// (UNLOCK_USER_LOGIN flips the lock)
 export type BulkKind = "device" | "unlock" | "password";
-export const bulkPlan = <T extends { HAS_DEVICE?: boolean; IS_LOCK?: number }>(selected: T[], kind: BulkKind) => {
-  const can = (u: T) => (kind == "device" ? !!u.HAS_DEVICE : kind == "unlock" ? u.IS_LOCK == 1 : true);
+export const bulkPlan = <T extends { HAS_DEVICE?: boolean; IS_LOCK?: number; IS_SELF?: boolean }>(selected: T[], kind: BulkKind) => {
+  const can = (u: T) => (kind == "device" ? !!u.HAS_DEVICE && !u.IS_SELF : kind == "unlock" ? u.IS_LOCK == 1 : true);
   return { todo: selected.filter(can), skipped: selected.filter((u) => !can(u)) };
 };
 

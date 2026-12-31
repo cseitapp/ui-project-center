@@ -219,7 +219,9 @@ async function checkPasswordReset(event: H3Event, body: Record<string, any>) {
 async function checkBranchManager(event: H3Event, body: Record<string, any>, kind: BranchKind) {
   const name = String(body.user_name ?? "").trim().toUpperCase();
   const project = idKey(body.project_id);
-  if (!name || !project || name === String(event.context.auth.USER_NAME ?? "").toUpperCase()) throw forbidden();
+  // Their own device never; their own password or lock only when the API lists them (assistants)
+  const self = name === String(event.context.auth.USER_NAME ?? "").toUpperCase();
+  if (!name || !project || (self && kind === "any")) throw forbidden();
   if (kind === "password" && body.new_password !== DEFAULT_PASSWORD) throw forbidden();
   const rows = await readRows(event, "/api/project/branch/users", {
     project_id: body.project_id,

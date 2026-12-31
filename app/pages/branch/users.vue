@@ -114,7 +114,10 @@
           />
           <base-avatar :picture="u.PICTURE" size="40" />
           <div class="bu-row__who">
-            <span class="bu-row__name">{{ nameOf(u) }}</span>
+            <span class="bu-row__name">
+              {{ nameOf(u) }}
+              <span v-if="u.IS_SELF" class="bu-you">{{ $t("you") }}</span>
+            </span>
             <span class="bu-row__meta">
               <span class="pc-code">{{ u.USER_NAME }}</span>
               <span v-if="roleOf(u)">· {{ roleOf(u) }}</span>
@@ -154,7 +157,8 @@
                 </v-btn>
               </template>
               <v-list density="compact" rounded="lg">
-                <v-list-item :disabled="!u.HAS_DEVICE" @click="onResetDevice(u)">
+                <!-- Never one's own device -->
+                <v-list-item :disabled="!u.HAS_DEVICE || u.IS_SELF" @click="onResetDevice(u)">
                   <template #prepend>
                     <Icon name="material-symbols:phonelink-erase-rounded" size="1.2rem" class="mr-3" />
                   </template>
@@ -524,6 +528,20 @@ const onUnlock = (u: BranchUserModel) =>
 .bu-row__last {
   min-width: 140px;
   text-align: end;
+}
+.bu-you {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface-page);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  vertical-align: middle;
 }
 .bu-locked {
   display: inline-flex;
