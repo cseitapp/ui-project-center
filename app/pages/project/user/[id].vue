@@ -14,7 +14,13 @@
           <h1 class="users-head__title">{{ $t("systemUsers") }}</h1>
           <span v-if="item" class="users-head__code">{{ item.PRO_ID }}</span>
         </div>
-        <p class="users-head__sub">{{ $t("userCount", { n: dataList.length }) }}</p>
+        <p class="users-head__sub">
+          {{
+            hasFilter
+              ? $t("userCountOf", { n: filteredList.length, total: dataList.length }, dataList.length)
+              : $t("userCount", { n: dataList.length }, dataList.length)
+          }}
+        </p>
       </div>
       <div class="users-head__actions">
         <v-btn
@@ -331,6 +337,13 @@ const filteredList = computed(() => {
   });
 });
 watch([txtSearch, filterRole, filterBranch, filterSection], () => (page.value = 1));
+// Came from the roles page with ?role=: drop it once the role filter changes, so a reload doesn't filter again
+watch(filterRole, (v) => {
+  if (route.query.role && String(route.query.role) !== v) {
+    const { role: _role, ...query } = route.query;
+    navigateTo({ query }, { replace: true });
+  }
+});
 const clearFilters = () => {
   txtSearch.value = "";
   filterRole.value = null;
@@ -371,6 +384,8 @@ onMounted(async () => {
     nuxtApp.$openAlert("E", nuxtApp.$t("noProjectInfo")).then(() => nuxtApp.$router.push("/project"));
     return;
   }
+  // Opened from the roles page: show only that role's users
+  if (route.query.role) filterRole.value = String(route.query.role);
   await Promise.all([onLoadUserRole(), roleStore.acGetRoleList({ project_id: item.value.PRO_ID })]);
   // For the employee search dialog
   orgStore.acGetOrganizationList({});
