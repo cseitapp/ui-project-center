@@ -36,3 +36,26 @@ export interface PushSettingModel {
   ST_STATUS: string; // A on / I off
   MODIFIED_AT: string | null;
 }
+
+// database/notification_admin/02_email_settings.sql. A row with status A is needed to get
+// email (no row = none); off is U.
+export interface EmailSettingModel {
+  ST_ID: number;
+  USER_NAME: string;
+  FULL_NAME_LA: string | null;
+  FULL_NAME_EN: string | null;
+  EMAIL: string | null;
+  PROJECT_ID: string;
+  ST_STATUS: string;
+  MODIFIED_AT: string | null;
+}
+
+export interface EmailSummaryModel {
+  PRO_ID: string;
+  PRO_NAME_LA: string | null;
+  PRO_NAME_EN: string | null;
+  ON_COUNT: number;
+  OFF_COUNT: number;
+  NO_EMAIL_COUNT: number;
+  LAST_CHANGED_AT: string | null;
+}

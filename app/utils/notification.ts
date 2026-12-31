@@ -59,3 +59,41 @@ export const peopleWithPushOff = <T extends { USER_NAME: string; NOTI_CODE: stri
 export const pictureFolder = (projectId: string) => "/" + projectId + "/NOTIFICATION_TYPE";
 export const pictureUrl = (path: string | null | undefined) =>
   path ? "/api/file/download?path=" + encodeURIComponent(path) : "";
+
+// ----- Email of a system -----
+type EmailRow = { USER_NAME: string; EMAIL?: string | null; ST_STATUS: string; FULL_NAME_LA?: string | null; FULL_NAME_EN?: string | null };
+export const emailOn = (r: { ST_STATUS: string }) => r.ST_STATUS == "A";
+// Turned on but no address in VIEW_EMPLOYEES: nothing reaches them
+export const emailMissing = (r: EmailRow) => emailOn(r) && !(r.EMAIL ?? "").trim();
+export const emailCounts = (rows: EmailRow[]) => ({
+  on: rows.filter(emailOn).length,
+  off: rows.filter((r) => !emailOn(r)).length,
+  missing: rows.filter(emailMissing).length,
+});
+// Receiving first, then off; by name inside each
+export const sortEmailRows = <T extends EmailRow>(rows: T[]) =>
+  [...rows].sort(
+    (a, b) =>
+      Number(emailOn(b)) - Number(emailOn(a)) ||
+      (a.FULL_NAME_LA || a.USER_NAME).localeCompare(b.FULL_NAME_LA || b.USER_NAME)
+  );
+export const searchEmailRows = <T extends EmailRow>(rows: T[], q: string | null | undefined) => {
+  const s = (q ?? "").trim().toLowerCase();
+  if (!s) return rows;
+  return rows.filter((r) =>
+    [r.USER_NAME, r.EMAIL, r.FULL_NAME_LA, r.FULL_NAME_EN].some((v) => (v ?? "").toLowerCase().includes(s))
+  );
+};
+// People of the system who don't get email yet (no row, or off), one entry each
+export const notReceiving = <T extends { USER_NAME: string }>(people: T[], rows: EmailRow[]) => {
+  const on = new Set(rows.filter(emailOn).map((r) => r.USER_NAME.toUpperCase()));
+  const seen = new Set<string>();
+  return people.filter((p) => {
+    const k = p.USER_NAME.toUpperCase();
+    if (on.has(k) || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+};
+// The user names for SET_USER_EMAIL: upper case, once each, at most 200
+export const userNamesParam = (names: string[]) => [...new Set(names.map((n) => n.trim().toUpperCase()).filter(Boolean))].slice(0, 200).join(",");

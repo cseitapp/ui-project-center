@@ -55,3 +55,25 @@ test("pictures live in the system folder and load through the UI server", () => 
   assert.equal(n.pictureUrl("/PR0001/NOTIFICATION_TYPE/a b.png"), "/api/file/download?path=%2FPR0001%2FNOTIFICATION_TYPE%2Fa%20b.png");
   assert.equal(n.pictureUrl(null), "");
 });
+
+test("email rows: counts, missing addresses, order and search", () => {
+  const rows = [
+    { USER_NAME: "B", FULL_NAME_LA: "Bee", EMAIL: "b@x.la", ST_STATUS: "U" },
+    { USER_NAME: "A", FULL_NAME_LA: "Aa", EMAIL: " ", ST_STATUS: "A" },
+    { USER_NAME: "C", FULL_NAME_LA: "Cee", EMAIL: "c@x.la", ST_STATUS: "A" },
+  ];
+  assert.deepEqual(n.emailCounts(rows), { on: 2, off: 1, missing: 1 });
+  assert.equal(n.emailMissing(rows[1]), true);
+  assert.equal(n.emailMissing(rows[0]), false); // off: not missing anything
+  assert.deepEqual(n.sortEmailRows(rows).map((r) => r.USER_NAME), ["A", "C", "B"]);
+  assert.deepEqual(n.searchEmailRows(rows, " C@X ").map((r) => r.USER_NAME), ["C"]);
+  assert.equal(n.searchEmailRows(rows, "").length, 3);
+});
+
+test("people to add are those not receiving yet, once each", () => {
+  const rows = [{ USER_NAME: "a", ST_STATUS: "A" }, { USER_NAME: "B", ST_STATUS: "U" }];
+  const people = [{ USER_NAME: "A" }, { USER_NAME: "b" }, { USER_NAME: "B" }, { USER_NAME: "C" }];
+  assert.deepEqual(n.notReceiving(people, rows).map((p) => p.USER_NAME), ["b", "C"]);
+  assert.equal(n.userNamesParam([" cse1 ", "CSE1", "", "cse2"]), "CSE1,CSE2");
+  assert.equal(n.userNamesParam(Array.from({ length: 250 }, (_, i) => "U" + i)).split(",").length, 200);
+});

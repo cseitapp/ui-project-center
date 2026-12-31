@@ -5,7 +5,7 @@
         <h1 class="nm-head__title">{{ $t("notificationSettings") }}</h1>
         <p class="nm-head__sub">{{ $t("notificationSettingsSub") }}</p>
       </div>
-      <v-btn color="primary" variant="flat" rounded="lg" height="40" class="text-none nm-head__add" @click="onAdd">
+      <v-btn v-if="tab != 'email'" color="primary" variant="flat" rounded="lg" height="40" class="text-none nm-head__add" @click="onAdd">
         <Icon name="material-symbols:add-rounded" size="1.2rem" class="nm-head__btn-icon mr-1" />
         {{ tab == "types" ? $t("addNotificationType") : $t("addNotificationGroup") }}
       </v-btn>
@@ -37,7 +37,7 @@
           color="primary"
           hide-details
           clearable
-          :placeholder="$t('searchCodeOrName')"
+          :placeholder="tab == 'email' ? $t('searchSystem') : $t('searchCodeOrName')"
           :aria-label="$t('Search')"
         >
           <template #prepend-inner>
@@ -58,6 +58,7 @@
           clearable
         />
         <v-select
+          v-if="tab != 'email'"
           v-model="filterStatus"
           class="nm-table__filter"
           :items="statusItems"
@@ -149,7 +150,7 @@
 
       <!-- Groups -->
       <v-data-table
-        v-else
+        v-else-if="tab == 'groups'"
         class="nm-table__grid"
         :headers="codeHeaders"
         :items="codeRows"
@@ -211,6 +212,76 @@
           </div>
         </template>
       </v-data-table>
+
+      <!-- Email of every system; the switches are on each system's page -->
+      <v-data-table
+        v-else
+        class="nm-table__grid"
+        :headers="emailHeaders"
+        :items="emailRows"
+        :items-per-page="-1"
+        :hide-default-header="mobile"
+        item-value="PRO_ID"
+        density="comfortable"
+        hide-default-footer
+      >
+        <template v-if="mobile" #item="{ item }: any">
+          <tr class="nm-row-mobile">
+            <td>
+              <div class="nm-type__text">
+                <nuxt-link :to="emailLink(item)" class="nm-type__name nm-syslink">{{ systemName(item) }}</nuxt-link>
+                <span class="nm-row-mobile__meta">
+                  <span class="nm-code">{{ item.PRO_ID }}</span>
+                  <span :class="item.ON_COUNT ? '' : 'nm-muted'">{{ $t("emailReceivingN", { n: item.ON_COUNT }, item.ON_COUNT) }}</span>
+                  <span v-if="item.NO_EMAIL_COUNT" class="nm-warn">
+                    <Icon name="material-symbols:warning-outline-rounded" size="0.9rem" class="nm-warn__icon" />
+                    {{ $t("emailNoAddressN", { n: item.NO_EMAIL_COUNT }, item.NO_EMAIL_COUNT) }}
+                  </span>
+                </span>
+              </div>
+            </td>
+            <td class="text-end nm-row-mobile__action">
+              <v-btn icon="" variant="text" size="small" :to="emailLink(item)" :aria-label="$t('openEmailOfNamed', { name: systemName(item) })">
+                <Icon name="material-symbols:chevron-right-rounded" size="1.3rem" />
+              </v-btn>
+            </td>
+          </tr>
+        </template>
+
+        <template #item.PRO_NAME_LA="{ item }: any">
+          <div class="nm-type__text">
+            <nuxt-link :to="emailLink(item)" class="nm-type__name nm-syslink">{{ systemName(item) }}</nuxt-link>
+            <span class="nm-code">{{ item.PRO_ID }}</span>
+          </div>
+        </template>
+        <template #item.ON_COUNT="{ item }: any">
+          <span :class="['nm-num', { 'nm-muted': !item.ON_COUNT }]">{{ item.ON_COUNT }}</span>
+        </template>
+        <template #item.OFF_COUNT="{ item }: any">
+          <span :class="['nm-num', { 'nm-muted': !item.OFF_COUNT }]">{{ item.OFF_COUNT }}</span>
+        </template>
+        <template #item.NO_EMAIL_COUNT="{ item }: any">
+          <span v-if="item.NO_EMAIL_COUNT" class="nm-num nm-warn">
+            <Icon name="material-symbols:warning-outline-rounded" size="1rem" class="nm-warn__icon" />
+            {{ item.NO_EMAIL_COUNT }}
+          </span>
+          <span v-else class="nm-num nm-muted">0</span>
+        </template>
+        <template #item.LAST_CHANGED_AT="{ item }: any">
+          <span :class="item.LAST_CHANGED_AT ? '' : 'nm-muted'">{{ item.LAST_CHANGED_AT?.slice(0, 16) || "—" }}</span>
+        </template>
+        <template #item.ACTION="{ item }: any">
+          <v-btn icon="" variant="text" size="small" :to="emailLink(item)" :aria-label="$t('openEmailOfNamed', { name: systemName(item) })">
+            <Icon name="material-symbols:chevron-right-rounded" size="1.3rem" />
+          </v-btn>
+        </template>
+        <template #no-data>
+          <div class="nm-empty">
+            <Icon name="material-symbols:mail-outline-rounded" size="2.5rem" class="nm-empty__icon" />
+            <p class="nm-empty__title">{{ emailSummary.length ? $t("noMatch") : $t("noSystemsYet") }}</p>
+          </div>
+        </template>
+      </v-data-table>
     </v-card>
 
     <notification-type-dialog ref="typeDialog" :codes="codes" @saved="onLoad" />
@@ -229,24 +300,29 @@ definePageMeta({
 
 const nuxtApp: any = useNuxtApp();
 const route = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { smAndDown: mobile } = useDisplay();
 const loginStore = useLoginStore();
 
 const types = ref<NotificationTypeModel[]>([]);
 const codes = ref<NotificationCodeModel[]>([]);
+const emailSummary = ref<EmailSummaryModel[]>([]);
 const typeDialog = ref();
 const codeDialog = ref();
 
-// The tab stays in the URL (?tab=groups) so a link or a reload opens it again
-const tab = ref<"types" | "groups">(route.query.tab == "groups" ? "groups" : "types");
+// The tab stays in the URL (?tab=groups, ?tab=email) so a link or a reload opens it again
+type Tab = "types" | "groups" | "email";
+const tabOf = (v: unknown): Tab => (v == "groups" || v == "email" ? v : "types");
+const tab = ref<Tab>(tabOf(route.query.tab));
 const setTab = (key: string) => {
-  tab.value = key == "groups" ? "groups" : "types";
-  navigateTo({ query: { ...route.query, tab: tab.value == "groups" ? "groups" : undefined } }, { replace: true });
+  tab.value = tabOf(key);
+  navigateTo({ query: { ...route.query, tab: tab.value == "types" ? undefined : tab.value } }, { replace: true });
 };
 const tabs = computed(() => [
   { key: "types", title: t("notificationTypes"), count: types.value.length },
   { key: "groups", title: t("notificationGroups"), count: codes.value.length },
+  // Systems where someone gets email
+  { key: "email", title: t("emailTab"), count: emailSummary.value.filter((x) => x.ON_COUNT > 0).length },
 ]);
 
 const on = (status: string | null) => (status ?? "A") == "A";
@@ -261,7 +337,9 @@ const statusItems = computed(() => [
   { value: "U", title: t("statusOff") },
 ]);
 const groupItems = computed(() => codes.value.map((c) => ({ value: c.NOTI_CODE, title: c.NOTI_NAME || c.NOTI_CODE })));
-const hasFilter = computed(() => !!txtSearch.value || filterStatus.value != null || (tab.value == "types" && filterGroup.value != null));
+const hasFilter = computed(
+  () => !!txtSearch.value || (tab.value != "email" && filterStatus.value != null) || (tab.value == "types" && filterGroup.value != null)
+);
 const clearFilters = () => {
   txtSearch.value = "";
   filterStatus.value = null;
@@ -283,6 +361,31 @@ const codeRows = computed(() => {
     (x) => (filterStatus.value == null || (on(x.NOTI_STATUS) ? "A" : "U") == filterStatus.value) && matches(q, x.NOTI_CODE, x.NOTI_NAME, x.CHANNEL_ID)
   );
 });
+// Systems that use email first, then by code
+const systemName = (x: EmailSummaryModel) => (locale.value == "en" ? x.PRO_NAME_EN || x.PRO_NAME_LA : x.PRO_NAME_LA) || x.PRO_ID;
+const emailLink = (x: EmailSummaryModel) => `/project/details/${x.PRO_ID}#email`;
+const emailRows = computed(() => {
+  const q = (txtSearch.value ?? "").trim().toLowerCase();
+  return emailSummary.value
+    .filter((x) => matches(q, x.PRO_ID, x.PRO_NAME_LA, x.PRO_NAME_EN))
+    .sort((a, b) => Number(b.ON_COUNT > 0) - Number(a.ON_COUNT > 0) || a.PRO_ID.localeCompare(b.PRO_ID));
+});
+const emailHeaders = computed<any[]>(() =>
+  mobile.value
+    ? [
+        { title: t("system"), key: "PRO_NAME_LA" },
+        { title: "", key: "ACTION", align: "end", sortable: false, width: 48 },
+      ]
+    : [
+        { title: t("system"), key: "PRO_NAME_LA", sortable: false },
+        { title: t("emailReceiving"), key: "ON_COUNT", align: "end" },
+        { title: t("emailTurnedOff"), key: "OFF_COUNT", align: "end" },
+        { title: t("emailNoAddress"), key: "NO_EMAIL_COUNT", align: "end" },
+        { title: t("lastChanged"), key: "LAST_CHANGED_AT", sortable: false },
+        { title: "", key: "ACTION", align: "end", sortable: false, width: 56 },
+      ]
+);
+
 const showTypesOf = (code: string) => {
   clearFilters();
   filterGroup.value = code;
@@ -336,11 +439,12 @@ const codeDeleteBlocked = (c: NotificationCodeModel) =>
 onMounted(onLoad);
 async function onLoad() {
   nuxtApp.$openLoading();
-  const [a, b] = await Promise.all([notificationService.types(), notificationService.codes()]);
+  const [a, b, c] = await Promise.all([notificationService.types(), notificationService.codes(), notificationService.emailSummary()]);
   nuxtApp.$closeLoading();
   types.value = dataOf<NotificationTypeModel>(a as ResponseModel);
   codes.value = dataOf<NotificationCodeModel>(b as ResponseModel);
-  for (const r of [a, b] as ResponseModel[]) if (r.ERROR_CODE != "00") nuxtApp.$openAlert("E", r.ERROR_CODE + ": " + r.ERROR_DESC);
+  emailSummary.value = dataOf<EmailSummaryModel>(c as ResponseModel);
+  for (const r of [a, b, c] as ResponseModel[]) if (r.ERROR_CODE != "00") nuxtApp.$openAlert("E", r.ERROR_CODE + ": " + r.ERROR_DESC);
 }
 
 const onAdd = () => (tab.value == "types" ? typeDialog.value.openAdd() : codeDialog.value.openAdd());
@@ -424,6 +528,22 @@ const onDeleteCode = (c: NotificationCodeModel) => {
 }
 .nm-head__btn-icon {
   color: inherit;
+}
+.nm-syslink {
+  color: var(--color-text-strong);
+  text-decoration: none;
+}
+.nm-syslink:hover {
+  text-decoration: underline;
+}
+.nm-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* The warning yellow is too light for text: the icon carries it */
+.nm-warn__icon {
+  color: rgb(var(--v-theme-warning));
 }
 
 .nm-tabs {
