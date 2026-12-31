@@ -879,5 +879,8 @@
   "bulkSkipNotLocked": "ຂ້າມ {n} ຄົນທີ່ບໍ່ໄດ້ຖືກລັອກ. | ຂ້າມ {n} ຄົນທີ່ບໍ່ໄດ້ຖືກລັອກ.",
   "bulkPartly": "ສຳເລັດ {done} ຄົນ, ບໍ່ສຳເລັດ {failed} ຄົນ: {names}",
   "allBranches": "ທຸກສາຂາ",
-  "branchName": "ສາຂາ"
+  "branchName": "ສາຂາ",
+  "branchHomeTitle": "ຜູ້ໃຊ້ໃນສາຂາ",
+  "branchHomeHint": "Reset ອຸປະກອນ, ລະຫັດຜ່ານ ແລະ ປົດລັອກ ໃຫ້ຄົນທີ່ທ່ານຮັບຜິດຊອບ",
+  "branchHomeLocked": "ລັອກຢູ່ {n} ຄົນ | ລັອກຢູ່ {n} ຄົນ"
 }

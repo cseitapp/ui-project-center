@@ -879,5 +879,8 @@
   "bulkSkipNotLocked": "{n} person who is not locked is skipped. | {n} people who are not locked are skipped.",
   "bulkPartly": "Done for {done}, failed for {failed}: {names}",
   "allBranches": "Every branch",
-  "branchName": "Branch"
+  "branchName": "Branch",
+  "branchHomeTitle": "People of my branch",
+  "branchHomeHint": "Reset devices and passwords, and unlock accounts, for the people you look after",
+  "branchHomeLocked": "{n} locked | {n} locked"
 }

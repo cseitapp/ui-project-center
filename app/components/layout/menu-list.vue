@@ -3,7 +3,7 @@
   <div>
     <v-list density="compact" nav class="menu-list">
       <layout-menu-item :item="HOME_ITEM" :name="nameOf(HOME_ITEM)" :active="isActive(HOME_ITEM)" />
-      <layout-menu-item v-if="isBranchManager" :item="BRANCH_ITEM" :name="nameOf(BRANCH_ITEM)" :active="isActive(BRANCH_ITEM)" />
+      <layout-menu-item v-if="isBranchManager && !branchInMenus" :item="BRANCH_ITEM" :name="nameOf(BRANCH_ITEM)" :active="isActive(BRANCH_ITEM)" />
 
       <template v-for="main in mainMenus" :key="main.MENU_ID">
         <v-list-subheader class="menu-list__heading">{{ nameOf(main) }}</v-list-subheader>
@@ -23,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-const { mainMenus, pagesOf, nameOf, isActive } = useNavMenu();
+const { mainMenus, pagesOf, nameOf, isActive, branchInMenus } = useNavMenu();
 const { isBranchManager } = useBranchManager();
 </script>
 

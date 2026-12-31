@@ -23,6 +23,22 @@
       </v-text-field>
     </div>
 
+    <!-- Branch managers and assistants: the way to the people they reset -->
+    <NuxtLink v-if="isBranchManager" to="/branch/users" class="home-branch mb-4">
+      <span class="home-branch__icon">
+        <Icon name="material-symbols:location-away-outline-rounded" size="1.4rem" />
+      </span>
+      <span class="home-branch__text">
+        <span class="home-branch__title">{{ $t("branchHomeTitle") }}</span>
+        <span class="home-branch__sub">{{ $t("branchHomeHint") }}</span>
+      </span>
+      <span v-if="lockedHere" class="home-branch__locked">
+        <Icon name="material-symbols:lock" size="0.95rem" />
+        {{ $t("branchHomeLocked", { n: lockedHere }, lockedHere) }}
+      </span>
+      <Icon name="material-symbols:chevron-right-rounded" size="1.4rem" class="home-branch__go" />
+    </NuxtLink>
+
     <!-- Group filter -->
     <v-chip-group v-model="groupFilter" selected-class="bg-primary" mandatory class="mb-2">
       <v-chip value="" variant="outlined" rounded="lg" filter>
@@ -91,6 +107,24 @@ const loginStore = useLoginStore();
 const search = ref<string | null>("");
 const groupFilter = ref<string | number>("");
 const loaded = ref(false);
+
+// Locked accounts are shown only for one system: with several, one count would mislead
+const { isBranchManager } = useBranchManager();
+const lockedHere = ref(0);
+watch(
+  isBranchManager,
+  async (yes) => {
+    if (!yes) return;
+    try {
+      const result: ResponseModel & { SYSTEMS?: BranchSystemModel[] } = await projectService.branchUsers({ project_id: "" });
+      const rows = dataOf<BranchUserModel>(result);
+      lockedHere.value = (result.SYSTEMS ?? []).length == 1 ? rows.filter((u) => u.IS_LOCK == 1).length : 0;
+    } catch {
+      lockedHere.value = 0;
+    }
+  },
+  { immediate: true }
+);
 const infoOpen = ref(false);
 const selected = ref<ProjectListModel>();
 
@@ -165,6 +199,65 @@ function clearFilter() {
 }
 .home__search {
   max-width: 560px;
+}
+.home-branch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: rgb(var(--v-theme-surface));
+  color: var(--color-text-strong);
+  text-decoration: none;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.home-branch:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface-page);
+}
+.home-branch:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+.home-branch__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-page);
+  color: var(--color-primary);
+}
+.home-branch__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.home-branch__title {
+  font-weight: 600;
+}
+.home-branch__sub {
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+.home-branch__locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(var(--v-theme-error));
+  white-space: nowrap;
+}
+.home-branch__go {
+  flex: none;
+  color: var(--color-text-subtle);
 }
 .home__group-title {
   color: var(--color-title);

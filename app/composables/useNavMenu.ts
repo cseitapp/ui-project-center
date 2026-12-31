@@ -21,7 +21,8 @@ const fixedItem = (id: string, path: string, icon: string): MenuModel => ({
 });
 
 export const HOME_ITEM = fixedItem("HOME", "/home", "material-symbols:home-outline-rounded");
-// For branch managers only (useBranchManager), not a menu in the database
+// For branch managers and assistants (useBranchManager). Once the page is also a menu in the
+// database (given to ADMIN), that menu is shown instead, so it is not listed twice.
 export const BRANCH_ITEM = fixedItem("BRANCH", "/branch/users", "material-symbols:location-away-outline-rounded");
 export const GUIDELINE_ITEM = fixedItem("GUIDELINE", "/guideline", "material-symbols:menu-book-outline-rounded");
 
@@ -37,6 +38,7 @@ export function useNavMenu() {
   const mainMenus = computed(() => all.value.filter((el) => el.TYPE == "M"));
   const pages = computed(() => all.value.filter((el) => el.TYPE != "M"));
   const pagesOf = (main: MenuModel) => pages.value.filter((el) => el.SUB_MENU_ID == main.MENU_ID);
+  const branchInMenus = computed(() => pages.value.some((el) => el.PATH == BRANCH_ITEM.PATH));
 
   const nameOf = (item?: MenuModel): string => {
     if (!item) return "";
@@ -48,7 +50,8 @@ export function useNavMenu() {
   // The page being shown: the menu whose path is the longest match for the URL
   const current = computed<MenuModel | undefined>(() => {
     const path = route.path;
-    const matches = [HOME_ITEM, BRANCH_ITEM, GUIDELINE_ITEM, ...pages.value].filter(
+    const fixed = branchInMenus.value ? [HOME_ITEM, GUIDELINE_ITEM] : [HOME_ITEM, BRANCH_ITEM, GUIDELINE_ITEM];
+    const matches = [...fixed, ...pages.value].filter(
       (el) => el.PATH && (path == el.PATH || path.startsWith(el.PATH.replace(/\/$/, "") + "/"))
     );
     return matches.sort((a, b) => (b.PATH ?? "").length - (a.PATH ?? "").length)[0];
@@ -56,5 +59,5 @@ export function useNavMenu() {
 
   const isActive = (item: MenuModel) => current.value?.MENU_ID == item.MENU_ID;
 
-  return { mainMenus, pagesOf, nameOf, isActive };
+  return { mainMenus, pagesOf, nameOf, isActive, branchInMenus };
 }

@@ -33,6 +33,13 @@
       </div>
       <v-divider />
       <v-list density="compact" nav>
+        <!-- Branch managers and assistants: also for GENERAL users, who have no side menu -->
+        <v-list-item v-if="isBranchManager" to="/branch/users" rounded="lg">
+          <template v-slot:prepend>
+            <Icon name="material-symbols:location-away-outline-rounded" size="1.25rem" class="mr-3 user-menu__icon" />
+          </template>
+          <v-list-item-title class="user-menu__item">{{ $t("branchUsersMenu") }}</v-list-item-title>
+        </v-list-item>
         <v-list-item to="/guideline" rounded="lg">
           <template v-slot:prepend>
             <Icon name="material-symbols:menu-book-outline-rounded" size="1.25rem" class="mr-3 user-menu__icon" />
@@ -58,6 +65,7 @@ const loginStore = useLoginStore();
 const { locale } = useI18n();
 
 const user = computed(() => loginStore.user);
+const { isBranchManager } = useBranchManager();
 const fullName = computed(() =>
   locale.value == "en" && user.value?.FULL_NAME_EN ? user.value.FULL_NAME_EN : user.value?.FULL_NAME_LA
 );
