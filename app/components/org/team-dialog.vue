@@ -1,68 +1,23 @@
 <template>
-  <v-dialog v-model="open">
-    <base-dialog-card
-      :title="$t('addTeam')"
-      width="medium"
-      flat
-      max-height="75vh"
-      @close="open = false"
-    >
-      <div v-if="props.orgList.length <= 0" class="text-center">
-        <base-no-data></base-no-data>
-      </div>
-      <div v-else class="mb-4">
-        <v-list>
-          <v-list-group
-            v-for="branch in props.orgList"
-            :value="branch.BRANCH_ID"
-            :key="branch.BRANCH_ID"
-            color="primary"
-            :isOpen="true"
-          >
-            <template v-slot:activator="{ props: groupProps }">
-              <v-list-item
-                v-bind="groupProps"
-                prepend-icon="mdi-account-circle"
-                :title="branch.BR_NAME"
-                color="primary"
-              >
-              </v-list-item>
-            </template>
-
-            <v-list-group
-              v-for="section in branch.SECTION_LIST"
-              :key="section.SECTION_ID"
-              :value="branch.BRANCH_ID + '-' + section.SECTION_ID"
-            >
-              <template v-slot:activator="{ props: groupProps }">
-                <v-list-item
-                  prepend-icon="mdi-account-circle"
-                  v-bind="groupProps"
-                  :title="section.SEC_NAME"
-                  :value="branch.BRANCH_ID + '-' + section.SECTION_ID"
-                  color="primary"
-                ></v-list-item>
-              </template>
-
-              <div class="pl-4">
-                <div v-for="team in section.TEAM_LIST" :key="team.TEAM_ID">
-                  <org-pick-item
-                    v-model:selected="selected"
-                    :label="team.TEAM_NAME"
-                    :value="team.TEAM_ID"
-                    :added="props.isAssigned(team.TEAM_ID)"
-                  />
-                </div>
-              </div>
-            </v-list-group>
-          </v-list-group>
-        </v-list>
-      </div>
-      <template #actions>
-        <org-ok-button :count="selected?.length ?? 0" @click="emit('save')" />
+  <!-- Picks sectors for the employee's access, grouped under their branch and department -->
+  <org-pick-dialog v-model="open" v-model:query="query" :title="$t('addTeam')" :count="selected?.length ?? 0" @save="emit('save')">
+    <p v-if="groups.length == 0" class="pick-empty">{{ $t("NoData") }}</p>
+    <template v-for="branch in groups" :key="branch.BRANCH_ID">
+      <p class="pick-group">{{ label(branch.BR_NAME, branch.BR_NAME_EN) }}</p>
+      <template v-for="sec in branch.sections" :key="sec.SECTION_ID">
+        <p class="pick-group pick-group--sub">{{ label(sec.SEC_NAME, sec.SEC_NAME_EN) }}</p>
+        <org-pick-item
+          v-for="team in sec.teams"
+          :key="team.TEAM_ID"
+          v-model:selected="selected"
+          :label="team.TEAM_NAME"
+          :value="team.TEAM_ID"
+          :added="props.isAssigned(team.TEAM_ID)"
+          sub
+        />
       </template>
-    </base-dialog-card>
-  </v-dialog>
+    </template>
+  </org-pick-dialog>
 </template>
 
 <script setup lang="ts">
@@ -70,4 +25,22 @@ const open = defineModel<boolean>();
 const selected = defineModel<any[]>("selected");
 const props = defineProps<{ orgList: any[]; isAssigned: (id: any) => boolean }>();
 const emit = defineEmits(["save"]);
+
+const { label, matches } = useOrgPick();
+const query = ref("");
+const groups = computed(() =>
+  props.orgList
+    .map((br) => ({
+      ...br,
+      sections: (br.SECTION_LIST ?? [])
+        .map((sec: any) => ({
+          ...sec,
+          teams: (sec.TEAM_LIST ?? []).filter(
+            (team: any) => matches(query.value, team.TEAM_NAME) || matches(query.value, sec.SEC_NAME, sec.SEC_NAME_EN)
+          ),
+        }))
+        .filter((sec: any) => sec.teams.length > 0),
+    }))
+    .filter((br) => br.sections.length > 0)
+);
 </script>

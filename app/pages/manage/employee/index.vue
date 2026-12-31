@@ -1,286 +1,420 @@
 <template>
-  <v-container fluid>
-    <v-data-table
-      :search="txtSearch"
-      :headers="tableHeaders"
-      :items="dataList"
-      class="rounded-lg custom-table-header m-shadow elevation-0"
-      density="comfortable"
-      v-model:page="page"
-      :items-per-page="itemsPerPage"
-      :items-per-page-text="$t('itemShowing')"
-      :mobile="nuxtApp.$isMobile($vuetify, ['XS', 'SM'])"
-    >
-      <template v-slot:top="">
-        <base-table-toolbar v-model:search="txtSearch" :title="$t('employeeManagement')" split="twoThirds">
-          <template #actions>
-            <v-btn
-              color="success"
-              variant="tonal"
-              class="mr-2"
-              @click="searchEmployeeModal = true"
-              ><Icon
-                name="line-md:plus"
-                class="mr-1 text-success"
-                size="1.2rem"
-              ></Icon
-              >{{ $t("addNew") }}</v-btn
-            >
-          </template>
-        </base-table-toolbar>
-      </template>
-      <template v-slot:no-data>
-        <base-no-data></base-no-data>
-      </template>
+  <div class="emp-page">
+    <header class="emp-head">
+      <div class="emp-head__text">
+        <h1 class="emp-head__title">{{ $t("empMgrTitle") }}</h1>
+        <p class="emp-head__sub">
+          {{
+            hasFilter
+              ? $t("empMgrCountOf", { n: filteredList.length, total: dataList.length }, dataList.length)
+              : $t("empMgrCount", { n: dataList.length }, dataList.length)
+          }}
+        </p>
+      </div>
+      <v-btn color="primary" variant="flat" rounded="lg" height="40" class="text-none emp-head__add" @click="searchModal = true">
+        <Icon name="material-symbols:add-rounded" size="1.2rem" class="emp-head__btn-icon mr-1" />
+        {{ $t("addEmpMgr") }}
+      </v-btn>
+    </header>
 
-      <template v-slot:item.ACTION="{ item }: any">
-        <v-btn
-          variant="tonal"
-          size="small"
-          color="info"
-          class="mx-1"
-          @click="goToEmployeeDetail(item)"
+    <v-card class="emp-table" rounded="lg" elevation="0">
+      <div class="emp-table__toolbar">
+        <v-text-field
+          v-model="txtSearch"
+          class="emp-table__search"
+          variant="outlined"
+          density="compact"
+          rounded="lg"
+          color="primary"
+          hide-details
+          clearable
+          :placeholder="$t('searchUserHint')"
+          :aria-label="$t('Search')"
         >
-          <Icon name="si:grid-view-duotone" class="text-info" />
+          <template #prepend-inner>
+            <Icon name="material-symbols:search-rounded" size="1.25rem" class="emp-table__search-icon" />
+          </template>
+        </v-text-field>
+        <v-autocomplete v-model="filterBranch" class="emp-table__filter" :items="branchItems" :label="$t('branch')" v-bind="FILTER" />
+        <v-autocomplete v-model="filterSection" class="emp-table__filter" :items="sectionItems" :label="$t('section')" v-bind="FILTER" />
+        <v-autocomplete v-model="filterPosition" class="emp-table__filter" :items="positionItems" :label="$t('position')" v-bind="FILTER" />
+        <v-btn v-if="hasFilter" variant="text" color="primary" rounded="lg" class="text-none" @click="clearFilters">
+          {{ $t("clearFilter") }}
         </v-btn>
+      </div>
 
-        <v-btn variant="tonal" size="small" color="error" class="ma-1">
-          <Icon name="mdi-light:delete" class="text-error" />
-        </v-btn>
-      </template>
-    </v-data-table>
-  </v-container>
-
-  <!-- SEARCH EMPLOYEE -->
-  <v-dialog v-model="searchEmployeeModal">
-    <v-row justify="center">
-      <v-col cols="12" sm="8" md="6" lg="4">
-        <v-card elevation="0" rounded="lg">
-          <v-card-title>
-            <v-row class="ma-0" :align="'center'">
-              <span>{{ $t("searchEmployee") }}</span><v-spacer></v-spacer>
-              <v-btn
-                variant="text"
-                size="x-small"
-                icon=""
-                color="error"
-                class="ma-1"
-                @click="searchEmployeeModal = false"
-              >
-                <Icon name="ic:round-close" class="text-error" />
-              </v-btn>
-            </v-row>
-          </v-card-title>
-          <v-divider></v-divider>
-          <v-card-text class="overflow-auto" style="max-height: 75vh">
-            <div v-if="employeeSearchList.length <= 0" class="text-center">
-              <base-no-data></base-no-data>
-            </div>
-            <div v-else class="mb-4">
-              <v-row
-                class="ma-0"
-                :align="'start'"
-                v-for="emp in employeeSearchList"
-              >
-                <div class="mb-2">
-                  <div>
-                    <v-avatar color="grey" size="80" class="mt-4">
-                      <v-img :src="nuxtApp.$profilePath(emp?.PICTURE)" cover
-                        ><template v-slot:placeholder>
-                          <v-row
-                            :align="'center'"
-                            class="fill-height ma-0"
-                            justify="center"
-                          >
-                            <v-progress-circular
-                              color="grey-lighten-5"
-                              indeterminate
-                            ></v-progress-circular>
-                          </v-row>
-                        </template>
-                        <template v-slot:error>
-                          <v-img
-                            cover
-                            class="rounded-lg"
-                            src="~/assets/img/profile.jpg"
-                          ></v-img> </template
-                      ></v-img>
-                    </v-avatar>
-                  </div>
-
-                  <div class="text-center pt-2">
-                    <p :class="'text-secondary'">
-                      <b>{{ emp?.USER_NAME }}</b>
-                    </p>
-                  </div>
+      <v-data-table
+        class="emp-table__grid"
+        :headers="headers"
+        :items="filteredList"
+        :items-per-page="25"
+        :items-per-page-text="$t('itemShowing')"
+        :hide-default-header="mobile"
+        item-value="USER_NAME"
+        density="comfortable"
+        hover
+        @click:row="(_e: any, { item }: any) => openDetails(item)"
+      >
+        <template v-if="mobile" #item="{ item }: any">
+          <tr class="emp-row-mobile" @click="openDetails(item)">
+            <td>
+              <div class="emp-cell">
+                <base-avatar :picture="item.PICTURE" size="40" />
+                <div class="emp-cell__text">
+                  <span class="emp-cell__name">{{ nameOf(item) }}</span>
+                  <span class="emp-cell__code">{{ item.USER_NAME }}</span>
+                  <span class="emp-row-mobile__meta">{{ [posOf(item), secOf(item), brOf(item)].filter(Boolean).join(" · ") }}</span>
                 </div>
-                <v-col class="py-0">
-                  <v-row class="ma-0" :align="'center'">
-                    <v-col class="px-2">
-                      <p>{{ emp?.FULL_NAME_LA }}</p>
-                      <p>{{ emp?.FULL_NAME_EN }}</p>
-                    </v-col>
-                    <v-btn
-                      variant="tonal"
-                      size="small"
-                      icon=""
-                      color="success"
-                      class="ma-1"
-                      @click="goToAddNew(emp)"
-                    >
-                      <Icon
-                        name="mingcute:check-2-line"
-                        class="text-success"
-                      /> </v-btn
-                  ></v-row>
-                  <div>
-                    <p>
-                      <span class="text-secondary"
-                        >{{ $t("positionLevel") }}:</span
-                      >
-                      {{ emp?.POS_NAME }}
-                    </p>
-                    <p>
-                      <span class="text-secondary">{{ $t("position") }}:</span>
-                      {{ emp?.POS_DESC }}
-                    </p>
-                    <p>
-                      <span class="text-secondary">{{ $t("team") }}:</span>
-                      {{ emp?.TEAM_NAME }}
-                    </p>
-                    <p>
-                      <span class="text-secondary">{{ $t("section") }}:</span>
-                      {{ emp?.SEC_NAME }}
-                    </p>
-                    <p>
-                      <span class="text-secondary">{{ $t("branch") }}:</span>
-                      {{ emp?.BR_NAME }}
-                    </p>
-                  </div>
-                </v-col>
-              </v-row>
+              </div>
+            </td>
+            <td class="text-end emp-row-mobile__action">
+              <employee-row-actions @open="openDetails(item)" @remove="onRemoveAll(item)" />
+            </td>
+          </tr>
+        </template>
+
+        <template #item.FULL_NAME_LA="{ item }: any">
+          <div class="emp-cell">
+            <base-avatar :picture="item.PICTURE" size="36" />
+            <div class="emp-cell__text">
+              <span class="emp-cell__name">{{ nameOf(item) }}</span>
+              <span class="emp-cell__code">{{ item.USER_NAME }}</span>
             </div>
-          </v-card-text>
-          <v-divider></v-divider>
-          <v-card-actions>
-            <div class="w-100">
-              <v-text-field
-                v-model="txtSearchUserName"
-                color="text-secondary"
-                variant="outlined"
-                clearable
-                density="comfortable"
-                rounded="lg"
-                :label="$t('UserName')"
-                placeholder="CSE000,CSE000"
-                @keyup.enter="onSearchEmployee"
-              ></v-text-field>
-              <v-btn
-                color="primary"
-                variant="flat"
-                rounded="lg"
-                class="w-100"
-                @click="onSearchEmployee"
-              >
-                <Icon name="ic:sharp-search" class="text-white mr-1" />
-                <span>{{ $t("Search") }}</span>
-              </v-btn>
-            </div>
-          </v-card-actions>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-dialog>
+          </div>
+        </template>
+
+        <template #item.POS_NAME="{ item }: any">
+          <div class="two-line">
+            <span>{{ posOf(item) || "—" }}</span>
+            <span class="two-line__sub">{{ item.POS_DESC }}</span>
+          </div>
+        </template>
+
+        <template #item.SEC_NAME="{ item }: any">
+          <div class="two-line">
+            <span>{{ secOf(item) || "—" }}</span>
+            <span class="two-line__sub">{{ item.TEAM_NAME }}</span>
+          </div>
+        </template>
+
+        <template #item.BR_NAME="{ item }: any">
+          {{ brOf(item) || "—" }}
+        </template>
+
+        <template #item.ACTION="{ item }: any">
+          <employee-row-actions @open="openDetails(item)" @remove="onRemoveAll(item)" />
+        </template>
+
+        <template #no-data>
+          <div class="emp-empty">
+            <Icon name="material-symbols:badge-outline-rounded" size="2.5rem" class="emp-empty__icon" />
+            <template v-if="dataList.length == 0">
+              <p class="emp-empty__title">{{ $t("noEmpMgrYet") }}</p>
+              <v-btn variant="outlined" rounded="lg" class="text-none mt-3 emp-neutral" @click="searchModal = true">{{ $t("addEmpMgr") }}</v-btn>
+            </template>
+            <template v-else>
+              <p class="emp-empty__title">{{ $t("noEmpMgrFound") }}</p>
+              <v-btn variant="outlined" rounded="lg" class="text-none mt-3 emp-neutral" @click="clearFilters">{{ $t("clearFilter") }}</v-btn>
+            </template>
+          </div>
+        </template>
+      </v-data-table>
+    </v-card>
+  </div>
+
+  <org-search-employee-dialog
+    v-model="searchModal"
+    :title="$t('addEmpMgr')"
+    :marked="dataList.map((e) => e.USER_NAME)"
+    @select="openDetails"
+  />
 </template>
 
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
+import { useDisplay } from "vuetify";
+
 definePageMeta({
   layout: "custom",
   middleware: ["auth", "menu"],
 });
 
 const nuxtApp: any = useNuxtApp();
-const route: any = useRoute();
-
+const router = useRouter();
+const { t, locale } = useI18n();
+const { smAndDown: mobile } = useDisplay();
 const orgStore = useOrgStore();
-const loginStore = useLoginStore();
-const employeeStore = useEmployeeStore();
 
-//paramitter
+const dataList = ref<OrgManagementListModel[]>([]);
+const searchModal = ref(false);
 
-const dataList: any = ref([]);
+const en = computed(() => locale.value == "en");
+const nameOf = (e: OrgManagementListModel) => (en.value ? e.FULL_NAME_EN || e.FULL_NAME_LA : e.FULL_NAME_LA);
+const posOf = (e: OrgManagementListModel) => (en.value ? e.POS_NAME_EN || e.POS_NAME : e.POS_NAME);
+const secOf = (e: OrgManagementListModel) => (en.value ? e.SEC_NAME_EN || e.SEC_NAME : e.SEC_NAME);
+const brOf = (e: OrgManagementListModel) => (en.value ? e.BR_NAME_EN || e.BR_NAME : e.BR_NAME);
+
+// Filters: choices come from the people in the list
+const FILTER = {
+  variant: "outlined",
+  density: "compact",
+  rounded: "lg",
+  color: "primary",
+  hideDetails: true,
+  clearable: true,
+} as const;
 const txtSearch = ref("");
-const page = ref(1);
-const itemsPerPage = ref(10);
+const filterBranch = ref<string | null>(null);
+const filterSection = ref<string | null>(null);
+const filterPosition = ref<string | null>(null);
 
-const tableHeaders: any = ref([
-  { title: nuxtApp.$t("id"), key: "USER_NAME", align: "start" },
-
-  { title: nuxtApp.$t("name"), key: "FULL_NAME_LA", align: "start" },
-  {
-    title: nuxtApp.$t("position"),
-    key: "POS_NAME",
-    align: "start",
-  },
-  {
-    title: nuxtApp.$t("branch"),
-    key: "BR_NAME",
-    align: "start",
-  },
-  {
-    title: nuxtApp.$t("section"),
-    key: "SEC_NAME",
-    align: "start",
-  },
-  {
-    title: nuxtApp.$t("team"),
-    key: "TEAM_NAME",
-    align: "start",
-  },
-  {
-    title: "",
-    sortable: false,
-    align: "center",
-    key: "ACTION",
-  },
-]);
-
-onMounted(async () => {
-  await onLoadOrgManagementList();
+const choices = (pick: (e: OrgManagementListModel) => string | undefined) =>
+  [...new Set(dataList.value.map(pick).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b));
+const branchItems = computed(() => choices(brOf));
+const sectionItems = computed(() =>
+  choices((e) => (!filterBranch.value || brOf(e) == filterBranch.value ? secOf(e) : undefined))
+);
+const positionItems = computed(() => choices(posOf));
+watch(filterBranch, () => {
+  if (filterSection.value && !sectionItems.value.includes(filterSection.value)) filterSection.value = null;
 });
+// The names change language with the page, so the picked ones no longer match
+watch(locale, () => clearFilters());
 
-const onLoadOrgManagementList = async () => {
-  nuxtApp.$openLoading();
-  await orgStore.acGetOrgManagementList({
-    user_name: "",
-    pos_id: "",
-    team_id: "",
-    section_id: "",
-    branch_code: "",
+const hasFilter = computed(() => !!txtSearch.value || !!filterBranch.value || !!filterSection.value || !!filterPosition.value);
+const filteredList = computed(() => {
+  const q = (txtSearch.value ?? "").trim().toLowerCase();
+  return dataList.value.filter((e) => {
+    if (filterBranch.value && brOf(e) != filterBranch.value) return false;
+    if (filterSection.value && secOf(e) != filterSection.value) return false;
+    if (filterPosition.value && posOf(e) != filterPosition.value) return false;
+    return !q || [e.USER_NAME, e.FULL_NAME_LA, e.FULL_NAME_EN].some((v) => (v ?? "").toLowerCase().includes(q));
   });
+});
+const clearFilters = () => {
+  txtSearch.value = "";
+  filterBranch.value = null;
+  filterSection.value = null;
+  filterPosition.value = null;
+};
+
+const headers = computed<any[]>(() =>
+  mobile.value
+    ? [
+        { title: t("employee"), key: "FULL_NAME_LA" },
+        { title: "", key: "ACTION", align: "end", sortable: false, width: 48 },
+      ]
+    : [
+        { title: t("employee"), key: "FULL_NAME_LA", align: "start" },
+        { title: t("position"), key: "POS_NAME", align: "start" },
+        { title: t("section"), key: "SEC_NAME", align: "start" },
+        { title: t("branch"), key: "BR_NAME", align: "start" },
+        { title: "", key: "ACTION", align: "end", sortable: false, width: 56 },
+      ]
+);
+
+onMounted(onLoad);
+
+async function onLoad() {
+  nuxtApp.$openLoading();
+  await orgStore.acGetOrgManagementList({ user_name: "", pos_id: "", team_id: "", section_id: "", branch_code: "" });
   dataList.value = orgStore.getOrgManagementList;
   nuxtApp.$closeLoading();
-};
+}
 
-const goToEmployeeDetail = async (item: OrgManagementListModel) => {
-  nuxtApp.$router.push("/manage/employee/details/" + item.USER_NAME);
-};
+const openDetails = (e: { USER_NAME: string }) => router.push("/manage/employee/details/" + e.USER_NAME);
 
-// SEARCH EMPLOYEE
-const searchEmployeeModal = ref(false);
-const txtSearchUserName = ref("");
-const employeeSearchList = ref<EmployeeModel[]>([]);
-
-const onSearchEmployee = async () => {
-  nuxtApp.$openLoading();
-  await employeeStore.acGetEmployeeList({
-    user: txtSearchUserName.value,
-  });
-  employeeSearchList.value = employeeStore.getEmployeeList;
-  nuxtApp.$closeLoading();
-};
-
-const goToAddNew = async (item: EmployeeModel) => {
-  nuxtApp.$router.push("/manage/employee/details/" + item.USER_NAME);
+// Deletes every row that gives this person access, one by one; stops at the first refusal
+const onRemoveAll = (e: OrgManagementListModel) => {
+  nuxtApp
+    .$openAlert("Q", t("confirmRemoveAllAccess", { name: nameOf(e) }))
+    .then(async () => {
+      nuxtApp.$openLoading();
+      await orgStore.acGetOrgManagementDetail({ user_name: e.USER_NAME });
+      const rows = orgStore.getOrgManagementDetail.filter((d) => d.USER_NAME?.toLowerCase() == e.USER_NAME.toLowerCase());
+      if (rows.length == 0) {
+        nuxtApp.$closeLoading();
+        nuxtApp.$openAlert("W", t("noAccessToRemove")).then(onLoad);
+        return;
+      }
+      const result: any = await orgStore.acInsertOrgManagementList(rows.map((d) => ({ id: d.ID, action: ACTION_CODE.DELETE })));
+      nuxtApp.$closeLoading();
+      // Reload after an error too: the rows before it are already gone
+      nuxtApp.$openAlert(result.ERROR_CODE == "00" ? "S" : "E", result.ERROR_CODE + ": " + result.ERROR_DESC).then(onLoad);
+    })
+    .catch(() => {});
 };
 </script>
+
+<style scoped>
+.emp-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.emp-head__text {
+  min-width: 0;
+}
+.emp-head__title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-strong);
+}
+.emp-head__sub {
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.emp-head__add {
+  margin-left: auto;
+}
+.emp-head__btn-icon {
+  color: inherit;
+}
+.emp-neutral {
+  border-color: var(--color-line-strong);
+  color: var(--color-text-strong);
+}
+
+.emp-table {
+  border: 1px solid var(--color-line);
+  overflow: hidden;
+}
+.emp-table__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+.emp-table__search {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+.emp-table__search-icon {
+  color: var(--color-text-subtle);
+}
+.emp-table__filter {
+  flex: 0 1 200px;
+  min-width: 150px;
+}
+
+/* Quiet table: overrides the global .v-table styles in vuetify.css */
+.emp-table__grid {
+  color: var(--color-text-strong) !important;
+  font-size: var(--font-size-root) !important;
+}
+.emp-table__grid :deep(thead) {
+  background-color: transparent !important;
+}
+.emp-table__grid :deep(thead th) {
+  background-color: var(--color-surface-page) !important;
+  color: var(--color-text-subtle) !important;
+  font-size: var(--font-size-small);
+  font-weight: 600 !important;
+  border-bottom: 1px solid var(--color-line) !important;
+  white-space: nowrap;
+}
+.emp-table__grid :deep(tbody tr) {
+  background-color: transparent !important;
+  cursor: pointer;
+}
+.emp-table__grid :deep(tbody tr:hover) {
+  background-color: var(--color-surface-page) !important;
+}
+.emp-table__grid :deep(tbody td) {
+  border-bottom: 1px solid var(--color-line) !important;
+  height: 64px !important;
+}
+.emp-table__grid :deep(.v-data-table-footer) {
+  border-top: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-small);
+}
+
+.emp-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.emp-cell__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.emp-cell__name {
+  font-weight: 600;
+}
+.emp-cell__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+.two-line {
+  display: flex;
+  flex-direction: column;
+}
+.two-line__sub {
+  font-size: var(--font-size-small);
+  color: var(--color-text-subtle);
+}
+
+.emp-row-mobile td {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+.emp-row-mobile .emp-cell {
+  align-items: flex-start;
+}
+.emp-row-mobile__meta {
+  margin-top: 2px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-subtle);
+}
+.emp-row-mobile__action {
+  width: 48px;
+  vertical-align: top;
+}
+
+.emp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 16px;
+}
+.emp-empty__icon {
+  color: var(--color-line-strong);
+  margin-bottom: 8px;
+}
+.emp-empty__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+
+@media (max-width: 599px) {
+  .emp-head {
+    flex-wrap: wrap;
+  }
+  .emp-head__title {
+    font-size: 20px;
+  }
+  .emp-head__add {
+    width: 100%;
+    margin-left: 0;
+  }
+  .emp-table__toolbar {
+    padding: 12px;
+  }
+  .emp-table__search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .emp-table__filter {
+    flex: 1 1 100%;
+  }
+}
+</style>
