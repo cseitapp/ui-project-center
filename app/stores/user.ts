@@ -1,6 +1,7 @@
 export const useUserStore = defineStore("user", {
   state: () => ({
     userLoginList: [] as UserLoginModel[],
+    actionLogList: [] as UserActionLogModel[],
   }),
   getters: {
     getUserLoginList: (state): UserLoginModel[] => state.userLoginList,
@@ -25,6 +26,11 @@ export const useUserStore = defineStore("user", {
     },
     acResetDeviceCode(body: Object | null) {
       return userService.resetDevice(body);
+    },
+    async acGetActionLog(body: Object | null) {
+      const result = await userService.actionLog(body);
+      this.actionLogList = dataOf(result);
+      return result;
     },
   },
 });

@@ -53,6 +53,7 @@ const RULES: Record<string, Rule> = {
   "GET /api/files": { files: true },
   "GET /api/role/detail": { roles: ADMIN_DEV },
   "GET /api/user/login": { menu: USER_PAGE, branch: true },
+  "GET /api/user/action/log": { roles: ADMIN_DEV },
   "GET /api/passcode/list": { menu: PASSCODE_PAGE, branch: true },
 
   "POST /api/project/info": { roles: ADMIN_DEV, actor: "user" },

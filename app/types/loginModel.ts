@@ -142,3 +142,19 @@ export interface UserLoginModel {
   BR_CODE: string;
   BR_NAME_EN: string;
 }
+
+// One row of GET_USER_ACTION_LOG
+export interface UserActionLogModel {
+  ID: number;
+  USER_NAME: string;
+  FULL_NAME_LA: string | null;
+  FULL_NAME_EN: string | null;
+  ACTION_TYPE: string;
+  ACTION_BY: string | null;
+  ACTION_BY_NAME_LA: string | null;
+  ACTION_BY_NAME_EN: string | null;
+  ACTION_AT: string;
+  ACTION_STATUS: string;
+  ACTION_REASON: string | null;
+  PRO_ID: string | null;
+}

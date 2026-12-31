@@ -47,7 +47,22 @@
       </div>
     </header>
 
-    <v-card class="users-table" rounded="lg" elevation="0">
+    <v-tabs v-model="tab" color="primary" density="comfortable" class="users-tabs">
+      <v-tab value="users" class="text-none">
+        {{ $t("usersColumn") }}
+        <span class="users-tabs__count">{{ dataList.length }}</span>
+      </v-tab>
+      <v-tab value="log" class="text-none">{{ $t("history") }}</v-tab>
+    </v-tabs>
+
+    <div role="tabpanel" :aria-label="tab == 'log' ? $t('history') : $t('usersColumn')">
+    <project-action-log
+      v-if="tab == 'log' && item"
+      v-model:user="logUser"
+      :project-id="item.PRO_ID"
+      :people="dataList"
+    />
+    <v-card v-else class="users-table" rounded="lg" elevation="0">
       <div class="users-table__toolbar">
         <v-text-field
           v-model="txtSearch"
@@ -142,6 +157,7 @@
                 :item="item"
                 :is-admin="loginStore.isAdmin"
                 @edit="userRoleDialog.openEdit(item)"
+                @history="openHistory(item)"
                 @reset-device="onResetDeviceCode(item)"
                 @delete="onDeleteItem(item)"
               />
@@ -202,6 +218,7 @@
             :item="item"
             :is-admin="loginStore.isAdmin"
             @edit="userRoleDialog.openEdit(item)"
+            @history="openHistory(item)"
             @reset-device="onResetDeviceCode(item)"
             @delete="onDeleteItem(item)"
           />
@@ -226,6 +243,7 @@
         </template>
       </v-data-table>
     </v-card>
+    </div>
   </div>
 
   <project-user-role-dialog ref="userRoleDialog" @saved="onLoadUserRole" />
@@ -349,6 +367,18 @@ const clearFilters = () => {
   filterRole.value = null;
   filterBranch.value = null;
   filterSection.value = null;
+};
+
+// Tabs kept in the URL: ?tab=log&user=
+const tab = ref<string>(route.query.tab == "log" ? "log" : "users");
+const logUser = ref<string | null>(route.query.user ? String(route.query.user).toUpperCase() : null);
+watch([tab, logUser], ([t, u]) => {
+  const { tab: _tab, user: _user, ...query } = route.query;
+  navigateTo({ query: t == "log" ? { ...query, tab: "log", ...(u ? { user: u } : {}) } : query }, { replace: true });
+});
+const openHistory = (u: UserRoleModel) => {
+  logUser.value = String(u.USER_NAME).toUpperCase();
+  tab.value = "log";
 };
 
 const headers = computed<any[]>(() =>
@@ -509,6 +539,21 @@ const onResetDeviceCode = (u: UserRoleModel) => {
 }
 .users-head__btn-icon {
   color: inherit;
+}
+
+.users-tabs {
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-line);
+}
+.users-tabs__count {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface-page);
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-subtle);
 }
 
 .users-table {

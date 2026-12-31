@@ -1,5 +1,5 @@
 <template>
-  <!-- Row menu on the system users page: edit role, device reset and its history (ADMIN), delete -->
+  <!-- Row menu on the system users page: edit role, action history, device reset and its history (ADMIN), delete -->
   <v-menu location="bottom end">
     <template #activator="{ props: menu }">
       <v-btn v-bind="menu" icon="" variant="text" size="small" :aria-label="$t('moreActions')">
@@ -12,6 +12,13 @@
           <Icon name="material-symbols:edit-outline-rounded" class="mr-3" />
         </template>
         <v-list-item-title>{{ $t("editRole") }}</v-list-item-title>
+      </v-list-item>
+
+      <v-list-item @click="emit('history')">
+        <template #prepend>
+          <Icon name="material-symbols:history-rounded" class="mr-3" />
+        </template>
+        <v-list-item-title>{{ $t("viewHistory") }}</v-list-item-title>
       </v-list-item>
 
       <template v-if="props.isAdmin">
@@ -51,7 +58,7 @@
 
 <script setup lang="ts">
 const props = defineProps<{ item: UserRoleModel; isAdmin: boolean }>();
-const emit = defineEmits<{ edit: []; resetDevice: []; delete: [] }>();
+const emit = defineEmits<{ edit: []; history: []; resetDevice: []; delete: [] }>();
 </script>
 
 <style scoped>

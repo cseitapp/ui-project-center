@@ -5,4 +5,5 @@ export const userService = {
   resetPassword: (body: object | null) => apiPut("/api/login/password/reset", body),
   changePassword: (body: object | null) => apiPut("/api/login/password/change", body),
   resetDevice: (body: object | null) => apiPost("/api/login/device/reset", body),
+  actionLog: (body: object | null) => apiGet("/api/user/action/log", body),
 };
