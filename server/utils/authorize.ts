@@ -63,6 +63,12 @@ const RULES: Record<string, Rule> = {
 
   "POST /api/project/info": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/close": { roles: ADMIN_DEV, actor: "user" },
+  "GET /api/notification/type": { roles: ADMIN_DEV },
+  "POST /api/notification/type": { roles: ADMIN_DEV, actor: "user" },
+  "GET /api/notification/codes": { roles: ADMIN_DEV },
+  "POST /api/notification/code": { roles: ADMIN_DEV, actor: "user" },
+  "GET /api/notification/push": { roles: ADMIN_DEV },
+  "POST /api/notification/push": { roles: ADMIN_DEV, actor: "action_by" },
   "POST /api/project/manager": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/deploy": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/unit": { roles: ADMIN_DEV, actor: "user" },

@@ -217,6 +217,13 @@
           @count="counts.documents = $event"
         />
 
+        <project-push-section
+          v-if="canSetup"
+          id="push"
+          :project-id="item.PRO_ID"
+          @count="counts.push = $event"
+        />
+
         <project-activity-section
           v-if="canSetup"
           id="activity"
@@ -384,6 +391,7 @@ const counts = reactive<Record<string, number | null>>({
   people: null,
   units: null,
   documents: null,
+  push: null,
 });
 // Access and activity read admin/dev-only APIs, so they show only to those who may set up the system
 const sections = computed(() =>
@@ -394,6 +402,7 @@ const sections = computed(() =>
     { id: "people", title: t("responsiblePeople"), count: counts.people, show: true },
     { id: "units", title: t("userUnits"), count: counts.units, show: true },
     { id: "documents", title: t("systemDocuments"), count: counts.documents, show: true },
+    { id: "push", title: t("pushNotifications"), count: counts.push, show: canSetup.value },
     { id: "activity", title: t("recentActivity"), count: counts.activity, show: canSetup.value },
   ].filter((s) => s.show)
 );
