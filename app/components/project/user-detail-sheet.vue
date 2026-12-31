@@ -83,6 +83,39 @@
           </nuxt-link>
         </section>
 
+        <section v-if="canSeeSessions" class="ud__section">
+          <h3 class="ud__label">{{ $t("activeSessions") }}</h3>
+          <p v-if="loading" class="ud__muted">…</p>
+          <p v-else-if="sessionsFailed" class="ud__muted">{{ sessionsFailed }}</p>
+          <p v-else-if="sessions.length == 0" class="ud__muted">{{ $t("noActiveSessions") }}</p>
+          <ul v-else class="ud__log">
+            <li v-for="s in sessions" :key="s.SESSION_ID" class="ud__log-row">
+              <span class="ud__log-type">{{ $t("sessionStarted") }} {{ s.CREATED_AT }}</span>
+              <span class="ud__sub">
+                <span class="ud__mono">{{ s.IP_ADDRESS || "—" }}</span>
+                · {{ $t("lastRefresh") }} {{ s.LAST_REFRESH_AT || "—" }}
+              </span>
+            </li>
+          </ul>
+          <div class="ud__row-links">
+            <nuxt-link :to="sessionsLink" class="ud__link">
+              {{ $t("seeAllSessions") }}
+              <Icon name="material-symbols:arrow-forward-rounded" size="1rem" />
+            </nuxt-link>
+            <v-btn
+              v-if="props.canRevoke && sessions.length > 0"
+              variant="outlined"
+              rounded="lg"
+              size="small"
+              class="text-none ud__danger"
+              @click="emit('revokeSessions', sessions.length)"
+            >
+              <Icon name="material-symbols:logout-rounded" size="1rem" class="mr-1" />
+              {{ $t("logOutEverywhere") }}
+            </v-btn>
+          </div>
+        </section>
+
         <section class="ud__section">
           <h3 class="ud__label">{{ $t("recentActivity") }}</h3>
           <p v-if="loading" class="ud__muted">…</p>
@@ -123,13 +156,16 @@
 import { useI18n } from "vue-i18n";
 import { useDisplay } from "vuetify";
 
-const props = defineProps<{ user: UserRoleModel | null; projectId: string; isAdmin: boolean }>();
-const emit = defineEmits<{ close: []; changeRole: []; resetDevice: []; remove: []; history: [] }>();
+const props = defineProps<{ user: UserRoleModel | null; projectId: string; isAdmin: boolean; canRevoke?: boolean }>();
+const emit = defineEmits<{ close: []; changeRole: []; resetDevice: []; remove: []; history: []; revokeSessions: [count: number] }>();
 
 const { t, te, locale } = useI18n();
 const { xs: phone } = useDisplay();
 const menuStore = useMenuStore();
 const userStore = useUserStore();
+const loginStore = useLoginStore();
+// The session list is for ADMIN and DEV (as at the API)
+const canSeeSessions = computed(() => loginStore.isAdmin || loginStore.isDev);
 
 const u = computed(() => props.user!);
 const en = computed(() => locale.value == "en");
@@ -142,8 +178,25 @@ const previewLink = computed(() => ({
   query: { tab: "preview", user: props.user?.USER_NAME },
 }));
 
+const sessionsLink = computed(() => ({
+  path: "/project/session/" + props.projectId,
+  query: { user: props.user?.USER_NAME },
+}));
+
 const loading = ref(false);
 const menus = ref<MenuModel[]>([]);
+const sessions = ref<SessionModel[]>([]);
+const sessionsFailed = ref("");
+
+// Sessions in use now; also called after they were ended
+const loadSessions = async (name: string) => {
+  if (!canSeeSessions.value) return;
+  const result: ResponseModel = await sessionService.list({ project_id: props.projectId, user_name: name, status: "A" });
+  if (props.user?.USER_NAME != name) return;
+  sessionsFailed.value = result.ERROR_CODE == "00" ? "" : result.ERROR_CODE + ": " + result.ERROR_DESC;
+  sessions.value = result.ERROR_CODE == "00" ? dataOf(result) : [];
+};
+defineExpose({ reloadSessions: () => props.user && loadSessions(props.user.USER_NAME) });
 const log = ref<UserActionLogModel[]>([]);
 
 // Personal menus (pages, not group headings) and the last 5 actions of the last 30 days
@@ -152,12 +205,15 @@ watch(
   async (name) => {
     menus.value = [];
     log.value = [];
+    sessions.value = [];
+    sessionsFailed.value = "";
     loading.value = false;
     if (!name) return;
     loading.value = true;
     await Promise.all([
       menuStore.acGetUserMenuList({ project_id: props.projectId, user_name: name }),
       userStore.acGetActionLog({ project_id: props.projectId, user_name: name, days: 30 }),
+      loadSessions(name),
     ]);
     if (props.user?.USER_NAME != name) return; // another user was opened meanwhile
     menus.value = menuStore.userMenuList.filter((m) => m.TYPE != "M" && String((m as any).USER_NAME ?? name).toUpperCase() == name.toUpperCase());
@@ -305,6 +361,18 @@ watch(
 .ud__link:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+.ud__row-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.ud__danger {
+  margin-top: 12px;
+  border-color: rgb(var(--v-theme-error), 0.5);
+  color: rgb(var(--v-theme-error));
 }
 .ud__foot {
   display: flex;

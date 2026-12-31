@@ -11,6 +11,7 @@ export interface ResponseModel {
   ERROR_CODE: string;
   ERROR_DESC: string;
   DATA: any[];
+  [extra: string]: any;
 }
 
 // Converts JSON strings to/from your types
@@ -214,6 +215,7 @@ const typeMap: any = {
       { json: "ERROR_DESC", js: "ERROR_DESC", typ: "" },
       { json: "DATA", js: "DATA", typ: a("any") },
     ],
-    false
+    // Extra fields (such as TOTAL on /api/session) are allowed; the three above are checked
+    "any"
   ),
 };

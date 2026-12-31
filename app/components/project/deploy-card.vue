@@ -55,9 +55,12 @@
             <Icon name="material-symbols:download-rounded" class="mr-1" />
             {{ $t("download") }}
           </v-btn>
-          <a v-else :href="item.URL" target="_blank" rel="noopener" class="deploy-link" :title="item.URL">
-            {{ item.URL }}
-          </a>
+          <span v-else class="deploy-url__row">
+            <a :href="item.URL" target="_blank" rel="noopener" class="deploy-link" :title="item.URL">
+              {{ item.URL }}
+            </a>
+            <base-copy-button :text="item.URL" :label="$t('copyUrl')" />
+          </span>
         </template>
         <span v-else class="deploy-muted">{{ item.URL || "—" }}</span>
         <span v-if="item.NOTE" class="deploy-note" :title="item.NOTE">{{ item.NOTE }}</span>
@@ -276,6 +279,13 @@ const onDelete = (item: ProjectDeployModel) => {
   align-items: flex-start;
   gap: 2px;
   padding: 6px 0;
+}
+.deploy-url__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
 }
 .deploy-note {
   display: inline-block;

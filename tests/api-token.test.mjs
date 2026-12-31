@@ -162,3 +162,25 @@ test("the browser never gets the Project Center address or api key", async () =>
   const publicPart = nuxtConfig.slice(nuxtConfig.indexOf("public:"));
   assert.doesNotMatch(publicPart, /PROJECT_CENTER_PATH|PROJECT_CENTER_X_API_KEY|projectCenterApiKey/);
 });
+
+test("a session revoked by an admin ends here too and sends the browser to login", async () => {
+  const cookie = await login();
+  upstream["/api/user"] = () => ({ ERROR_CODE: "401", ERROR_DESC: "Session revoked", DATA: [] });
+  const revoked = await request("/proxy?path=/api/user&body=%7B%7D", { cookie });
+  assert.equal(revoked.status, 401);
+
+  // the UI session is gone, so the next call does not reach Project Center
+  delete upstream["/api/user"];
+  const before = calls.length;
+  const next = await request("/proxy", { cookie, method: "POST", body: { path: "/api/role/user", body: {} } });
+  assert.equal(next.status, 401);
+  assert.ok(!calls.slice(before).some((c) => c.path === "/api/role/user"));
+});
+
+test("other answers with code 401 are passed on as they are", async () => {
+  const cookie = await login();
+  upstream["/api/user"] = () => ({ ERROR_CODE: "401", ERROR_DESC: "Unauthorized", DATA: [] });
+  const response = await request("/proxy?path=/api/user&body=%7B%7D", { cookie });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).ERROR_DESC, "Unauthorized");
+});

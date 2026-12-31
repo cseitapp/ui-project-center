@@ -12,15 +12,23 @@
       <div class="detail-head__text">
         <div class="detail-head__title-row">
           <h1 class="detail-head__title">{{ primaryName }}</h1>
-          <span class="detail-head__code">{{ item.PRO_ID }}</span>
+          <span class="detail-head__code">
+            {{ item.PRO_ID }}
+            <base-copy-button :text="item.PRO_ID" :label="$t('copySystemCode')" density="compact" class="no-print" />
+          </span>
           <span v-if="status" class="detail-head__status">
             <span class="detail-head__dot" :class="status.CLASS?.replace('text-', 'bg-')" />
             {{ status.TEXT }}
           </span>
         </div>
         <p class="detail-head__en">{{ secondaryName }}</p>
+        <p class="detail-print-note">{{ printNote }}</p>
       </div>
       <div class="detail-head__actions">
+        <v-btn variant="outlined" rounded="lg" height="40" class="text-none detail-head__open" @click="onPrint">
+          <Icon name="material-symbols:print-outline-rounded" size="1.1rem" class="mr-1" />
+          {{ $t("print") }}
+        </v-btn>
         <v-btn
           v-if="mainLink"
           :href="mainLink"
@@ -99,6 +107,7 @@
                 <a v-if="mainLink" :href="mainLink" target="_blank" rel="noopener" class="overview__link">
                   {{ mainLink }}
                 </a>
+                <base-copy-button v-if="mainLink" :text="mainLink" :label="$t('copyUrl')" class="no-print" />
                 <span v-else>—</span>
               </dd>
             </div>
@@ -108,6 +117,13 @@
             </div>
           </dl>
         </project-detail-section>
+
+        <project-access-section
+          v-if="canSetup"
+          id="access"
+          :project-id="item.PRO_ID"
+          @count="counts.access = $event"
+        />
 
         <project-deploy-card
           id="deploy"
@@ -132,6 +148,14 @@
           :project-id="item.PRO_ID"
           :can-edit="canEdit"
           @count="counts.documents = $event"
+        />
+
+        <project-activity-section
+          v-if="canSetup"
+          id="activity"
+          class="no-print"
+          :project-id="item.PRO_ID"
+          @count="counts.activity = $event"
         />
       </div>
     </div>
@@ -181,22 +205,40 @@ const mainLink = computed(() => {
 });
 
 const counts = reactive<Record<string, number | null>>({
+  access: null,
+  activity: null,
   deploy: null,
   people: null,
   units: null,
   documents: null,
 });
-const sections = computed(() => [
-  { id: "overview", title: t("overview"), count: null },
-  { id: "deploy", title: t("deployInfo"), count: counts.deploy },
-  { id: "people", title: t("responsiblePeople"), count: counts.people },
-  { id: "units", title: t("userUnits"), count: counts.units },
-  { id: "documents", title: t("systemDocuments"), count: counts.documents },
-]);
+// Access and activity read admin/dev-only APIs, so they show only to those who may set up the system
+const sections = computed(() =>
+  [
+    { id: "overview", title: t("overview"), count: null, show: true },
+    { id: "access", title: t("accessSummary"), count: counts.access, show: canSetup.value },
+    { id: "deploy", title: t("deployInfo"), count: counts.deploy, show: true },
+    { id: "people", title: t("responsiblePeople"), count: counts.people, show: true },
+    { id: "units", title: t("userUnits"), count: counts.units, show: true },
+    { id: "documents", title: t("systemDocuments"), count: counts.documents, show: true },
+    { id: "activity", title: t("recentActivity"), count: counts.activity, show: canSetup.value },
+  ].filter((s) => s.show)
+);
+
+// Printing: a one-line note says when and by whom; the print styles below hide the app around the page
+const printNote = ref("");
+const onPrint = () => {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, "0");
+  const at = `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  printNote.value = t("printedAtBy", { at, user: loginStore.loginUser?.USER_NAME ?? "" });
+  nextTick(() => window.print());
+};
 const setupLinks = computed(() => [
   { to: "/project/user/" + item.value?.PRO_ID, title: t("userSettings"), icon: "material-symbols:group-outline-rounded" },
   { to: "/project/role/" + item.value?.PRO_ID, title: t("systemRole"), icon: "material-symbols:shield-person-outline-rounded" },
   { to: "/project/menu/" + item.value?.PRO_ID, title: t("menuSettings"), icon: "material-symbols:menu-rounded" },
+  { to: "/project/session/" + item.value?.PRO_ID, title: t("sessions"), icon: "material-symbols:devices-outline-rounded" },
 ]);
 
 // The section list follows the scroll; a click scrolls to that section
@@ -269,6 +311,53 @@ onBeforeUnmount(() => {
 });
 </script>
 
+<style>
+/* Print: only the system summary. Limited to this page, since this block stays loaded after leaving it. */
+.detail-print-note {
+  display: none;
+}
+@media print {
+  body:has(.detail-page) .v-navigation-drawer,
+  body:has(.detail-page) .v-app-bar,
+  body:has(.detail-page) header.v-toolbar,
+  .detail-page .detail-page__back,
+  .detail-page .detail-toc,
+  .detail-page .detail-head__actions,
+  .detail-page .no-print,
+  .detail-page .detail-section__action,
+  .detail-page .copy-btn,
+  .detail-page .unit__remove,
+  .detail-page .v-data-table-footer,
+  .detail-page .v-btn {
+    display: none !important;
+  }
+  body:has(.detail-page) .v-main {
+    padding: 0 !important;
+  }
+  body:has(.detail-page),
+  body:has(.detail-page) .v-application,
+  body:has(.detail-page) .v-main {
+    background: var(--color-surface) !important;
+  }
+  .detail-page .detail-body {
+    display: block;
+  }
+  .detail-page .detail-sections {
+    gap: 12px;
+  }
+  .detail-page .detail-section {
+    break-inside: avoid;
+    border-color: var(--color-line-strong) !important;
+  }
+  .detail-page .detail-print-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--color-text-subtle);
+  }
+}
+</style>
+
 <style scoped>
 .detail-page__back {
   display: inline-flex;
@@ -316,6 +405,9 @@ onBeforeUnmount(() => {
   color: var(--color-text-strong);
 }
 .detail-head__code {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
   padding: 1px 7px;

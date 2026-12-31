@@ -3,7 +3,16 @@
   <section class="detail-section" :aria-labelledby="titleId">
     <header class="detail-section__head">
       <div class="detail-section__titles">
-        <h2 :id="titleId" class="detail-section__title">{{ props.title }}</h2>
+        <h2 :id="titleId" class="detail-section__title">
+          {{ props.title }}
+          <base-copy-button
+            v-if="sectionId"
+            :text="sectionLink"
+            :label="$t('copySectionLink', { name: props.title })"
+            icon="material-symbols:link-rounded"
+            class="detail-section__anchor"
+          />
+        </h2>
         <p v-if="props.hint" class="detail-section__hint">{{ props.hint }}</p>
       </div>
       <div v-if="slots.action" class="detail-section__action">
@@ -22,6 +31,12 @@ const props = withDefaults(
   { padded: false }
 );
 const slots = useSlots();
+// The section's id comes from the page (id="deploy"); its link opens the page at this section
+const attrs = useAttrs();
+const sectionId = computed(() => (typeof attrs.id == "string" ? attrs.id : ""));
+const sectionLink = computed(() =>
+  import.meta.client ? location.origin + location.pathname + "#" + sectionId.value : ""
+);
 const titleId = "section-title-" + useId();
 </script>
 
@@ -52,6 +67,26 @@ const titleId = "section-title-" + useId();
   font-size: 16px;
   font-weight: 700;
   color: var(--color-text-strong);
+}
+.detail-section__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+/* Shown on hover or keyboard focus; always on touch screens */
+.detail-section__anchor {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.detail-section__head:hover .detail-section__anchor,
+.detail-section__anchor:focus-visible,
+.detail-section__anchor.copy-btn--done {
+  opacity: 1;
+}
+@media (hover: none) {
+  .detail-section__anchor {
+    opacity: 1;
+  }
 }
 .detail-section__hint {
   font-size: 13px;

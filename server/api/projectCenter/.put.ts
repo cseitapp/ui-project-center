@@ -3,7 +3,7 @@ import fetchData from "../../utils/fetchData";
 import isAuth from "../../utils/isAuth";
 import { callAuthApi, saveAuthTokens, toAuthTokens } from "../../utils/jwtAuth";
 import isSendError from "../../utils/isSendError";
-import { projectCenterHeaders, projectCenterUrl } from "../../utils/projectCenter";
+import { checkRevoked, projectCenterHeaders, projectCenterUrl } from "../../utils/projectCenter";
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -41,10 +41,7 @@ export default defineEventHandler(async (event) => {
     headers: projectCenterHeaders(event),
     body: newBody,
   })
-    .then(async (result: any) => {
-  
-      return result;
-    })
+    .then((result: any) => checkRevoked(event, result))
     .catch((err: any) => {
       return isSendError(event, err);
     });

@@ -322,15 +322,19 @@
   <project-user-bulk-role-dialog ref="bulkRole" @saved="onLoadUserRole" />
   <project-user-detail-sheet
     v-if="item"
+    ref="detailSheet"
     :user="detailUser"
     :project-id="item.PRO_ID"
     :is-admin="loginStore.isAdmin"
+    :can-revoke="canRevoke"
+    @revoke-sessions="(n: number) => revokeDialog.show({ kind: 'user', userName: detailUser!.USER_NAME, name: nameOf(detailUser!) || detailUser!.USER_NAME, count: n })"
     @close="detailUser = null"
     @change-role="userRoleDialog.openEdit(detailUser)"
     @reset-device="onResetDeviceCode(detailUser!)"
     @remove="onDeleteItem(detailUser!)"
     @history="openHistory(detailUser!)"
   />
+  <project-session-revoke-dialog v-if="item" ref="revokeDialog" :project-id="item.PRO_ID" @done="detailSheet?.reloadSessions()" />
   <project-employee-search-dialog
     v-model="employeeModal"
     :user-roles="dataList"
@@ -366,12 +370,18 @@ const employeeModal = ref(false);
 const userRoleDialog = ref();
 const bulkAdd = ref();
 const bulkRole = ref();
+const detailSheet = ref();
+const revokeDialog = ref();
 
 const en = computed(() => locale.value == "en");
 const systemName = computed(() =>
   en.value ? item.value?.PRO_NAME_EN || item.value?.PRO_NAME_LA : item.value?.PRO_NAME_LA
 );
 const backTo = computed(() => (item.value ? "/project/details/" + item.value.PRO_ID : "/project"));
+// Project Center's own sessions are for ADMIN only (like its roles and menus)
+const canRevoke = computed(
+  () => loginStore.isAdmin || (loginStore.isDev && item.value?.PRO_ID != nuxtApp.$env.projectID)
+);
 
 // Text in the chosen language, falling back to Lao
 const nameOf = (u: UserRoleModel) => (en.value ? u.FULL_NAME_EN || u.FULL_NAME_LA : u.FULL_NAME_LA);
@@ -423,7 +433,15 @@ watch(filterBranch, () => {
 });
 
 // Login status chips; each shows how many users of the other filters it would leave
-const filterStatus = ref<UserStatus>("all");
+// ?status=never|noDevice|idle opens the list already filtered (links from the system details page)
+const STATUSES: UserStatus[] = ["all", "never", "noDevice", "idle"];
+const filterStatus = ref<UserStatus>(STATUSES.includes(route.query.status) ? route.query.status : "all");
+watch(filterStatus, (v) => {
+  if (route.query.status && route.query.status !== v) {
+    const { status: _status, ...query } = route.query;
+    navigateTo({ query }, { replace: true });
+  }
+});
 const statusChips = computed(() => {
   const now = Date.now();
   const base = dataList.value.filter((u) => matchesFilters(u, "all"));

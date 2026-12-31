@@ -57,6 +57,8 @@ const RULES: Record<string, Rule> = {
   "GET /api/user/action/log": { roles: ADMIN_DEV },
   "GET /api/passcode/list": { menu: PASSCODE_PAGE, branch: true },
   "GET /api/passcode/log": { menu: PASSCODE_PAGE, branch: true },
+  "GET /api/session": { roles: ADMIN_DEV },
+  "GET /api/session/tokens": { roles: ADMIN_DEV },
 
   "POST /api/project/info": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/manager": { roles: ADMIN_DEV, actor: "user" },
@@ -71,6 +73,8 @@ const RULES: Record<string, Rule> = {
   "POST /api/files/upload": { roles: ADMIN_DEV, files: true },
   "POST /api/files/remove": { roles: ADMIN_DEV, files: true },
   "POST /api/org/management": { menu: "/manage/employee", actor: "create_user" },
+  // The API takes who revoked from the access token
+  "POST /api/session/revoke": { roles: ADMIN_DEV, own: true },
 
   "POST /api/user/login": { menu: USER_PAGE, target: true, actor: "user" },
   "POST /api/login/unlock": { menu: USER_PAGE, target: true, actor: "action_by" },
