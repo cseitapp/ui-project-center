@@ -1,5 +1,5 @@
 <template>
-  <!-- Row menu on the menu settings page: edit, delete (blocked while the menu is in use) -->
+  <!-- Row menu on the menu settings page: edit, move up/down, delete (blocked while the menu is in use) -->
   <v-menu location="bottom end">
     <template #activator="{ props: menu }">
       <v-btn v-bind="menu" icon="" variant="text" size="small" :aria-label="$t('moreActions')">
@@ -12,6 +12,18 @@
           <Icon name="material-symbols:edit-outline-rounded" class="mr-3" />
         </template>
         <v-list-item-title>{{ $t("editMenu") }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item v-if="props.canUp" @click="emit('up')">
+        <template #prepend>
+          <Icon name="material-symbols:arrow-upward-rounded" class="mr-3" />
+        </template>
+        <v-list-item-title>{{ $t("moveUp") }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item v-if="props.canDown" @click="emit('down')">
+        <template #prepend>
+          <Icon name="material-symbols:arrow-downward-rounded" class="mr-3" />
+        </template>
+        <v-list-item-title>{{ $t("moveDown") }}</v-list-item-title>
       </v-list-item>
 
       <v-divider class="my-1" />
@@ -35,8 +47,8 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ blockReason: string }>();
-const emit = defineEmits<{ edit: []; delete: [] }>();
+const props = defineProps<{ blockReason: string; canUp?: boolean; canDown?: boolean }>();
+const emit = defineEmits<{ edit: []; delete: []; up: []; down: [] }>();
 </script>
 
 <style scoped>

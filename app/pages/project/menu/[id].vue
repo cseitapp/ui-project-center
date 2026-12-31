@@ -46,7 +46,7 @@
           {{ $t("addPersonalMenu") }}
         </v-btn>
         <v-btn
-          v-else-if="activeRole"
+          v-else-if="tab == 'roles' && activeRole"
           color="primary"
           variant="flat"
           rounded="lg"
@@ -73,9 +73,12 @@
         {{ $t("personalMenus") }}
         <span class="menus-tabs__count">{{ people.length }}</span>
       </v-tab>
+      <v-tab value="preview" class="text-none">
+        {{ $t("userPreview") }}
+      </v-tab>
     </v-tabs>
 
-    <div role="tabpanel" :aria-label="tab == 'all' ? $t('allMenus') : tab == 'roles' ? $t('accessRights') : $t('personalMenus')">
+    <div role="tabpanel" :aria-label="tabLabel">
     <!-- All menus, grouped under their main menu -->
     <v-card v-if="tab == 'all'" class="menus-card" rounded="lg" elevation="0">
       <div class="menus-card__toolbar">
@@ -95,6 +98,19 @@
             <Icon name="material-symbols:search-rounded" size="1.25rem" class="menus-muted" />
           </template>
         </v-text-field>
+        <v-chip-group v-model="filterStatus" mandatory class="menus-card__chips" :aria-label="$t('status')">
+          <v-chip value="all" variant="outlined" size="small" class="menu-chip" selected-class="menus-chip--on">{{ $t("all") }}</v-chip>
+          <v-chip value="on" variant="outlined" size="small" class="menu-chip" selected-class="menus-chip--on">{{ $t("menuOn") }}</v-chip>
+          <v-chip value="off" variant="outlined" size="small" class="menu-chip" selected-class="menus-chip--on">{{ $t("menuOff") }}</v-chip>
+        </v-chip-group>
+        <p class="menus-card__order-note" aria-live="polite">
+          <template v-if="orderState == 'saving'">{{ $t("savingOrder") }}</template>
+          <template v-else-if="orderState == 'saved'">
+            <Icon name="material-symbols:check-rounded" size="1rem" class="menus-card__ok" />
+            {{ $t("orderSaved") }}
+          </template>
+          <template v-else-if="!canReorder && allMenus.length">{{ $t("reorderNeedsAll") }}</template>
+        </p>
       </div>
 
       <div v-if="groups.length" class="menus-table-wrap">
@@ -109,10 +125,31 @@
               <th scope="col" class="col-action"><span class="sr-only">{{ $t("moreActions") }}</span></th>
             </tr>
           </thead>
-          <tbody v-for="g in groups" :key="g.main.MENU_ID">
-            <tr class="menu-group">
+          <tbody
+            v-for="(g, gi) in groups"
+            :key="g.main.MENU_ID"
+            :class="{ 'menu-drop': drag.kind == 'main' && drag.over == g.main.MENU_ID && drag.id != g.main.MENU_ID, 'menu-dragging': drag.kind == 'main' && drag.id == g.main.MENU_ID }"
+            @dragover="onDragOver($event, 'main', g.main)"
+            @drop="onDrop($event, 'main', g.main)"
+          >
+            <tr
+              class="menu-group"
+              :draggable="canReorder && drag.armed == g.main.MENU_ID ? 'true' : 'false'"
+              @dragstart="onDragStart($event, 'main', g.main)"
+              @dragend="onDragEnd"
+            >
               <th scope="rowgroup">
                 <div class="menu-group__inner">
+                  <span
+                    v-if="canReorder"
+                    class="menu-handle"
+                    :title="$t('dragToReorder', { name: nameOf(g.main) })"
+                    aria-hidden="true"
+                    @pointerdown="drag.armed = g.main.MENU_ID"
+                    @pointerup="drag.armed = ''"
+                  >
+                    <Icon name="material-symbols:drag-indicator" size="1.1rem" />
+                  </span>
                   <menu-icon :item="g.main" />
                   <span class="menu-name">
                     <span class="menu-name__main">
@@ -141,14 +178,37 @@
                 </v-btn>
                 <menu-row-actions
                   :block-reason="blockReason(g.main)"
+                  :can-up="canReorder && gi > 0"
+                  :can-down="canReorder && gi < groups.length - 1"
                   @edit="menuForm.openEdit(g.main)"
                   @delete="onDeleteMenuItem(g.main)"
+                  @up="moveBy('main', g.main, -1)"
+                  @down="moveBy('main', g.main, 1)"
                 />
               </td>
             </tr>
-            <tr v-for="m in g.subs" :key="m.MENU_ID" class="menu-row">
+            <tr
+              v-for="(m, mi) in g.subs"
+              :key="m.MENU_ID"
+              :class="['menu-row', { 'menu-drop': drag.kind == 'sub' && drag.over == m.MENU_ID && drag.id != m.MENU_ID, 'menu-dragging': drag.kind == 'sub' && drag.id == m.MENU_ID }]"
+              :draggable="canReorder && drag.armed == m.MENU_ID ? 'true' : 'false'"
+              @dragstart.stop="onDragStart($event, 'sub', m)"
+              @dragend="onDragEnd"
+              @dragover="onDragOver($event, 'sub', m)"
+              @drop="onDrop($event, 'sub', m)"
+            >
               <th scope="row">
-                <div class="menu-row__name">
+                <div :class="['menu-row__name', { 'menu-row__name--drag': canReorder }]">
+                  <span
+                    v-if="canReorder"
+                    class="menu-handle"
+                    :title="$t('dragToReorder', { name: nameOf(m) })"
+                    aria-hidden="true"
+                    @pointerdown="drag.armed = m.MENU_ID"
+                    @pointerup="drag.armed = ''"
+                  >
+                    <Icon name="material-symbols:drag-indicator" size="1.1rem" />
+                  </span>
                   <menu-icon :item="m" />
                   <span class="menu-name">
                     <span class="menu-name__main">
@@ -167,13 +227,26 @@
                   {{ isOn(m) ? $t("menuOn") : $t("menuOff") }}
                 </span>
               </td>
-              <td class="col-roles"><span class="menu-num">{{ roleCount(m) }}</span></td>
+              <td class="col-roles">
+                <button
+                  type="button"
+                  class="menu-num menu-num--link"
+                  :aria-label="$t('editRolesOf', { name: nameOf(m), n: roleCount(m) })"
+                  @click="roleAccess.show(m)"
+                >
+                  {{ roleCount(m) }}
+                </button>
+              </td>
               <td class="col-order"><span class="menu-num menu-num--subtle">{{ m.MENU_ORDER }}</span></td>
               <td class="col-action">
                 <menu-row-actions
                   :block-reason="blockReason(m)"
+                  :can-up="canReorder && mi > 0"
+                  :can-down="canReorder && mi < g.subs.length - 1"
                   @edit="menuForm.openEdit(m)"
                   @delete="onDeleteMenuItem(m)"
+                  @up="moveBy('sub', m, -1)"
+                  @down="moveBy('sub', m, 1)"
                 />
               </td>
             </tr>
@@ -192,7 +265,12 @@
             {{ $t("addMenu") }}
           </v-btn>
         </template>
-        <p v-else class="menus-empty__title">{{ $t("noMenuFound") }}</p>
+        <template v-else>
+          <p class="menus-empty__title">{{ $t("noMenuFound") }}</p>
+          <v-btn variant="outlined" rounded="lg" class="text-none mt-3 menus-neutral" @click="clearMenuFilters">
+            {{ $t("clearFilter") }}
+          </v-btn>
+        </template>
       </div>
     </v-card>
 
@@ -241,6 +319,16 @@
                 {{ $t("menuCount", { n: roleMenuPages(activeRole.ROLE_ID) }, roleMenuPages(activeRole.ROLE_ID)) }}
               </p>
             </div>
+            <v-btn
+              v-if="roles.length > 1"
+              variant="outlined"
+              rounded="lg"
+              class="text-none menus-neutral access__head-btn"
+              @click="copyRoles.show(activeRole)"
+            >
+              <Icon name="material-symbols:content-copy-outline-rounded" size="1.1rem" class="mr-1" />
+              {{ $t("copyFromRole") }}
+            </v-btn>
           </header>
 
           <div v-if="roleMenus.length == 0" class="menus-empty menus-empty--inline">
@@ -295,7 +383,7 @@
     </div>
 
     <!-- Personal menus: given to one person on top of their role's menus -->
-    <div v-else class="access">
+    <div v-else-if="tab == 'people'" class="access">
       <div v-if="people.length == 0" class="menus-card menus-empty">
         <Icon name="material-symbols:person-add-outline-rounded" size="2.5rem" class="menus-empty__icon" />
         <p class="menus-empty__title">{{ $t("noPersonalMenuYet") }}</p>
@@ -396,11 +484,16 @@
         </section>
       </template>
     </div>
+
+    <!-- What one user of the system really sees -->
+    <menu-user-preview v-else v-model="previewUser" :users="users" :roles="roles" />
     </div>
   </div>
 
   <menu-form-dialog ref="menuForm" :project-id="item?.PRO_ID" @saved="onLoadAllMenu" />
   <menu-role-menu-dialog ref="roleMenuDialog" :project-id="item?.PRO_ID" @saved="onDialogSaved" />
+  <menu-role-access-dialog ref="roleAccess" :roles="roles" @saved="onLoadMenuRole" />
+  <menu-copy-roles-dialog ref="copyRoles" :roles="roles" @saved="onLoadMenuRole" />
 </template>
 
 <script setup lang="ts">
@@ -429,21 +522,29 @@ const item = ref<ProjectListModel>();
 const txtSearch = ref("");
 const menuForm = ref();
 const roleMenuDialog = ref();
+const roleAccess = ref();
+const copyRoles = ref();
+const loginStore = useLoginStore();
 
-// The open tab, role and person live in the URL (?tab=roles&role=ID, ?tab=people&user=NAME),
-// so other pages can link here
-const TABS = ["all", "roles", "people"];
+// The open tab, role and person live in the URL (?tab=roles&role=ID, ?tab=people&user=NAME,
+// ?tab=preview&user=NAME), so other pages can link here
+const TABS = ["all", "roles", "people", "preview"];
 const tab = ref<string>(
   TABS.includes(route.query.tab) ? route.query.tab : route.query.role ? "roles" : route.query.user ? "people" : "all"
 );
 const roleId = ref<string>(route.query.role ? String(route.query.role) : "");
-const userSel = ref<string>(route.query.user ? String(route.query.user).toUpperCase() : "");
-watch([tab, roleId, userSel], () => {
+const userSel = ref<string>(tab.value == "people" && route.query.user ? String(route.query.user).toUpperCase() : "");
+const previewUser = ref<string>(tab.value == "preview" && route.query.user ? String(route.query.user).toUpperCase() : "");
+watch([tab, roleId, userSel, previewUser], () => {
   const query: any = { ...route.query, tab: tab.value == "all" ? undefined : tab.value };
   query.role = tab.value == "roles" && roleId.value ? roleId.value : undefined;
-  query.user = tab.value == "people" && userSel.value ? userSel.value : undefined;
+  const who = tab.value == "people" ? userSel.value : tab.value == "preview" ? previewUser.value : "";
+  query.user = who || undefined;
   navigateTo({ query }, { replace: true });
 });
+const tabLabel = computed(
+  () => ({ all: t("allMenus"), roles: t("accessRights"), people: t("personalMenus"), preview: t("userPreview") })[tab.value] ?? ""
+);
 
 const en = computed(() => locale.value == "en");
 const systemName = computed(() =>
@@ -496,19 +597,89 @@ const blockReason = (m: AllMenuModel) => {
   return p > 0 ? t("menuInPersonal", { n: p }, p) : "";
 };
 
+// Search and status filter; dragging works only on the full list, where the order is clear
+const filterStatus = ref<"all" | "on" | "off">("all");
+const canReorder = computed(() => !(txtSearch.value ?? "").trim() && filterStatus.value == "all");
+const clearMenuFilters = () => {
+  txtSearch.value = "";
+  filterStatus.value = "all";
+};
 const groups = computed(() => {
   const q = (txtSearch.value ?? "").trim().toLowerCase();
   const hit = (m: AllMenuModel) =>
     !q || [m.MENU_NAME_LA, m.MENU_NAME_EN, m.PATH].some((v) => (v ?? "").toLowerCase().includes(q));
+  const statusOk = (m: AllMenuModel) => filterStatus.value == "all" || (filterStatus.value == "on") == isOn(m);
   return allMenus.value
     .filter((m) => m.TYPE == "M")
     .sort(byOrder)
     .map((main) => {
-      const subs = subsOf(main);
-      return { main, subs: hit(main) ? subs : subs.filter(hit), shown: hit(main) || subs.some(hit) };
+      const subs = (hit(main) ? subsOf(main) : subsOf(main).filter(hit)).filter(statusOk);
+      return { main, subs, shown: (hit(main) && statusOk(main)) || subs.length > 0 };
     })
     .filter((g) => g.shown);
 });
+
+// ---- Order: drag a main menu among the groups, or a sub menu inside its group ----
+type DragKind = "" | "main" | "sub";
+const drag = reactive({ kind: "" as DragKind, id: "", parent: "", over: "", armed: "" });
+const orderState = ref<"" | "saving" | "saved">("");
+let orderTimer: ReturnType<typeof setTimeout> | undefined;
+const siblingsOf = (kind: DragKind, m: AllMenuModel) =>
+  kind == "main" ? allMenus.value.filter((x) => x.TYPE == "M").sort(byOrder) : allMenus.value.filter((x) => x.SUB_MENU_ID == m.SUB_MENU_ID && x.TYPE != "M").sort(byOrder);
+
+const onDragStart = (e: DragEvent, kind: DragKind, m: AllMenuModel) => {
+  if (!canReorder.value || drag.armed != m.MENU_ID) return e.preventDefault();
+  drag.kind = kind;
+  drag.id = m.MENU_ID;
+  drag.parent = kind == "sub" ? String(m.SUB_MENU_ID) : "";
+  e.dataTransfer?.setData("text/plain", m.MENU_ID);
+  if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+};
+const onDragOver = (e: DragEvent, kind: DragKind, m: AllMenuModel) => {
+  if (drag.kind != kind || (kind == "sub" && String(m.SUB_MENU_ID) != drag.parent)) return;
+  e.preventDefault();
+  drag.over = m.MENU_ID;
+};
+const onDragEnd = () => Object.assign(drag, { kind: "", id: "", parent: "", over: "", armed: "" });
+const onDrop = (e: DragEvent, kind: DragKind, target: AllMenuModel) => {
+  if (drag.kind != kind) return;
+  e.preventDefault();
+  const list = siblingsOf(kind, target);
+  const from = list.findIndex((x) => x.MENU_ID == drag.id);
+  const to = list.findIndex((x) => x.MENU_ID == target.MENU_ID);
+  onDragEnd();
+  if (from < 0 || to < 0 || from == to) return;
+  const [moved] = list.splice(from, 1);
+  list.splice(to, 0, moved!);
+  saveOrder(list);
+};
+// Keyboard and touch: the row menu moves one place
+const moveBy = (kind: DragKind, m: AllMenuModel, step: number) => {
+  const list = siblingsOf(kind, m);
+  const from = list.findIndex((x) => x.MENU_ID == m.MENU_ID);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= list.length) return;
+  [list[from], list[to]] = [list[to]!, list[from]!];
+  saveOrder(list);
+};
+// Numbers the list 1..n and saves the menus whose number changed, one by one
+const saveOrder = async (list: AllMenuModel[]) => {
+  const changed = list.map((m, i) => ({ m, order: i + 1 })).filter((x) => Number(x.m.MENU_ORDER) != x.order);
+  if (changed.length == 0) return;
+  changed.forEach((x) => (x.m.MENU_ORDER = x.order)); // shows the new order at once
+  clearTimeout(orderTimer);
+  orderState.value = "saving";
+  for (const x of changed) {
+    const result = await menuStore.acInsertMenu(menuOrderBody(x.m, x.order, item.value?.PRO_ID, loginStore.loginUser?.USER_NAME));
+    if (result.ERROR_CODE != "00") {
+      orderState.value = "";
+      nuxtApp.$openAlert("E", result.ERROR_CODE + ": " + result.ERROR_DESC).then(onLoadAllMenu);
+      return;
+    }
+  }
+  orderState.value = "saved";
+  orderTimer = setTimeout(() => (orderState.value = ""), 2500);
+};
 
 // The selected role's menus, grouped under their main menu
 const roleMenus = computed(() => menuStore.roleMenuList.filter((x) => String(x.ROLE_ID) == roleId.value));
@@ -622,18 +793,6 @@ const onDeleteMenuItem = (m: AllMenuModel) => {
       }
     })
     .catch(() => {});
-};
-
-// The menus to take away: a main menu takes its sub menus, and the last sub menu of a
-// group takes its main menu, so no empty group is left
-const removalOf = (mine: MenuModel[], menuId: string) => {
-  const menuList = mine.filter((el) => el.MENU_ID == menuId || el.SUB_MENU_ID == menuId).map(({ MENU_ID }) => MENU_ID);
-  const sub = mine.find((el) => el.MENU_ID == menuId && el.TYPE != "M");
-  if (sub?.SUB_MENU_ID) {
-    const others = mine.filter((el) => el.SUB_MENU_ID == sub.SUB_MENU_ID && el.MENU_ID != menuId);
-    if (others.length == 0 && mine.some((el) => el.MENU_ID == sub.SUB_MENU_ID)) menuList.push(sub.SUB_MENU_ID);
-  }
-  return menuList;
 };
 
 const onDeletePersonalItem = (menuId: string) => {
@@ -795,11 +954,94 @@ const onDeleteMenuRoleItem = (menuId: string) => {
   overflow: hidden;
 }
 .menus-card__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
   padding: 16px;
   border-bottom: 1px solid var(--color-line);
 }
 .menus-card__search {
+  flex: 1 1 260px;
+}
+.menus-card__chips :deep(.v-slide-group__content) {
+  gap: 6px;
+}
+.menu-chip {
+  margin: 0 !important;
+  border-color: var(--color-line-strong) !important;
+  border-radius: 8px !important;
+  color: var(--color-text-strong) !important;
+}
+.menus-chip--on {
+  border-color: var(--color-primary) !important;
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
+  color: var(--color-primary-dark) !important;
+  font-weight: 600;
+}
+.menus-card__order-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--font-size-small);
+  color: var(--color-text-subtle);
+}
+.menus-card__ok {
+  color: rgb(var(--v-theme-success));
+}
+
+/* Drag to reorder */
+.menu-handle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 18px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--color-line-strong);
+  cursor: grab;
+  touch-action: none;
+}
+.menu-handle:hover {
+  color: var(--color-text-subtle);
+  background: var(--color-surface-page);
+}
+.menu-row__name--drag {
+  padding-left: 0 !important;
+}
+.menu-row__name--drag .menu-handle {
+  margin-right: 32px;
+}
+.menu-dragging,
+.menu-dragging th,
+.menu-dragging td {
+  opacity: 0.45;
+}
+tbody.menu-drop > tr.menu-group > *,
+tr.menu-drop > * {
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
+}
+.menu-num--link {
+  min-width: 32px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.menu-num--link:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.menu-num--link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.menus-card__search {
   max-width: 360px;
+  min-width: 220px;
 }
 
 /* Quiet table */
