@@ -451,3 +451,36 @@ test("documents come through the API with the user's token", async () => {
   }
   assert.deepEqual(asked, []);
 });
+
+test("a branch manager resets the people the API lists for them in that system", async () => {
+  const cookie = await login(1800, "GENERAL");
+  upstream["/api/menu/role"] = rows();
+  upstream["/api/project/branch/users"] = ({ params }) =>
+    params.project_id === "PR3" ? rows({ PRO_ID: "PR3", USER_NAME: "U1", IS_LOCK: 1 }, { PRO_ID: "PR3", USER_NAME: "U2", IS_LOCK: 0 })() : rows()();
+  const device = (body) => post(cookie, "/api/login/device/reset", body);
+
+  assert.equal((await device({ project_id: "PR3", user_name: "u1", user: "FAKE" })).status, 200);
+  assert.deepEqual(sent("/api/login/device/reset")[0].body, { project_id: "PR3", user_name: "u1", user: "CSE153" });
+  const asked = sent("/api/project/branch/users")[0].params;
+  assert.deepEqual({ ...asked }, { project_id: "PR3", user_name: "CSE153" });
+  assert.equal((await post(cookie, "/api/login/unlock", { project_id: "PR3", user_name: "U1" })).status, 200);
+  // Unlock flips the lock, so an open account is refused rather than locked
+  assert.equal((await post(cookie, "/api/login/unlock", { project_id: "PR3", user_name: "U2" })).status, 403);
+  const reset = (new_password) => put(cookie, "/api/login/password/reset", { project_id: "PR3", user_name: "U1", new_password });
+  assert.equal((await reset("123456")).status, 200);
+  assert.equal((await reset("chosen")).status, 403);
+
+  calls.length = 0;
+  for (const body of [
+    { project_id: "PR3", user_name: "OTHER" }, // not listed
+    { project_id: "PR4", user_name: "U1" }, // not their system
+    { project_id: "PR3", user_name: "CSE153" }, // themselves
+    { user_name: "U1" }, // no system
+  ]) {
+    assert.equal((await device(body)).status, 403, JSON.stringify(body));
+  }
+  assert.equal(sent("/api/login/device/reset").length, 0);
+
+  upstream["/api/project/branch/users"] = () => { throw new Error("offline"); };
+  assert.equal((await device({ project_id: "PR3", user_name: "U1" })).status, 503);
+});

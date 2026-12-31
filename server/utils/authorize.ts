@@ -14,6 +14,11 @@ import { DEFAULT_PASSWORD } from "../../shared/utils/password";
 //   target:  users other than ADMIN / DEV only manage body.user_name of their own branch,
 //            and never an ADMIN or DEV account
 //   own:     these settings of this project itself are for ADMIN only
+//   branchManager: when the rule above refuses, a branch manager (MN_TYPE "B") of
+//            body.project_id may still act on the people of that system in their branch;
+//            "password" only back to the default password, "unlock" only a locked account
+//            (UNLOCK_USER_LOGIN flips the lock)
+type BranchKind = "any" | "password" | "unlock";
 type Rule = {
   roles?: string[];
   menu?: string;
@@ -22,6 +27,7 @@ type Rule = {
   target?: boolean;
   own?: boolean;
   files?: boolean;
+  branchManager?: BranchKind;
 };
 
 const ADMIN = ["ADMIN"];
@@ -89,9 +95,10 @@ const RULES: Record<string, Rule> = {
   "POST /api/session/revoke": { roles: ADMIN_DEV, own: true },
 
   "POST /api/user/login": { menu: USER_PAGE, target: true, actor: "user" },
-  "POST /api/login/unlock": { menu: USER_PAGE, target: true, actor: "action_by" },
-  "POST /api/login/device/reset": { roles: ADMIN, actor: "user" },
-  "PUT /api/login/password/reset": { menu: USER_PAGE, target: true, actor: "action_by" },
+  "POST /api/login/unlock": { menu: USER_PAGE, target: true, actor: "action_by", branchManager: "unlock" },
+  "POST /api/login/device/reset": { roles: ADMIN, actor: "user", branchManager: "any" },
+  "PUT /api/login/password/reset": { menu: USER_PAGE, target: true, actor: "action_by", branchManager: "password" },
+  "GET /api/project/branch/users": { actor: "user_name" },
   "PUT /api/login/password/change": { menu: USER_PAGE, target: true, actor: "action_by" },
 
   "POST /api/passcode": { menu: PASSCODE_PAGE, target: true, actor: "created_by" },
@@ -207,6 +214,42 @@ async function checkPasswordReset(event: H3Event, body: Record<string, any>) {
   if (rows.some((row) => !row.ROLE_CODE || ADMIN_DEV.includes(row.ROLE_CODE))) throw forbidden();
 }
 
+// The API lists the people a branch manager looks after in a system (their branch, not
+// ADMIN / DEV there) and checks again, ADMIN / DEV of other projects too.
+async function checkBranchManager(event: H3Event, body: Record<string, any>, kind: BranchKind) {
+  const name = String(body.user_name ?? "").trim().toUpperCase();
+  const project = idKey(body.project_id);
+  if (!name || !project || name === String(event.context.auth.USER_NAME ?? "").toUpperCase()) throw forbidden();
+  if (kind === "password" && body.new_password !== DEFAULT_PASSWORD) throw forbidden();
+  const rows = await readRows(event, "/api/project/branch/users", {
+    project_id: body.project_id,
+    user_name: event.context.auth.USER_NAME,
+  });
+  const target = rows.find((row) => idKey(row.PRO_ID) === project && String(row.USER_NAME).toUpperCase() === name);
+  if (!target || (kind === "unlock" && Number(target.IS_LOCK) !== 1)) throw forbidden();
+}
+
+async function checkRule(event: H3Event, rule: Rule, route: string, body: Record<string, any>, role: string) {
+  if (rule.roles && !rule.roles.includes(role)) throw forbidden();
+  if (rule.menu && !ADMIN_DEV.includes(role) && !(await hasMenu(event, rule.menu))) {
+    throw forbidden();
+  }
+  if (rule.files && !(typeof body.path === "string" && FILE_PATH.test(body.path))) {
+    throw forbidden();
+  }
+  if (rule.target && !ADMIN_DEV.includes(role)) await checkTarget(event, body.user_name);
+  if (rule.own && !ADMIN.includes(role) && (await isOwnProject(event, route, body))) {
+    throw forbidden();
+  }
+  if (route === "/api/login/password/reset" && !ADMIN.includes(role)) {
+    await checkPasswordReset(event, body);
+  }
+  // Everything but a status change (delete) is for ADMIN / DEV
+  if (route === "/api/passcode/update" && body.action !== "UPDATE" && !ADMIN_DEV.includes(role)) {
+    throw forbidden();
+  }
+}
+
 // Call after isAuth(event). Throws 403, or returns the body to send to Project Center.
 export default async function authorize(
   event: H3Event,
@@ -225,23 +268,11 @@ export default async function authorize(
   }
   const role = roleOf(event);
 
-  if (rule.roles && !rule.roles.includes(role)) throw forbidden();
-  if (rule.menu && !ADMIN_DEV.includes(role) && !(await hasMenu(event, rule.menu))) {
-    throw forbidden();
-  }
-  if (rule.files && !(typeof body.path === "string" && FILE_PATH.test(body.path))) {
-    throw forbidden();
-  }
-  if (rule.target && !ADMIN_DEV.includes(role)) await checkTarget(event, body.user_name);
-  if (rule.own && !ADMIN.includes(role) && (await isOwnProject(event, route, body))) {
-    throw forbidden();
-  }
-  if (route === "/api/login/password/reset" && !ADMIN.includes(role)) {
-    await checkPasswordReset(event, body);
-  }
-  // Everything but a status change (delete) is for ADMIN / DEV
-  if (route === "/api/passcode/update" && body.action !== "UPDATE" && !ADMIN_DEV.includes(role)) {
-    throw forbidden();
+  try {
+    await checkRule(event, rule, route, body, role);
+  } catch (err: any) {
+    if (!rule.branchManager || err?.statusCode !== 403) throw err;
+    await checkBranchManager(event, body, rule.branchManager);
   }
 
   if (rule.branch && !ADMIN_DEV.includes(role)) body.branch_code = event.context.auth.BR_CODE;

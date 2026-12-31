@@ -855,5 +855,19 @@
   "noSystemsYet": "No systems yet",
   "emailReceivingN": "{n} receiving | {n} receiving",
   "emailNoAddressN": "{n} without address | {n} without address",
-  "openEmailOfNamed": "Open email settings of {name}"
+  "openEmailOfNamed": "Open email settings of {name}",
+  "branchManager": "Branch manager",
+  "branchUsersMenu": "People of my branch",
+  "branchUsersHint": "People of your branch in the systems you manage",
+  "notBranchManager": "You are not a branch manager of any system",
+  "notBranchManagerHint": "ADMIN or DEV can make you one on the system's details page, under Responsible people.",
+  "noBranchUsers": "No one from your branch uses this system yet",
+  "moreActionsFor": "More actions for {name}",
+  "resetPasswordTo": "Reset password to {password}",
+  "confirmResetDeviceOf": "Reset the device of {name} in {system}? They can then sign in on a new device.",
+  "deviceResetDone": "The device of {name} was reset",
+  "passwordResetDone": "The password of {name} is now {password}: ask them to change it at once.",
+  "unlockDone": "The account of {name} was unlocked",
+  "branchMissingWarning": "{n} branch uses this system but has no branch manager: {names} | {n} branches use this system but have no branch manager: {names}",
+  "branchManagerHelp": "A branch manager can reset the device, reset the password to {password} and unlock the account of the people of their branch in this system. The branch is the one of their employee record."
 }

@@ -97,3 +97,38 @@ export interface ProjectStatsModel {
   ACTIVE_SESSIONS: number;
   LAST_ACTIVE_AT: string | null;
 }
+
+// A system a branch manager looks after, with their branch (/api/project/branch/users SYSTEMS)
+export interface BranchSystemModel {
+  PRO_ID: string;
+  PRO_NAME_LA: string;
+  PRO_NAME_EN: string;
+  BRANCHES: { BR_CODE: string; BR_NAME: string; BR_NAME_EN: string }[];
+}
+
+// A person of that system in the manager's branch (/api/project/branch/users DATA).
+// The device code itself is never sent: HAS_DEVICE tells if there is one.
+export interface BranchUserModel {
+  PRO_ID: string;
+  USER_NAME: string;
+  EMP_ID: number;
+  FULL_NAME_LA: string;
+  FULL_NAME_EN: string;
+  PICTURE: string;
+  POS_NAME: string;
+  POS_NAME_EN: string;
+  SEC_NAME: string;
+  SEC_NAME_EN: string;
+  BR_CODE: string;
+  BR_NAME: string;
+  BR_NAME_EN: string;
+  ROLE_NAME_LA: string;
+  ROLE_NAME_EN: string;
+  EMP_STATUS: string;
+  HAS_DEVICE: boolean;
+  OS_SYSTEM: string;
+  LAST_LOGIN: string;
+  LAST_RESET_CODE: string;
+  RESETED_COUNT: number;
+  IS_LOCK: number;
+}

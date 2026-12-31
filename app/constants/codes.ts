@@ -45,6 +45,8 @@ const t = (key: string): string => appContext().$t(key);
 export const projectManagerTypes = (): CodeAndTextModel[] => [
   { CODE: "D", TEXT: t("developer"), CLASS: "text-warning", ICON: "hugeicons:phone-developer-mode" },
   { CODE: "S", TEXT: t("assistant"), CLASS: "text-info", ICON: "streamline:customer-support-1" },
+  // BRANCH_MANAGER (app/utils/branch.ts): resets the people of their branch in that system
+  { CODE: "B", TEXT: t("branchManager"), CLASS: "text-success", ICON: "material-symbols:location-away-outline-rounded" },
 ];
 
 export const projectStatuses = (): CodeAndTextModel[] => [

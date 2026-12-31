@@ -1,5 +1,5 @@
 <template>
-  <!-- Responsible people of a system: developer / assistant, with contact details -->
+  <!-- Responsible people of a system: developer / assistant / branch manager, with contact details -->
   <project-detail-section :title="$t('responsiblePeople')">
     <template v-if="props.canEdit" #action>
       <project-add-manager :project-id="props.projectId" @on-success="load">
@@ -12,13 +12,23 @@
       </project-add-manager>
     </template>
 
+    <!-- Every branch whose people use the system should have someone to call -->
+    <div v-if="props.canEdit && missing.length" class="branch-warn" role="status">
+      <Icon name="material-symbols:warning-outline-rounded" size="1.2rem" class="branch-warn__icon" />
+      <p>
+        {{ $t("branchMissingWarning", { n: missing.length, names: missingNames }, missing.length) }}
+        <span class="branch-warn__help">{{ $t("branchManagerHelp", { password: DEFAULT_PASSWORD }) }}</span>
+      </p>
+    </div>
+
     <div v-if="people.length" class="people">
       <article v-for="p in people" :key="p.ID" class="person">
         <base-image-profile :picture="p.PICTURE ?? ''" :size="44" />
         <div class="person__text">
           <p class="person__name">{{ locale == "en" ? p.FULL_NAME_EN || p.FULL_NAME_LA : p.FULL_NAME_LA }}</p>
           <p class="person__role">
-            {{ typeOf(p.MN_TYPE)?.TEXT }}<template v-if="p.POS_DESC"> · {{ p.POS_DESC }}</template>
+            {{ typeOf(p.MN_TYPE)?.TEXT }}<template v-if="p.MN_TYPE == BRANCH_MANAGER && branchOf(p)"> · {{ branchOf(p) }}</template
+            ><template v-else-if="p.POS_DESC"> · {{ p.POS_DESC }}</template>
           </p>
           <a v-if="p.MOBILE" :href="'tel:' + p.MOBILE" class="person__contact">{{ p.MOBILE }}</a>
           <a v-if="p.EMAIL" :href="'mailto:' + p.EMAIL" class="person__contact">
@@ -58,9 +68,23 @@ const utilStore = useUtilStore();
 const people = computed(() => projectStore.getProjecManager);
 const typeOf = (code: string) => utilStore.acGetCodetoText(projectStore.getProjectManagerType, code);
 
+const branchOf = (p: { BR_NAME?: string; BR_NAME_EN?: string; BR_CODE?: string }) =>
+  (locale.value == "en" ? p.BR_NAME_EN || p.BR_NAME : p.BR_NAME) || p.BR_CODE || "";
+
+// The people of the system, for the branches without a branch manager (ADMIN / DEV only)
+const users = ref<UserRoleModel[]>([]);
+const missing = computed(() => branchesWithoutManager(users.value, people.value));
+const missingNames = computed(() => missing.value.map(branchOf).join(", "));
+
 const load = async () => {
   if (!props.projectId) return;
   await projectStore.acGetProjectManger({ status: "", project_id: props.projectId });
+  if (!props.canEdit) return;
+  try {
+    users.value = dataOf<UserRoleModel>(await roleService.details({ project_id: props.projectId, role_id: "" }));
+  } catch {
+    users.value = [];
+  }
 };
 watch(() => props.projectId, load, { immediate: true });
 watch(() => people.value.length, (n) => emit("count", n), { immediate: true });
@@ -129,6 +153,25 @@ const onDelete = (p: ProjectManagerModel) => {
 .person__actions {
   display: flex;
   margin: -6px -8px 0 0;
+}
+.branch-warn {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--color-line);
+  box-shadow: inset 3px 0 0 rgb(var(--v-theme-warning));
+  color: var(--color-text-strong);
+}
+.branch-warn__icon {
+  flex: none;
+  margin-top: 2px;
+  color: rgb(var(--v-theme-warning));
+}
+.branch-warn__help {
+  display: block;
+  font-size: 13px;
+  color: var(--color-text-subtle);
 }
 .section-empty {
   padding: 24px 18px;

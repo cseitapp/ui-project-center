@@ -1,8 +1,8 @@
 import { useI18n } from "vue-i18n";
 
 // The signed-in user's menus for the side menu.
-// Home and Guideline are fixed entries; their names come from the locale files.
-const FIXED_NAMES: Record<string, string> = { HOME: "homeMenu", GUIDELINE: "guidelineMenu" };
+// Home, People of my branch and Guideline are fixed entries; their names come from the locale files.
+const FIXED_NAMES: Record<string, string> = { HOME: "homeMenu", BRANCH: "branchUsersMenu", GUIDELINE: "guidelineMenu" };
 
 const fixedItem = (id: string, path: string, icon: string): MenuModel => ({
   ROLE_ID: "",
@@ -21,6 +21,8 @@ const fixedItem = (id: string, path: string, icon: string): MenuModel => ({
 });
 
 export const HOME_ITEM = fixedItem("HOME", "/home", "material-symbols:home-outline-rounded");
+// For branch managers only (useBranchManager), not a menu in the database
+export const BRANCH_ITEM = fixedItem("BRANCH", "/branch/users", "material-symbols:location-away-outline-rounded");
 export const GUIDELINE_ITEM = fixedItem("GUIDELINE", "/guideline", "material-symbols:menu-book-outline-rounded");
 
 export function useNavMenu() {
@@ -46,7 +48,7 @@ export function useNavMenu() {
   // The page being shown: the menu whose path is the longest match for the URL
   const current = computed<MenuModel | undefined>(() => {
     const path = route.path;
-    const matches = [HOME_ITEM, GUIDELINE_ITEM, ...pages.value].filter(
+    const matches = [HOME_ITEM, BRANCH_ITEM, GUIDELINE_ITEM, ...pages.value].filter(
       (el) => el.PATH && (path == el.PATH || path.startsWith(el.PATH.replace(/\/$/, "") + "/"))
     );
     return matches.sort((a, b) => (b.PATH ?? "").length - (a.PATH ?? "").length)[0];

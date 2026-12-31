@@ -855,5 +855,19 @@
   "noSystemsYet": "ຍັງບໍ່ມີລະບົບ",
   "emailReceivingN": "ຮັບ {n} ຄົນ | ຮັບ {n} ຄົນ",
   "emailNoAddressN": "ບໍ່ມີອີເມວ {n} | ບໍ່ມີອີເມວ {n}",
-  "openEmailOfNamed": "ເປີດການຕັ້ງຄ່າອີເມວຂອງ {name}"
+  "openEmailOfNamed": "ເປີດການຕັ້ງຄ່າອີເມວຂອງ {name}",
+  "branchManager": "ຜູ້ຄຸ້ມຄອງສາຂາ",
+  "branchUsersMenu": "ຜູ້ໃຊ້ໃນສາຂາ",
+  "branchUsersHint": "ຄົນໃນສາຂາຂອງທ່ານ ໃນລະບົບທີ່ທ່ານຄຸ້ມຄອງ",
+  "notBranchManager": "ທ່ານຍັງບໍ່ແມ່ນຜູ້ຄຸ້ມຄອງສາຂາຂອງລະບົບໃດ",
+  "notBranchManagerHint": "ADMIN ຫຼື DEV ກຳນົດຜູ້ຄຸ້ມຄອງສາຂາໄດ້ ໃນໜ້າລາຍລະອຽດຂອງລະບົບ, ສ່ວນຜູ້ຮັບຜິດຊອບ.",
+  "noBranchUsers": "ຍັງບໍ່ມີຄົນຈາກສາຂາຂອງທ່ານໃຊ້ລະບົບນີ້",
+  "moreActionsFor": "ຄຳສັ່ງເພີ່ມເຕີມສຳລັບ {name}",
+  "resetPasswordTo": "Reset ລະຫັດຜ່ານເປັນ {password}",
+  "confirmResetDeviceOf": "Reset ອຸປະກອນຂອງ {name} ໃນ {system} ບໍ? ຈາກນັ້ນເຂົາຈະເຂົ້າລະບົບຈາກອຸປະກອນໃໝ່ໄດ້.",
+  "deviceResetDone": "Reset ອຸປະກອນຂອງ {name} ແລ້ວ",
+  "passwordResetDone": "ລະຫັດຜ່ານຂອງ {name} ເປັນ {password} ແລ້ວ: ບອກເຈົ້າຂອງໃຫ້ປ່ຽນລະຫັດທັນທີ.",
+  "unlockDone": "ປົດລັອກບັນຊີຂອງ {name} ແລ້ວ",
+  "branchMissingWarning": "{n} ສາຂາມີຄົນໃຊ້ລະບົບນີ້ ແຕ່ຍັງບໍ່ມີຜູ້ຄຸ້ມຄອງສາຂາ: {names} | {n} ສາຂາມີຄົນໃຊ້ລະບົບນີ້ ແຕ່ຍັງບໍ່ມີຜູ້ຄຸ້ມຄອງສາຂາ: {names}",
+  "branchManagerHelp": "ຜູ້ຄຸ້ມຄອງສາຂາ reset ອຸປະກອນ, reset ລະຫັດຜ່ານເປັນ {password} ແລະ ປົດລັອກບັນຊີ ໃຫ້ຄົນໃນສາຂາຂອງຕົນໃນລະບົບນີ້ໄດ້. ສາຂາເອົາຕາມຂໍ້ມູນພະນັກງານ."
 }
