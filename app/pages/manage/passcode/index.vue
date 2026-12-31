@@ -29,7 +29,7 @@
     </v-tabs>
 
     <div role="tabpanel" :aria-label="tab == 'log' ? $t('history') : $t('passcodeTitle')">
-    <base-action-log v-if="tab == 'log'" v-model:user="logUser" :people="people" :loader="loadLog" />
+    <base-action-log v-if="tab == 'log'" v-model:user="logUser" :people="people" :loader="loadLog" passcode-type />
     <v-card v-else class="pc-table" rounded="lg" elevation="0">
       <div class="pc-table__toolbar">
         <v-text-field

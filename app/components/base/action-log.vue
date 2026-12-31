@@ -27,6 +27,19 @@
         hide-details
         clearable
       />
+      <v-select
+        v-if="props.passcodeType"
+        v-model="filterPurpose"
+        class="log-card__filter"
+        :items="purposeItems"
+        :label="$t('passcodeType')"
+        variant="outlined"
+        density="compact"
+        rounded="lg"
+        color="primary"
+        hide-details
+        clearable
+      />
       <v-chip-group v-model="days" mandatory class="log-card__days" :aria-label="$t('period')">
         <v-chip
           v-for="d in DAYS"
@@ -59,7 +72,10 @@
         <tr class="log-row-mobile">
           <td>
             <div class="log-row-mobile__top">
-              <span :class="['log-type', { 'log-type--failed': failed(item) }]">{{ typeName(item.ACTION_TYPE) }}</span>
+              <span class="log-row-mobile__tags">
+                <span :class="['log-type', { 'log-type--failed': failed(item) }]">{{ typeName(item.ACTION_TYPE) }}</span>
+                <span v-if="props.passcodeType && item.PUREPOSE" class="log-purpose">{{ item.PUREPOSE }}</span>
+              </span>
               <span class="log-date">{{ item.ACTION_AT }}</span>
             </div>
             <div class="log-person">
@@ -88,6 +104,11 @@
 
       <template #item.ACTION_TYPE="{ item }: any">
         <span class="log-type">{{ typeName(item.ACTION_TYPE) }}</span>
+      </template>
+
+      <template #item.PUREPOSE="{ item }: any">
+        <span v-if="item.PUREPOSE" class="log-purpose">{{ item.PUREPOSE }}</span>
+        <span v-else class="log-muted">—</span>
       </template>
 
       <template #item.ACTION_BY="{ item }: any">
@@ -133,6 +154,8 @@ const props = defineProps<{
   user: string | null;
   people: Person[];
   loader: (query: { user_name: string; days: number }) => Promise<UserActionLogModel[]>;
+  // Show the passcode type column and filter (passcode page)
+  passcodeType?: boolean;
 }>();
 const emit = defineEmits<{ "update:user": [string | null] }>();
 
@@ -142,6 +165,7 @@ const { smAndDown: mobile } = useDisplay();
 const DAYS = [7, 30, 90];
 const days = ref(30);
 const filterType = ref<string | null>(null);
+const filterPurpose = ref<string | null>(null);
 const page = ref(1);
 const loading = ref(false);
 const rows = ref<UserActionLogModel[]>([]);
@@ -182,8 +206,15 @@ const userItems = computed(() => {
 const typeItems = computed(() =>
   [...new Set(rows.value.map((r) => r.ACTION_TYPE))].map((v) => ({ value: v, title: typeName(v) }))
 );
+const purposeItems = computed(() =>
+  [...new Set(rows.value.map((r) => r.PUREPOSE).filter((v): v is string => !!v))].sort()
+);
 const shown = computed(() =>
-  rows.value.filter((r) => !filterType.value || r.ACTION_TYPE == filterType.value)
+  rows.value.filter(
+    (r) =>
+      (!filterType.value || r.ACTION_TYPE == filterType.value) &&
+      (!filterPurpose.value || r.PUREPOSE == filterPurpose.value)
+  )
 );
 
 const headers = computed<any[]>(() =>
@@ -193,6 +224,7 @@ const headers = computed<any[]>(() =>
         { title: t("time"), key: "ACTION_AT", align: "start", sortable: false, width: 170 },
         { title: t("user"), key: "USER_NAME", align: "start", sortable: false },
         { title: t("actionType"), key: "ACTION_TYPE", align: "start", sortable: false },
+        ...(props.passcodeType ? [{ title: t("passcodeType"), key: "PUREPOSE", align: "start", sortable: false }] : []),
         { title: t("doneBy"), key: "ACTION_BY", align: "start", sortable: false },
         { title: t("status"), key: "ACTION_STATUS", align: "start", sortable: false },
         { title: t("reason"), key: "ACTION_REASON", align: "start", sortable: false },
@@ -205,9 +237,10 @@ const load = async () => {
   loading.value = false;
   page.value = 1;
   if (filterType.value && !typeItems.value.some((o) => o.value == filterType.value)) filterType.value = null;
+  if (filterPurpose.value && !purposeItems.value.includes(filterPurpose.value)) filterPurpose.value = null;
 };
 watch(() => [props.loader, props.user, days.value], load, { immediate: true });
-watch(filterType, () => (page.value = 1));
+watch([filterType, filterPurpose], () => (page.value = 1));
 
 defineExpose({ load });
 </script>
@@ -226,12 +259,12 @@ defineExpose({ load });
   border-bottom: 1px solid var(--color-line);
 }
 .log-card__user {
-  flex: 1 1 260px;
-  max-width: 340px;
+  flex: 1 1 220px;
+  max-width: 300px;
 }
 .log-card__filter {
-  flex: 0 1 220px;
-  min-width: 160px;
+  flex: 0 1 180px;
+  min-width: 150px;
 }
 .log-card__days {
   margin-left: auto;
@@ -312,6 +345,23 @@ defineExpose({ load });
   border: 1px solid var(--color-line);
   font-size: var(--font-size-small);
   white-space: nowrap;
+}
+.log-purpose {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.log-row-mobile__tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .log-status {
   display: inline-flex;

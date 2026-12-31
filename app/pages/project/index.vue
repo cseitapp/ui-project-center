@@ -228,6 +228,7 @@ definePageMeta({
 });
 
 const nuxtApp: any = useNuxtApp();
+const route: any = useRoute();
 const { t } = useI18n();
 const { smAndDown: mobile } = useDisplay();
 
@@ -316,7 +317,16 @@ const clearFilters = () => {
 };
 
 onMounted(async () => {
+  // Opened from the groups page with ?group=: show only that group
+  if (route.query.group) filterGroup.value = Number(route.query.group);
   await onLoadProjectList();
+});
+// Drop ?group= once the group filter changes, so a reload doesn't filter again
+watch(filterGroup, (v) => {
+  if (route.query.group && Number(route.query.group) !== v) {
+    const { group: _group, ...query } = route.query;
+    navigateTo({ query }, { replace: true });
+  }
 });
 
 const onLoadProjectList = async () => {

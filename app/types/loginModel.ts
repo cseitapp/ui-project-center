@@ -157,4 +157,6 @@ export interface UserActionLogModel {
   ACTION_STATUS: string;
   ACTION_REASON: string | null;
   PRO_ID: string | null;
+  // Passcode type, on passcode actions logged since action_log/04
+  PUREPOSE?: string | null;
 }
