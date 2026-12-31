@@ -33,17 +33,29 @@
           <Icon name="material-symbols:person-search-outline-rounded" size="1.2rem" class="mr-1" />
           {{ $t("searchEmployee") }}
         </v-btn>
-        <v-btn
-          color="primary"
-          variant="flat"
-          rounded="lg"
-          height="40"
-          class="text-none"
-          @click="userRoleDialog.openNew()"
-        >
-          <Icon name="material-symbols:person-add-outline-rounded" size="1.2rem" class="users-head__btn-icon mr-1" />
-          {{ $t("addUser") }}
-        </v-btn>
+        <v-menu location="bottom end">
+          <template #activator="{ props: addMenu }">
+            <v-btn v-bind="addMenu" color="primary" variant="flat" rounded="lg" height="40" class="text-none">
+              <Icon name="material-symbols:person-add-outline-rounded" size="1.2rem" class="users-head__btn-icon mr-1" />
+              {{ $t("addUser") }}
+              <Icon name="material-symbols:expand-more-rounded" size="1.2rem" class="users-head__btn-icon ml-1" />
+            </v-btn>
+          </template>
+          <v-list density="compact" rounded="lg" min-width="200">
+            <v-list-item @click="userRoleDialog.openNew()">
+              <template #prepend>
+                <Icon name="material-symbols:person-add-outline-rounded" class="mr-3" />
+              </template>
+              <v-list-item-title>{{ $t("addOneUser") }}</v-list-item-title>
+            </v-list-item>
+            <v-list-item @click="bulkAdd.show()">
+              <template #prepend>
+                <Icon name="material-symbols:group-add-outline-rounded" class="mr-3" />
+              </template>
+              <v-list-item-title>{{ $t("addManyUsers") }}</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
       </div>
     </header>
 
@@ -58,7 +70,25 @@
     <div role="tabpanel" :aria-label="tab == 'log' ? $t('history') : $t('usersColumn')">
     <base-action-log v-if="tab == 'log' && item" v-model:user="logUser" :people="dataList" :loader="loadLog" />
     <v-card v-else class="users-table" rounded="lg" elevation="0">
-      <div class="users-table__toolbar">
+      <div v-if="selected.length" class="users-bulk" role="toolbar" :aria-label="$t('selectedCount', { n: selected.length }, selected.length)">
+        <span class="users-bulk__count">{{ $t("selectedCount", { n: selected.length }, selected.length) }}</span>
+        <v-btn variant="outlined" rounded="lg" class="text-none users-head__neutral" @click="bulkRole.show(selectedRows)">
+          <Icon name="material-symbols:shield-person-outline-rounded" size="1.15rem" class="mr-1" />
+          {{ $t("changeRole") }}
+        </v-btn>
+        <v-btn v-if="loginStore.isAdmin" variant="outlined" rounded="lg" class="text-none users-head__neutral" @click="onBulkReset">
+          <Icon name="material-symbols:phonelink-erase-rounded" size="1.15rem" class="mr-1" />
+          {{ $t("resetDevice") }}
+        </v-btn>
+        <v-btn variant="outlined" rounded="lg" class="text-none users-bulk__danger" @click="onBulkRemove">
+          <Icon name="material-symbols:person-remove-outline-rounded" size="1.15rem" class="mr-1" />
+          {{ $t("removeFromSystem") }}
+        </v-btn>
+        <v-btn variant="text" rounded="lg" class="text-none users-bulk__clear" @click="selected = []">
+          {{ $t("clearSelection") }}
+        </v-btn>
+      </div>
+      <div v-else class="users-table__toolbar">
         <v-text-field
           v-model="txtSearch"
           class="users-table__search"
@@ -116,10 +146,40 @@
         <v-btn v-if="hasFilter" variant="text" color="primary" rounded="lg" class="text-none" @click="clearFilters">
           {{ $t("clearFilter") }}
         </v-btn>
+        <div class="users-table__status">
+          <v-chip-group v-model="filterStatus" mandatory class="users-chips" :aria-label="$t('loginStatus')">
+            <v-chip
+              v-for="c in statusChips"
+              :key="c.value"
+              :value="c.value"
+              variant="outlined"
+              size="small"
+              class="users-chip"
+              selected-class="users-chip--on"
+            >
+              {{ c.title }}
+              <span class="users-chip__n">{{ c.n }}</span>
+            </v-chip>
+          </v-chip-group>
+          <v-btn
+            variant="outlined"
+            rounded="lg"
+            size="small"
+            height="32"
+            class="text-none users-head__neutral users-table__export"
+            :disabled="filteredList.length == 0"
+            @click="onExport"
+          >
+            <Icon name="material-symbols:download-rounded" size="1.1rem" class="mr-1" />
+            {{ $t("exportCsv") }}
+          </v-btn>
+        </div>
       </div>
 
       <v-data-table
         v-model:page="page"
+        v-model="selected"
+        show-select
         class="users-table__grid"
         :headers="headers"
         :items="filteredList"
@@ -130,13 +190,22 @@
         item-value="ID"
         density="comfortable"
       >
-        <template v-if="mobile" #item="{ item }: any">
+        <template v-if="mobile" #item="{ item, internalItem, isSelected, toggleSelect }: any">
           <tr class="user-row-mobile">
+            <td class="user-row-mobile__check">
+              <v-checkbox-btn
+                :model-value="isSelected(internalItem)"
+                color="primary"
+                density="compact"
+                :aria-label="nameOf(item)"
+                @update:model-value="toggleSelect(internalItem)"
+              />
+            </td>
             <td>
               <div class="user-cell">
                 <base-avatar :picture="item.PICTURE" size="36" />
                 <div class="user-cell__text">
-                  <span class="user-cell__name">{{ nameOf(item) }}</span>
+                  <button type="button" class="user-cell__name user-cell__open" @click="openDetail(item)">{{ nameOf(item) }}</button>
                   <span class="user-row-mobile__meta">
                     <span class="user-code">{{ item.USER_NAME }}</span>
                     <button type="button" class="role-chip role-chip--small" @click="userRoleDialog.openEdit(item)">
@@ -164,7 +233,14 @@
           <div class="user-cell">
             <base-avatar :picture="item.PICTURE" size="36" />
             <div class="user-cell__text">
-              <span class="user-cell__name">{{ nameOf(item) }}</span>
+              <button
+                type="button"
+                class="user-cell__name user-cell__open"
+                :aria-label="$t('openUserDetails', { name: nameOf(item) })"
+                @click="openDetail(item)"
+              >
+                {{ nameOf(item) }}
+              </button>
               <span class="user-code">{{ item.USER_NAME }}</span>
             </div>
           </div>
@@ -242,6 +318,19 @@
   </div>
 
   <project-user-role-dialog ref="userRoleDialog" @saved="onLoadUserRole" />
+  <project-user-bulk-add-dialog ref="bulkAdd" :users="dataList" @saved="onLoadUserRole" />
+  <project-user-bulk-role-dialog ref="bulkRole" @saved="onLoadUserRole" />
+  <project-user-detail-sheet
+    v-if="item"
+    :user="detailUser"
+    :project-id="item.PRO_ID"
+    :is-admin="loginStore.isAdmin"
+    @close="detailUser = null"
+    @change-role="userRoleDialog.openEdit(detailUser)"
+    @reset-device="onResetDeviceCode(detailUser!)"
+    @remove="onDeleteItem(detailUser!)"
+    @history="openHistory(detailUser!)"
+  />
   <project-employee-search-dialog
     v-model="employeeModal"
     :user-roles="dataList"
@@ -275,6 +364,8 @@ const item = ref<ProjectListModel>();
 const dataList = ref<UserRoleModel[]>([]);
 const employeeModal = ref(false);
 const userRoleDialog = ref();
+const bulkAdd = ref();
+const bulkRole = ref();
 
 const en = computed(() => locale.value == "en");
 const systemName = computed(() =>
@@ -296,11 +387,6 @@ const osIcon = (os: string | null) =>
       ? "material-symbols:android"
       : "material-symbols:smartphone-outline";
 
-// LAST_LOGIN is "DD-MM-YYYY HH:mm:ss"; never logged in sorts first
-const loginTime = (v: string | null) => {
-  const m = /^(\d{1,2})-(\d{1,2})-(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(v ?? "");
-  return m ? new Date(+m[3]!, +m[2]! - 1, +m[1]!, +(m[4] ?? 0), +(m[5] ?? 0), +(m[6] ?? 0)).getTime() : 0;
-};
 
 // Search and filters
 const txtSearch = ref("");
@@ -336,20 +422,40 @@ watch(filterBranch, () => {
   }
 });
 
-const hasFilter = computed(
-  () => !!txtSearch.value || filterRole.value != null || filterBranch.value != null || filterSection.value != null
-);
-const filteredList = computed(() => {
-  const q = (txtSearch.value ?? "").trim().toLowerCase();
-  return dataList.value.filter((u) => {
-    if (filterRole.value != null && String(u.ROLE_ID) != filterRole.value) return false;
-    if (filterBranch.value != null && u.BR_NAME != filterBranch.value) return false;
-    if (filterSection.value != null && u.SEC_NAME != filterSection.value) return false;
-    if (!q) return true;
-    return [u.USER_NAME, u.FULL_NAME_LA, u.FULL_NAME_EN].some((v) => (v ?? "").toLowerCase().includes(q));
-  });
+// Login status chips; each shows how many users of the other filters it would leave
+const filterStatus = ref<UserStatus>("all");
+const statusChips = computed(() => {
+  const now = Date.now();
+  const base = dataList.value.filter((u) => matchesFilters(u, "all"));
+  return (
+    [
+      ["all", t("all")],
+      ["never", t("statusNever")],
+      ["noDevice", t("statusNoDevice")],
+      ["idle", t("statusIdle", { n: IDLE_DAYS })],
+    ] as [UserStatus, string][]
+  ).map(([value, title]) => ({ value, title, n: base.filter((u) => matchesStatus(u, value, now)).length }));
 });
-watch([txtSearch, filterRole, filterBranch, filterSection], () => (page.value = 1));
+
+const hasFilter = computed(
+  () =>
+    !!txtSearch.value ||
+    filterRole.value != null ||
+    filterBranch.value != null ||
+    filterSection.value != null ||
+    filterStatus.value != "all"
+);
+const matchesFilters = (u: UserRoleModel, status: UserStatus) => {
+  const q = (txtSearch.value ?? "").trim().toLowerCase();
+  if (filterRole.value != null && String(u.ROLE_ID) != filterRole.value) return false;
+  if (filterBranch.value != null && u.BR_NAME != filterBranch.value) return false;
+  if (filterSection.value != null && u.SEC_NAME != filterSection.value) return false;
+  if (!matchesStatus(u, status)) return false;
+  if (!q) return true;
+  return [u.USER_NAME, u.FULL_NAME_LA, u.FULL_NAME_EN].some((v) => (v ?? "").toLowerCase().includes(q));
+};
+const filteredList = computed(() => dataList.value.filter((u) => matchesFilters(u, filterStatus.value)));
+watch([txtSearch, filterRole, filterBranch, filterSection, filterStatus], () => (page.value = 1));
 // Came from the roles page with ?role=: drop it once the role filter changes, so a reload doesn't filter again
 watch(filterRole, (v) => {
   if (route.query.role && String(route.query.role) !== v) {
@@ -362,7 +468,81 @@ const clearFilters = () => {
   filterRole.value = null;
   filterBranch.value = null;
   filterSection.value = null;
+  filterStatus.value = "all";
 };
+
+// ---- Selection: act on many users at once ----
+const selected = ref<number[]>([]);
+const selectedRows = computed(() => {
+  const ids = new Set(selected.value);
+  return dataList.value.filter((u) => ids.has(u.ID));
+});
+// Runs one call per person, stops at the first refusal, then reloads
+const runEach = async (list: UserRoleModel[], call: (u: UserRoleModel) => Promise<ResponseModel>) => {
+  nuxtApp.$openLoading();
+  let done = 0;
+  let stop = "";
+  for (const u of list) {
+    const result = await call(u);
+    if (result.ERROR_CODE != "00") {
+      stop = t("bulkStopped", { done, total: list.length, name: nameOf(u) || u.USER_NAME, error: result.ERROR_CODE + ": " + result.ERROR_DESC });
+      break;
+    }
+    done++;
+  }
+  nuxtApp.$closeLoading();
+  nuxtApp.$openAlert(stop ? "E" : "S", stop || t("bulkDone", { n: done }, done)).then(onLoadUserRole);
+};
+const onBulkRemove = () => {
+  const list = selectedRows.value;
+  nuxtApp
+    .$openAlert("Q", t("bulkRemoveConfirm", { n: list.length }, list.length))
+    .then(() => runEach(list, (u) => roleStore.acInsertUserRole({ id: u.ID, action: ACTION_CODE.DELETE })))
+    .catch(() => {});
+};
+const onBulkReset = () => {
+  const list = selectedRows.value.filter((u) => u.DEVICE_CODE);
+  if (list.length == 0) return nuxtApp.$openAlert("W", t("bulkResetNone"));
+  nuxtApp
+    .$openAlert("Q", t("bulkResetConfirm", { n: list.length }, list.length))
+    .then(() =>
+      runEach(list, (u) =>
+        userStore.acResetDeviceCode({ project_id: u.PRO_ID, user_name: u.USER_NAME, user: loginStore.loginUser?.USER_NAME })
+      )
+    )
+    .catch(() => {});
+};
+
+// ---- CSV of the filtered list, headings in the chosen language ----
+const onExport = () => {
+  const head = [t("user"), t("employeeName"), t("role"), t("position"), t("team"), t("section"), t("branch"), t("lastLogin"), t("device"), t("appVersion")];
+  const rows = filteredList.value.map((u) => [
+    u.USER_NAME,
+    nameOf(u),
+    roleNameOf(u),
+    posOf(u),
+    u.TEAM_NAME,
+    secOf(u),
+    brOf(u),
+    u.LAST_LOGIN,
+    u.DEVICE_CODE ? u.OS_SYSTEM : "",
+    u.DEVICE_CODE ? u.VERSION : "",
+  ]);
+  const url = URL.createObjectURL(new Blob([toCsv(head, rows)], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${item.value?.PRO_ID ?? "system"}-users.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+// ---- Detail sheet, kept in the URL as ?detail=USER_NAME ----
+const detailUser = ref<UserRoleModel | null>(null);
+const openDetail = (u: UserRoleModel) => (detailUser.value = u);
+watch(detailUser, (u) => {
+  const { detail: _d, ...query } = route.query;
+  navigateTo({ query: u ? { ...query, detail: u.USER_NAME } : query }, { replace: true });
+});
 
 // Tabs kept in the URL: ?tab=log&user=
 const tab = ref<string>(route.query.tab == "log" ? "log" : "users");
@@ -376,6 +556,7 @@ const loadLog = async (q: { user_name: string; days: number }) => {
   return userStore.actionLogList;
 };
 const openHistory = (u: UserRoleModel) => {
+  detailUser.value = null;
   logUser.value = String(u.USER_NAME).toUpperCase();
   tab.value = "log";
 };
@@ -425,6 +606,10 @@ const onLoadUserRole = async () => {
   nuxtApp.$openLoading();
   await roleStore.acGetRoleDetailList({ project_id: item.value?.PRO_ID, role_id: "" });
   dataList.value = roleStore.getUserRoleList;
+  selected.value = [];
+  // The open sheet follows the reloaded row, or closes when the person is gone
+  const want = detailUser.value?.USER_NAME ?? (route.query.detail ? String(route.query.detail).toUpperCase() : "");
+  detailUser.value = want ? (dataList.value.find((u) => String(u.USER_NAME).toUpperCase() == String(want).toUpperCase()) ?? null) : null;
   nuxtApp.$closeLoading();
 };
 
@@ -577,6 +762,81 @@ const onResetDeviceCode = (u: UserRoleModel) => {
 .users-table__filter {
   flex: 0 1 190px;
   min-width: 150px;
+}
+.users-table__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+}
+.users-table__export {
+  margin-left: auto;
+}
+.users-chips :deep(.v-slide-group__content) {
+  gap: 6px;
+}
+.users-chip {
+  margin: 0 !important;
+  border-color: var(--color-line-strong) !important;
+  border-radius: 8px !important;
+  color: var(--color-text-strong) !important;
+}
+.users-chip--on {
+  border-color: var(--color-primary) !important;
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
+  color: var(--color-primary-dark) !important;
+  font-weight: 600;
+}
+.users-chip__n {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+/* While people are selected, this bar takes the toolbar's place */
+.users-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 73px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+.users-bulk__count {
+  margin-right: 8px;
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+.users-bulk__danger {
+  border-color: rgb(var(--v-theme-error), 0.5);
+  color: rgb(var(--v-theme-error));
+}
+.users-bulk__clear {
+  margin-left: auto;
+}
+.user-cell__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.user-cell__open:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.user-cell__open:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.user-row-mobile__check {
+  width: 40px;
+  padding-right: 0 !important;
 }
 
 /* Quiet table: overrides the global .v-table styles in vuetify.css */
@@ -747,6 +1007,18 @@ const onResetDeviceCode = (u: UserRoleModel) => {
   .users-table__filter {
     flex: 1 1 calc(50% - 6px);
     min-width: 0;
+  }
+  .users-table__export {
+    margin-left: 0;
+  }
+  .users-bulk {
+    padding: 12px;
+  }
+  .users-bulk__count {
+    flex: 1 1 100%;
+  }
+  .users-bulk__clear {
+    margin-left: 0;
   }
 }
 </style>
