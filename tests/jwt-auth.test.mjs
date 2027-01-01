@@ -394,14 +394,19 @@ test("only images pass the image routes, and none can run a script", async () =>
   }
 });
 
-test("the API gets the address of the user at login", async () => {
+test("the API gets the address and the browser of the user at login", async () => {
   upstream["/api/auth/login"] = () => ({ ERROR_CODE: "IVL", ERROR_DESC: "", DATA: [] });
   await send(new Request("http://localhost/login", {
     method: "POST",
-    headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.7, 10.0.0.2" },
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": "203.0.113.7, 10.0.0.2",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36",
+    },
     body: JSON.stringify({ userName: "X", password: "pw" }),
   }));
   assert.equal(calls[0].headers["X-Forwarded-For"], "203.0.113.7, 10.0.0.2");
+  assert.equal(calls[0].headers["X-Client-User-Agent"], "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36");
 });
 
 test("an object in place of a value is refused", async () => {

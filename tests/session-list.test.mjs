@@ -34,3 +34,18 @@ test("tokenChain follows each token's parent", () => {
   assert.deepEqual(ids(s.tokenChain([t(5, 4), t(6, 5)])), [5, 6]);
   assert.deepEqual(s.tokenChain([]), []);
 });
+
+test("deviceLabel names the browser and the system", () => {
+  const cases = [
+    ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Chrome · Windows"],
+    ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0", "Edge · Windows"],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", "Safari · iOS"],
+    ["Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36", "Samsung Internet · Android"],
+    ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0", "Firefox · macOS"],
+    ["Dart/3.5 (dart:io)", "App (Dart)"],
+    ["PostmanRuntime/7.43.0", "PostmanRuntime/7.43.0"],
+    ["", ""],
+    [null, ""],
+  ];
+  for (const [ua, label] of cases) assert.equal(s.deviceLabel(ua), label, String(ua));
+});

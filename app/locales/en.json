@@ -923,5 +923,6 @@
   "onlineNow": "Online now",
   "onlinePeople": "People online now",
   "onlineUserCount": "{n} online",
-  "reasonSessionLimit": "Too many sessions"
+  "reasonSessionLimit": "Too many sessions",
+  "ipAndDevice": "IP and device"
 }

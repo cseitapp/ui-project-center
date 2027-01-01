@@ -30,6 +30,35 @@ export const sessionReason = (reason: string | null | undefined) => {
   return key ? { key, note: "" } : { key: null, note: r };
 };
 
+// "Chrome · Windows" from a User-Agent, for the Session page. Not exact (browsers can claim
+// anything), only enough to tell one device from another. "" when there is none.
+const BROWSERS: [RegExp, string][] = [
+  [/\bEdg(e|A|iOS)?\//, "Edge"],
+  [/\b(OPR|Opera)\//, "Opera"],
+  [/\bSamsungBrowser\//, "Samsung Internet"],
+  [/\b(Firefox|FxiOS)\//, "Firefox"],
+  [/\b(Chrome|CriOS)\//, "Chrome"],
+  [/\bVersion\/[\d.]+.*Safari\//, "Safari"],
+];
+const SYSTEMS: [RegExp, string][] = [
+  [/Windows NT/, "Windows"],
+  [/Android/, "Android"],
+  [/iPhone|iPad|iPod/, "iOS"],
+  [/Mac OS X|Macintosh/, "macOS"],
+  [/CrOS/, "ChromeOS"],
+  [/Linux/, "Linux"],
+];
+export const deviceLabel = (ua: string | null | undefined) => {
+  const s = (ua ?? "").trim();
+  if (!s) return "";
+  // Flutter / Dart apps (the CSE Community app) and other programs
+  if (/^Dart\//.test(s)) return "App (Dart)";
+  const browser = BROWSERS.find(([re]) => re.test(s))?.[1];
+  const system = SYSTEMS.find(([re]) => re.test(s))?.[1];
+  if (browser || system) return [browser, system].filter(Boolean).join(" · ");
+  return s.split(/[\s(]/)[0]!.slice(0, 40);
+};
+
 // A refresh token used twice: someone may have copied it
 export const isTokenReuse = (reason: string | null | undefined) =>
   (reason ?? "").trim().toUpperCase() == "REFRESH TOKEN REUSE";

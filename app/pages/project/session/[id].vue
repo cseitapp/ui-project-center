@@ -114,6 +114,9 @@
                 <span>{{ roleOf(item) }}</span>
               </span>
               <span class="ss-meta">{{ $t("sessionStarted") }} {{ item.CREATED_AT }}</span>
+              <span v-if="item.IP_ADDRESS || deviceLabel(item.USER_AGENT)" class="ss-meta">
+                {{ [item.IP_ADDRESS, deviceLabel(item.USER_AGENT)].filter(Boolean).join(" · ") }}
+              </span>
               <span class="ss-meta"><project-session-status :item="item" /></span>
             </td>
             <td class="text-end ss-row-mobile__action">
@@ -138,7 +141,12 @@
         </template>
         <template #item.ROLE_NAME_LA="{ item }: any">{{ roleOf(item) }}</template>
         <template #item.IP_ADDRESS="{ item }: any">
-          <span class="ss-code ss-code--strong">{{ item.IP_ADDRESS || "—" }}</span>
+          <div class="ss-user">
+            <span class="ss-code ss-code--strong">{{ item.IP_ADDRESS || "—" }}</span>
+            <span v-if="deviceLabel(item.USER_AGENT)" class="ss-device" :title="item.USER_AGENT">
+              {{ deviceLabel(item.USER_AGENT) }}
+            </span>
+          </div>
         </template>
         <template #item.CREATED_AT="{ item }: any"><span class="ss-date">{{ item.CREATED_AT }}</span></template>
         <template #item.LAST_REFRESH_AT="{ item }: any">
@@ -302,7 +310,7 @@ const headers = computed<any[]>(() =>
     : [
         { title: t("user"), key: "USER_NAME", align: "start" },
         { title: t("role"), key: "ROLE_NAME_LA", align: "start" },
-        { title: t("ipAddress"), key: "IP_ADDRESS", align: "start" },
+        { title: t("ipAndDevice"), key: "IP_ADDRESS", align: "start" },
         { title: t("sessionStarted"), key: "CREATED_AT", align: "start", sortRaw: byTime("CREATED_AT") },
         { title: t("lastRefresh"), key: "LAST_REFRESH_AT", align: "start", sortRaw: byTime("LAST_REFRESH_AT") },
         { title: t("expires"), key: "EXPIRE_AT", align: "start", sortRaw: byTime("EXPIRE_AT") },
@@ -419,6 +427,14 @@ const onLoad = async () => {
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-strong);
+}
+.ss-device {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-small);
+  color: var(--color-text-subtle);
 }
 .ss-head__online {
   display: inline-flex;

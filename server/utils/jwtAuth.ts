@@ -32,12 +32,15 @@ export async function callAuthApi(
 ): Promise<UpstreamResponse> {
   // The API records the user's address with the session, not the address of this server
   const clientIp = event && (getHeader(event, "x-forwarded-for") || getRequestIP(event));
+  // ...and the user's browser, shown with the session on the Session page
+  const clientUa = event && getHeader(event, "user-agent");
   return (await fetchData(`${config().projectCenterPath}/api/auth/${path}`, {
     method: "POST",
     headers: {
       "x-api-key": config().projectCenterApiKey,
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...(clientIp ? { "X-Forwarded-For": clientIp } : {}),
+      ...(clientUa ? { "X-Client-User-Agent": clientUa.slice(0, 300) } : {}),
     },
     body,
   })) as UpstreamResponse;

@@ -10,6 +10,8 @@ export interface SessionModel {
   ROLE_NAME_EN: string | null;
   ROLE_CODE: string;
   IP_ADDRESS: string | null;
+  // Browser or app that logged in (database/auth_session/03); missing before that
+  USER_AGENT?: string | null;
   CREATED_AT: string;
   LAST_REFRESH_AT: string | null;
   EXPIRE_AT: string;
