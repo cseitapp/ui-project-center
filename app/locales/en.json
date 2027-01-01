@@ -908,5 +908,12 @@
   "guidelineEmptyHint": "Files show up here once the system team uploads a guide.",
   "previewFile": "View {name}",
   "uploadedOn": "Uploaded {date}",
-  "openInNewTab": "Open in new tab"
+  "openInNewTab": "Open in new tab",
+  "loginTagline": "Sign in once to open every CSE system.",
+  "loginFormSub": "Use your employee ID and password.",
+  "rememberEmployeeId": "Remember my employee ID on this device",
+  "capsLockOn": "Caps Lock is on",
+  "loginFailed": "Sign-in failed",
+  "serverUnreachable": "Cannot reach the server. Please try again.",
+  "hidePassword": "Hide password"
 }

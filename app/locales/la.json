@@ -908,5 +908,12 @@
   "guidelineEmptyHint": "ເມື່ອທີມລະບົບອັບໂຫຼດຄູ່ມືແລ້ວ ໄຟລ໌ຈະສະແດງຢູ່ບ່ອນນີ້.",
   "previewFile": "ເບິ່ງ {name}",
   "uploadedOn": "ອັບໂຫຼດ {date}",
-  "openInNewTab": "ເປີດໃນ tab ໃໝ່"
+  "openInNewTab": "ເປີດໃນ tab ໃໝ່",
+  "loginTagline": "ເຂົ້າລະບົບຄັ້ງດຽວ ເພື່ອເປີດທຸກລະບົບຂອງ CSE.",
+  "loginFormSub": "ໃຊ້ໄອດີພະນັກງານ ແລະ ລະຫັດຜ່ານຂອງທ່ານ.",
+  "rememberEmployeeId": "ຈື່ໄອດີພະນັກງານໃນເຄື່ອງນີ້",
+  "capsLockOn": "Caps Lock ເປີດຢູ່",
+  "loginFailed": "ເຂົ້າລະບົບບໍ່ສຳເລັດ",
+  "serverUnreachable": "ເຊື່ອມຕໍ່ server ບໍ່ໄດ້, ກະລຸນາລອງໃໝ່.",
+  "hidePassword": "ເຊື່ອງລະຫັດຜ່ານ"
 }
