@@ -919,5 +919,9 @@
   "themeMode": "ຮູບແບບສີ",
   "themeLight": "ແຈ້ງ",
   "themeDark": "ມືດ",
-  "themeSystem": "ຕາມເຄື່ອງ"
+  "themeSystem": "ຕາມເຄື່ອງ",
+  "onlineNow": "ອອນລາຍຕອນນີ້",
+  "onlinePeople": "ຄົນອອນລາຍຕອນນີ້",
+  "onlineUserCount": "ອອນລາຍ {n} ຄົນ",
+  "reasonSessionLimit": "ເກີນຈຳນວນ session ທີ່ອະນຸຍາດ"
 }

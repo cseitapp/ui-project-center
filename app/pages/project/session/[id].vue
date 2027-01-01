@@ -14,7 +14,13 @@
           <h1 class="ss-head__title">{{ $t("sessions") }}</h1>
           <span v-if="item" class="ss-head__code">{{ item.PRO_ID }}</span>
         </div>
-        <p class="ss-head__sub">{{ $t("activeSessionCount", { n: counts.A }, counts.A) }}</p>
+        <p class="ss-head__sub">
+          {{ $t("activeSessionCount", { n: counts.A }, counts.A) }}
+          <span v-if="onlineUsers != null" class="ss-head__online">
+            <span class="ss-head__dot" aria-hidden="true" />
+            {{ $t("onlineUserCount", { n: onlineUsers }, onlineUsers) }}
+          </span>
+        </p>
       </div>
       <div class="ss-head__actions">
         <v-btn variant="outlined" rounded="lg" height="40" class="text-none ss-neutral" @click="onLoad">
@@ -217,7 +223,10 @@ const txtSearch = ref<string>(route.query.user ? String(route.query.user) : "");
 const page = ref(1);
 const days = ref(30);
 const dayItems = computed(() => [7, 30, 90].map((n) => ({ value: n, title: t("lastNDays", { n }) })));
-const filterStatus = ref<"all" | SessionStatus>(["A", "R", "E"].includes(route.query.status) ? route.query.status : "all");
+// "O" = online now: a login or refresh in the last TOTAL.ONLINE_MINUTES
+const filterStatus = ref<"all" | "O" | SessionStatus>(
+  ["A", "R", "E", "O"].includes(route.query.status) ? route.query.status : "all"
+);
 
 const searched = computed(() => {
   const q = (txtSearch.value ?? "").trim().toLowerCase();
@@ -232,6 +241,8 @@ const counts = computed(() => {
   const t = total.value;
   return t ? { all: t.A + t.R + t.E, A: t.A, R: t.R, E: t.E } : countByStatus(dataList.value);
 });
+// People online now in this system (null = the API could not tell)
+const onlineUsers = computed(() => total.value?.ONLINE_USERS ?? null);
 // The API stopped at its limit: there are more rows than shown
 const truncated = computed(() => !!total.value && dataList.value.length >= total.value.LIMIT);
 
@@ -251,17 +262,25 @@ watch([filterStatus, idSearch], () => {
 onBeforeUnmount(() => clearTimeout(searchTimer));
 const statusChips = computed(() => {
   // While searching, the chips count what the search found among the rows loaded
-  const n = (txtSearch.value ?? "").trim() ? countByStatus(searched.value) : counts.value;
+  const searching = !!(txtSearch.value ?? "").trim();
+  const n = searching ? countByStatus(searched.value) : counts.value;
+  const online = searching
+    ? searched.value.filter((s) => s.ONLINE).length
+    : (total.value?.ONLINE_SESSIONS ?? null);
   return [
     { value: "all", title: t("all"), n: n.all },
+    ...(online == null ? [] : [{ value: "O", title: t("onlineNow"), n: online }]),
     { value: "A", title: t("sessionStatus.A"), n: n.A },
     { value: "R", title: t("sessionStatus.R"), n: n.R },
     { value: "E", title: t("sessionStatus.E"), n: n.E },
   ];
 });
-const filteredList = computed(() =>
-  filterStatus.value == "all" ? searched.value : searched.value.filter((s) => s.SESSION_STATUS == filterStatus.value)
-);
+const filteredList = computed(() => {
+  const f = filterStatus.value;
+  if (f == "all") return searched.value;
+  if (f == "O") return searched.value.filter((s) => s.ONLINE);
+  return searched.value.filter((s) => s.SESSION_STATUS == f);
+});
 watch([txtSearch, filterStatus], () => (page.value = 1));
 // Opened with ?user= or ?status=: drop them once the filter changes, so a reload doesn't filter again
 watch([txtSearch, filterStatus], ([q, st]) => {
@@ -320,7 +339,8 @@ onMounted(async () => {
 const onLoad = async () => {
   if (!item.value) return;
   nuxtApp.$openLoading();
-  const status = serverMode.value && filterStatus.value != "all" ? filterStatus.value : "";
+  const f = filterStatus.value;
+  const status = serverMode.value && f != "all" ? (f == "O" ? "A" : f) : "";
   const userName = serverMode.value ? idSearch.value : "";
   const result: ResponseModel = await sessionStore.acGetSessionList({
     project_id: item.value.PRO_ID,
@@ -399,6 +419,21 @@ const onLoad = async () => {
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-text-strong);
+}
+.ss-head__online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  font-weight: 600;
+  color: rgb(var(--v-theme-success));
+}
+.ss-head__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--v-theme-success));
+  box-shadow: 0 0 0 3px rgb(var(--v-theme-success), 0.18);
 }
 .ss-head__sub {
   color: var(--color-text-subtle);

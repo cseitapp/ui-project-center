@@ -919,5 +919,9 @@
   "themeMode": "Colour mode",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "themeSystem": "Match device"
+  "themeSystem": "Match device",
+  "onlineNow": "Online now",
+  "onlinePeople": "People online now",
+  "onlineUserCount": "{n} online",
+  "reasonSessionLimit": "Too many sessions"
 }

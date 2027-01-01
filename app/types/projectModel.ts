@@ -96,6 +96,8 @@ export interface ProjectStatsModel {
   MANAGER_COUNT: number;
   ACTIVE_SESSIONS: number;
   LAST_ACTIVE_AT: string | null;
+  // People who logged in or refreshed in the last few minutes; null when the API could not count them
+  ONLINE_USERS?: number | null;
 }
 
 // A system a branch manager looks after, with their branch (/api/project/branch/users SYSTEMS)

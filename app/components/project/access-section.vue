@@ -7,7 +7,10 @@
 
     <div class="ax-stats">
       <nuxt-link v-for="s in stats" :key="s.key" :to="s.to" class="ax-stat">
-        <span class="ax-stat__n">{{ loading ? "—" : s.n }}</span>
+        <span class="ax-stat__n" :class="{ 'ax-stat__n--online': s.key == 'online' && s.n != '—' }">
+          <span v-if="s.key == 'online' && Number(s.n) > 0" class="ax-dot" aria-hidden="true" />
+          {{ loading ? "—" : s.n }}
+        </span>
         <span class="ax-stat__label">{{ s.label }}</span>
       </nuxt-link>
     </div>
@@ -85,6 +88,7 @@ const stats = computed(() => [
   { key: "menus", n: pageCount.value, label: t("menu"), to: base.value.menu },
   { key: "personal", n: personalPeople.value, label: t("personalMenuPeople"), to: { path: base.value.menu, query: { tab: "people" } } },
   { key: "sessions", n: props.stats ? props.stats.ACTIVE_SESSIONS : "—", label: t("activeSessions"), to: base.value.session },
+  { key: "online", n: props.stats?.ONLINE_USERS ?? "—", label: t("onlinePeople"), to: { path: base.value.session, query: { status: "O" } } },
 ]);
 const lastActive = computed(() =>
   props.stats?.LAST_ACTIVE_AT ? t("lastActiveAt", { at: props.stats.LAST_ACTIVE_AT.slice(0, 16) }) : undefined
@@ -140,7 +144,7 @@ onMounted(async () => {
 /* 1px gaps over the line colour draw the dividers, whatever the number of tiles */
 .ax-stats {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1px;
   background: var(--color-line);
   border-bottom: 1px solid var(--color-line);
@@ -172,6 +176,19 @@ onMounted(async () => {
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-strong);
+}
+.ax-stat__n--online {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--v-theme-success));
+}
+.ax-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--v-theme-success));
+  box-shadow: 0 0 0 3px rgb(var(--v-theme-success), 0.18);
 }
 .ax-stat__label {
   font-size: var(--font-size-small);

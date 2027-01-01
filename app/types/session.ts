@@ -19,6 +19,10 @@ export interface SessionModel {
   REVOKED_BY: string | null;
   REVOKE_REASON: string | null;
   TOKEN_COUNT: number;
+  // Minutes since the last login or refresh
+  IDLE_MINUTES?: number | null;
+  // Logged in or refreshed within TOTAL.ONLINE_MINUTES (added by the API)
+  ONLINE?: boolean;
 }
 
 // One refresh token of a session. The API never sends the token or its hash.
@@ -38,4 +42,8 @@ export interface SessionTotal {
   R: number;
   E: number;
   LIMIT: number;
+  // People and sessions online now in this system; null when the API could not count them
+  ONLINE_USERS?: number | null;
+  ONLINE_SESSIONS?: number | null;
+  ONLINE_MINUTES?: number;
 }

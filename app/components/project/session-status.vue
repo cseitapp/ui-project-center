@@ -4,6 +4,9 @@
     <span :class="['sst__tag', 'sst__tag--' + props.item.SESSION_STATUS, { 'sst__tag--alert': reuse }]">
       {{ reuse ? $t("reasonTokenReuse") : $t("sessionStatus." + props.item.SESSION_STATUS) }}
     </span>
+    <span v-if="props.item.ONLINE" class="sst__online">
+      <span class="sst__dot" aria-hidden="true" />{{ $t("onlineNow") }}
+    </span>
     <span v-if="why" class="sst__why">{{ why }}</span>
   </span>
 </template>
@@ -55,6 +58,21 @@ const why = computed(() => {
   background: color-mix(in srgb, var(--color-primary) 8%, transparent);
   color: var(--color-primary-dark);
   font-weight: 600;
+}
+.sst__online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: rgb(var(--v-theme-success));
+}
+.sst__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--v-theme-success));
+  box-shadow: 0 0 0 3px rgb(var(--v-theme-success), 0.18);
 }
 .sst__tag--alert {
   border-color: rgb(var(--v-theme-error), 0.5);

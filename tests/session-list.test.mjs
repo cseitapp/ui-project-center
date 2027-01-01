@@ -7,6 +7,7 @@ const s = await createJiti(import.meta.url).import("../app/utils/sessionList.ts"
 test("sessionReason knows the API reasons and keeps what an admin typed", () => {
   assert.deepEqual(s.sessionReason("LOGOUT"), { key: "reasonLogout", note: "" });
   assert.deepEqual(s.sessionReason("refresh token reuse"), { key: "reasonTokenReuse", note: "" });
+  assert.deepEqual(s.sessionReason("SESSION LIMIT"), { key: "reasonSessionLimit", note: "" });
   assert.deepEqual(s.sessionReason("ADMIN REVOKE: lost phone"), { key: "reasonAdmin", note: "lost phone" });
   assert.deepEqual(s.sessionReason("SOMETHING NEW"), { key: null, note: "SOMETHING NEW" });
   assert.deepEqual(s.sessionReason(null), { key: null, note: "" });

@@ -193,6 +193,10 @@
                       {{ $t("usersShort", { n: statsOf(item)!.USER_COUNT }) }} ·
                       {{ $t("sessionsShort", { n: statsOf(item)!.ACTIVE_SESSIONS }) }}
                     </span>
+                    <span v-if="statsOf(item)?.ONLINE_USERS" class="project-online">
+                      <span class="project-online__dot" aria-hidden="true" />
+                      {{ $t("onlineUserCount", { n: statsOf(item)!.ONLINE_USERS }, statsOf(item)!.ONLINE_USERS!) }}
+                    </span>
                   </span>
                 </div>
               </div>
@@ -280,6 +284,15 @@
             {{ item.ACTIVE_SESSIONS }}
           </nuxt-link>
           <span v-else class="project-num--plain">—</span>
+          <nuxt-link
+            v-if="item.ONLINE_USERS > 0"
+            :to="{ path: '/project/session/' + item.PRO_ID, query: { status: 'O' } }"
+            class="project-online"
+            @click.stop
+          >
+            <span class="project-online__dot" aria-hidden="true" />
+            {{ $t("onlineUserCount", { n: item.ONLINE_USERS }, item.ONLINE_USERS) }}
+          </nuxt-link>
         </template>
 
         <template #item.PRO_STATUS="{ item }: any">
@@ -430,6 +443,7 @@ const rows = computed(() =>
       USER_COUNT: s?.USER_COUNT ?? -1,
       ACTIVE_SESSIONS: s?.ACTIVE_SESSIONS ?? -1,
       LAST_ACTIVE_AT: s?.LAST_ACTIVE_AT ?? null,
+      ONLINE_USERS: s?.ONLINE_USERS ?? null,
       GROUP_KEY: p.GROUP_ID != null ? `${String(p.GROUP_ORDER ?? 0).padStart(4, "0")}|${p.GROUP_NAME ?? ""}` : NO_GROUP,
     };
   })
@@ -579,6 +593,30 @@ const onDeleteItem = (item: ProjectListModel) => deleteDialog.value.show(item, s
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 2px;
+}
+.project-online {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(var(--v-theme-success));
+  text-decoration: none;
+}
+.project-row-mobile__meta .project-online {
+  display: inline-flex;
+}
+a.project-online:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.project-online__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--v-theme-success));
 }
 .project-num--plain {
   font-variant-numeric: tabular-nums;

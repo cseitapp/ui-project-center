@@ -11,6 +11,7 @@ const REASONS: Record<string, string> = {
   "SESSION EXPIRED": "reasonExpired",
   "USER NOT FOUND": "reasonUserNotFound",
   "REFRESH TOKEN REUSE": "reasonTokenReuse",
+  "SESSION LIMIT": "reasonSessionLimit",
 };
 // Reasons that carry the text someone typed after a prefix
 const PREFIXES: [string, string][] = [
