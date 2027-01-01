@@ -925,5 +925,60 @@
   "onlineUserCount": "ອອນລາຍ {n} ຄົນ",
   "reasonSessionLimit": "ເກີນຈຳນວນ session ທີ່ອະນຸຍາດ",
   "ipAndDevice": "IP ແລະ ອຸປະກອນ",
-  "lastSeenAt": "ເປີດໜ້າລ່າສຸດ {at}"
+  "lastSeenAt": "ເປີດໜ້າລ່າສຸດ {at}",
+  "changeHistory": "ປະຫວັດການປ່ຽນແປງ",
+  "changeHistoryAll": "ປະຫວັດການປ່ຽນແປງທຸກລະບົບ",
+  "auditHeadNote": "ການປ່ຽນແປງສິດ, ເມນູ ແລະ ຜູ້ໃຊ້ໃນລະບົບ: ໃຜປ່ຽນ, ເວລາໃດ, ຄ່າກ່ອນ ແລະ ຫຼັງ. ເກັບໄວ້ 1 ປີ.",
+  "searchAuditHint": "ຄົ້ນຫາຜູ້ປ່ຽນ, ຊື່ສິດ, ເມນູ ຫຼື ຜູ້ໃຊ້",
+  "allTypes": "ທຸກປະເພດ",
+  "allSystems": "ທຸກລະບົບ",
+  "auditListNote": "{n} ການປ່ຽນແປງ",
+  "auditTruncated": "ສະແດງ {n} ລາຍການຫຼ້າສຸດ ຈາກທັງໝົດ {total}: ເລືອກປະເພດ ຫຼື ໄລຍະເວລາໃຫ້ສັ້ນລົງ ເພື່ອເບິ່ງສ່ວນທີ່ເຫຼືອ",
+  "auditNone": "ບໍ່ມີການປ່ຽນແປງໃນຊ່ວງນີ້",
+  "auditNoneFound": "ບໍ່ພົບການປ່ຽນແປງທີ່ກົງກັບການຄົ້ນຫາ",
+  "auditMore": "ແລະ ອີກ {n} ລາຍການ",
+  "showAllChanges": "ເບິ່ງທັງໝົດ {n} ລາຍການ",
+  "showLess": "ສະແດງໜ້ອຍລົງ",
+  "auditActionColumn": "ການກະທຳ",
+  "auditTarget": "ສິ່ງທີ່ປ່ຽນ",
+  "auditChangedBy": "ລະຫັດຜູ້ປ່ຽນ",
+  "auditChangedByName": "ຊື່ຜູ້ປ່ຽນ",
+  "auditDetails": "ລາຍລະອຽດ",
+  "auditEntity": {
+    "ROLE": "ສິດ",
+    "MENU": "ເມນູ",
+    "ROLE_MENU": "ເມນູຂອງສິດ",
+    "USER_ROLE": "ສິດຂອງຜູ້ໃຊ້",
+    "USER_MENU": "ເມນູສ່ວນຕົວ"
+  },
+  "auditAction": {
+    "INSERT": "ເພີ່ມ",
+    "UPDATE": "ແກ້ໄຂ",
+    "DELETE": "ລຶບ"
+  },
+  "auditKind": {
+    "added": "ເພີ່ມ",
+    "removed": "ລຶບອອກ",
+    "changed": "ປ່ຽນ"
+  },
+  "auditField": {
+    "ROLE_NAME_LA": "ຊື່ສິດ (ລາວ)",
+    "ROLE_NAME_EN": "ຊື່ສິດ (ອັງກິດ)",
+    "ROLE_CODE": "ລະຫັດສິດ",
+    "ROLE_ORDER": "ລຳດັບ",
+    "IS_DEFAULT": "ສິດເລີ່ມຕົ້ນ",
+    "ROLE_ID": "ID ສິດ",
+    "MENU_NAME_LA": "ຊື່ເມນູ (ລາວ)",
+    "MENU_NAME_EN": "ຊື່ເມນູ (ອັງກິດ)",
+    "PATH": "ເສັ້ນທາງ",
+    "TYPE": "ປະເພດ",
+    "SUB_MENU_ID": "ເມນູຫຼັກ",
+    "MENU_ORDER": "ລຳດັບ",
+    "ENABLE": "ເປີດໃຊ້",
+    "CSS_ICON": "ໄອຄອນ",
+    "ICON": "ຮູບໄອຄອນ",
+    "COLOR": "ສີ",
+    "MENU_DESC": "ຄຳອະທິບາຍ",
+    "USER_NAME": "ຜູ້ໃຊ້"
+  }
 }

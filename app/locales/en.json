@@ -925,5 +925,60 @@
   "onlineUserCount": "{n} online",
   "reasonSessionLimit": "Too many sessions",
   "ipAndDevice": "IP and device",
-  "lastSeenAt": "Page open at {at}"
+  "lastSeenAt": "Page open at {at}",
+  "changeHistory": "Change history",
+  "changeHistoryAll": "Change history of every system",
+  "auditHeadNote": "Changes to roles, menus and the people of a system: who, when, the values before and after. Kept for one year.",
+  "searchAuditHint": "Search who changed, a role, menu or user",
+  "allTypes": "All types",
+  "allSystems": "All systems",
+  "auditListNote": "{n} change | {n} changes",
+  "auditTruncated": "Showing the latest {n} of {total}: pick a type or a shorter period to see the rest",
+  "auditNone": "No changes in this period",
+  "auditNoneFound": "No changes match the search",
+  "auditMore": "and {n} more",
+  "showAllChanges": "Show all {n}",
+  "showLess": "Show less",
+  "auditActionColumn": "Action",
+  "auditTarget": "Changed",
+  "auditChangedBy": "Changed by (ID)",
+  "auditChangedByName": "Changed by",
+  "auditDetails": "Details",
+  "auditEntity": {
+    "ROLE": "Role",
+    "MENU": "Menu",
+    "ROLE_MENU": "Role menus",
+    "USER_ROLE": "User role",
+    "USER_MENU": "Personal menus"
+  },
+  "auditAction": {
+    "INSERT": "Added",
+    "UPDATE": "Changed",
+    "DELETE": "Removed"
+  },
+  "auditKind": {
+    "added": "Added",
+    "removed": "Removed",
+    "changed": "Changed"
+  },
+  "auditField": {
+    "ROLE_NAME_LA": "Role name (Lao)",
+    "ROLE_NAME_EN": "Role name (English)",
+    "ROLE_CODE": "Role code",
+    "ROLE_ORDER": "Order",
+    "IS_DEFAULT": "Default role",
+    "ROLE_ID": "Role ID",
+    "MENU_NAME_LA": "Menu name (Lao)",
+    "MENU_NAME_EN": "Menu name (English)",
+    "PATH": "Path",
+    "TYPE": "Type",
+    "SUB_MENU_ID": "Parent menu",
+    "MENU_ORDER": "Order",
+    "ENABLE": "Enabled",
+    "CSS_ICON": "Icon",
+    "ICON": "Icon image",
+    "COLOR": "Color",
+    "MENU_DESC": "Description",
+    "USER_NAME": "User"
+  }
 }

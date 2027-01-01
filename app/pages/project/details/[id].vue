@@ -244,6 +244,13 @@
           :project-id="item.PRO_ID"
           @count="counts.activity = $event"
         />
+        <!-- The API decides who sees it (ADMIN / DEV, or the people responsible for the system) -->
+        <project-history-section
+          id="history"
+          class="no-print"
+          :project-id="item.PRO_ID"
+          @count="(counts.history = $event), (historyShown = true)"
+        />
 
         <project-detail-section
           v-if="canDelete"
@@ -400,6 +407,7 @@ const mainLink = computed(() => {
 const counts = reactive<Record<string, number | null>>({
   access: null,
   activity: null,
+  history: null,
   deploy: null,
   people: null,
   units: null,
@@ -408,6 +416,8 @@ const counts = reactive<Record<string, number | null>>({
   push: null,
   email: null,
 });
+// Shown once the history section loaded (the API refuses those who may not see it)
+const historyShown = ref(false);
 // Access and activity read admin/dev-only APIs, so they show only to those who may set up the system
 const sections = computed(() =>
   [
@@ -421,6 +431,7 @@ const sections = computed(() =>
     { id: "push", title: t("pushNotifications"), count: counts.push, show: canSetup.value },
     { id: "email", title: t("emailNotifications"), count: counts.email, show: canSetup.value },
     { id: "activity", title: t("recentActivity"), count: counts.activity, show: canSetup.value },
+    { id: "history", title: t("changeHistory"), count: counts.history, show: historyShown.value },
   ].filter((s) => s.show)
 );
 
@@ -438,6 +449,7 @@ const setupLinks = computed(() => [
   { to: "/project/role/" + item.value?.PRO_ID, title: t("systemRole"), icon: "material-symbols:shield-person-outline-rounded" },
   { to: "/project/menu/" + item.value?.PRO_ID, title: t("menuSettings"), icon: "material-symbols:menu-rounded" },
   { to: "/project/session/" + item.value?.PRO_ID, title: t("sessions"), icon: "material-symbols:devices-outline-rounded" },
+  { to: "/project/history/" + item.value?.PRO_ID, title: t("changeHistory"), icon: "material-symbols:manage-history-rounded" },
 ]);
 
 // The section list follows the scroll; a click scrolls to that section

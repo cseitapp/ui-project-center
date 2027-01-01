@@ -13,6 +13,17 @@
       </div>
       <div class="project-page__actions">
         <v-btn
+          v-if="canEdit"
+          variant="outlined"
+          rounded="lg"
+          height="40"
+          class="text-none project-neutral"
+          to="/project/history/all"
+        >
+          <Icon name="material-symbols:manage-history-rounded" size="1.2rem" class="mr-1" />
+          {{ $t("changeHistory") }}
+        </v-btn>
+        <v-btn
           variant="outlined"
           rounded="lg"
           height="40"

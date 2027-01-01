@@ -77,6 +77,8 @@ const RULES: Record<string, Rule> = {
   "GET /api/passcode/log": { menu: PASSCODE_PAGE, branch: true },
   "GET /api/session": { roles: ADMIN_DEV },
   "GET /api/session/tokens": { roles: ADMIN_DEV },
+  // ADMIN / DEV, or the people responsible for the system: the API checks (permitAudit)
+  "GET /api/audit": {},
 
   "POST /api/project/info": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/close": { roles: ADMIN_DEV, actor: "user" },
