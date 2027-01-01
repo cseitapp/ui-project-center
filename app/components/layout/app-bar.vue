@@ -6,12 +6,13 @@
     </template>
 
     <nuxt-link to="/home" class="app-bar__logo" :class="{ 'ml-4': !props.showMenu }">
-      <img src="~/assets/img/logo/logo_cse.png" alt="CSE" class="app-bar__logo-img" />
+      <img :src="dark ? logoWhite : logo" alt="CSE" class="app-bar__logo-img" />
     </nuxt-link>
     <v-spacer />
 
     <template v-slot:append>
       <div class="d-flex align-center ga-2 mr-2">
+        <layout-theme-switch class="d-none d-md-flex" />
         <layout-language-switch class="d-none d-sm-flex" />
         <layout-user-menu />
       </div>
@@ -20,7 +21,11 @@
 </template>
 
 <script setup lang="ts">
+import logo from "~/assets/img/logo/logo_cse.png";
+import logoWhite from "~/assets/img/logo/logo_cse_white.png";
+
 const props = defineProps<{ showMenu: boolean }>();
+const { dark } = useThemeMode();
 const emit = defineEmits(["toggle-drawer"]);
 </script>
 

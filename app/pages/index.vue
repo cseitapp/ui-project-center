@@ -11,12 +11,13 @@
 
     <div class="lg-side">
       <div class="lg-side__top">
+        <layout-theme-switch />
         <layout-language-switch />
       </div>
 
       <div class="lg-form-wrap">
         <div class="lg-mobile-brand">
-          <img src="~/assets/img/logo/logo_cse.png" :alt="$t('projectName')" class="lg-mobile-brand__logo" />
+          <img :src="dark ? logoWhite : logo" :alt="$t('projectName')" class="lg-mobile-brand__logo" />
           <p class="lg-mobile-brand__name">{{ $t("projectName") }}</p>
         </div>
 
@@ -117,11 +118,14 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
+import logo from "~/assets/img/logo/logo_cse.png";
+import logoWhite from "~/assets/img/logo/logo_cse_white.png";
 
 const nuxtApp: any = useNuxtApp();
 const { t } = useI18n();
 const loginStore = useLoginStore();
 const menuStore = useMenuStore();
+const { dark } = useThemeMode();
 
 const myForm = ref<any>(null);
 const idField = ref<any>(null);
@@ -261,6 +265,7 @@ const startParticles = () => {
 .lg-side__top {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
 }
 .lg-form-wrap {
   width: 100%;

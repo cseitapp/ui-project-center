@@ -65,6 +65,11 @@ body {
   }
 }
 
+/* Behind everything, so dark mode has no white edges while the app loads */
+html {
+  background-color: var(--color-surface-page);
+}
+
 .app-bg {
   background-color: var(--color-surface-page) !important;
 }

@@ -28,8 +28,9 @@
           <v-chip :text="user?.USER_NAME" size="x-small" variant="tonal" label class="mt-1" />
         </div>
       </div>
-      <div class="d-sm-none px-4 pb-3">
-        <layout-language-switch />
+      <div class="d-md-none d-flex flex-wrap ga-2 px-4 pb-3">
+        <layout-language-switch class="d-sm-none" />
+        <layout-theme-switch />
       </div>
       <v-divider />
       <v-list density="compact" nav>

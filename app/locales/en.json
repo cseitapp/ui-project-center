@@ -915,5 +915,9 @@
   "capsLockOn": "Caps Lock is on",
   "loginFailed": "Sign-in failed",
   "serverUnreachable": "Cannot reach the server. Please try again.",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "themeMode": "Colour mode",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "Match device"
 }

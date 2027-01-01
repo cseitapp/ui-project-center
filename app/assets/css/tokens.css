@@ -1,5 +1,5 @@
 /* Design values used across the app. Colors that are in the Vuetify theme
-   (constants/theme.ts) must keep the same value here. */
+   (constants/theme.ts) must keep the same value here, in light and in dark. */
 :root {
   /* Theme colors */
   --color-primary: #2b6ba0;
@@ -43,4 +43,32 @@
   --shadow-card: 0 6px 6px hsl(0deg 0% 0% / 0.3);
   --table-head-height: 45px;
   --table-row-height: 42px;
+}
+
+/* Dark mode: set on <html> by useThemeMode (and by the early script in nuxt.config) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #3d85c6;
+  --color-primary-dark: #2b6ba0;
+  --color-info: #4aa8f0;
+
+  --color-surface: #17212b;
+  --color-surface-page: #0f1720;
+  --color-line: #2a3744;
+  --color-line-strong: #3d4d5d;
+  --color-text-strong: #e6edf3;
+  --color-text-subtle: #9aa7b4;
+  --color-text-muted: #7d8996;
+  --color-title: #8cc4f0;
+  --color-icon: #b6c2ce;
+  --color-drawer: #0b1219;
+  --color-table-text: #c4ced8;
+  --color-table-head: #22303d;
+  --color-table-head-text: #c4ced8;
+  --color-table-stripe: #141e28;
+  --color-table-line: #3d85c6;
+  --color-hover: rgba(140, 170, 200, 0.12);
+
+  --shadow-card: 0 6px 12px hsl(0deg 0% 0% / 0.5);
 }

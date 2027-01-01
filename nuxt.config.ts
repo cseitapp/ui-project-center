@@ -13,7 +13,14 @@ export default defineNuxtConfig({
       charset: "utf-8",
       viewport: "width=device-width, initial-scale=1",
       title: "CSE Community",
-      script: [{ src: "/js/particles.min.js" }],
+      script: [
+        { src: "/js/particles.min.js" },
+        // Dark mode before the app starts, so the page does not flash white (see utils/themeMode.ts)
+        {
+          innerHTML:
+            'try{var m=localStorage.getItem("themeMode");if(m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}',
+        },
+      ],
 
       link: [{ rel: "icon", type: "image/x-icon", href: "/cse.ico" }],
     },

@@ -19,6 +19,7 @@ export default defineNuxtPlugin((app) => {
       defaultTheme: THEME_NAME,
       themes: {
         [THEME_NAME]: { dark: false, colors: THEME_COLORS },
+        [THEME_DARK_NAME]: { dark: true, colors: THEME_DARK_COLORS },
       },
     },
     defaults: {

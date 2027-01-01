@@ -915,5 +915,9 @@
   "capsLockOn": "Caps Lock ເປີດຢູ່",
   "loginFailed": "ເຂົ້າລະບົບບໍ່ສຳເລັດ",
   "serverUnreachable": "ເຊື່ອມຕໍ່ server ບໍ່ໄດ້, ກະລຸນາລອງໃໝ່.",
-  "hidePassword": "ເຊື່ອງລະຫັດຜ່ານ"
+  "hidePassword": "ເຊື່ອງລະຫັດຜ່ານ",
+  "themeMode": "ຮູບແບບສີ",
+  "themeLight": "ແຈ້ງ",
+  "themeDark": "ມືດ",
+  "themeSystem": "ຕາມເຄື່ອງ"
 }
