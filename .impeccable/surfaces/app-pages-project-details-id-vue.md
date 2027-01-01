@@ -8,7 +8,7 @@ related_targets: ["app/pages/project/addNew/[id].vue"]
 # Surface: project details + project form
 
 Scope: app/pages/project/details/[id].vue (record page) and app/pages/project/addNew/[id].vue (add/edit form).
-Mode: Operate. Audience: ADMIN / DEV of CSE Project Center (desktop first, phone sometimes).
+Mode: Operate. Audience: ADMIN / DEV of CSE Community (desktop first, phone sometimes).
 Job: one place per system to reach user/role/menu setup, keep deploy facts current, see and edit who is responsible, choose which units (branch / section / team) see the system on home, and keep its documents.
 Constraints: Lao + English via locales; colours from tokens.css/theme.ts; DESIGN.md world unchanged; existing role rules (setup links for ADMIN, or DEV on other systems).
 Confirmed answers (2026-12-30): all five jobs are frequent; units must really filter home, any level; after creating a system go to its details.

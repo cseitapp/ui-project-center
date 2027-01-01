@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-30T08:54:49.755580+00:00",
-  "title": "Design System: Project Center",
+  "title": "Design System: CSE Community",
   "extensions": {
     "colorMeta": {
       "cse-blue": {
@@ -327,7 +327,7 @@
   ],
   "narrative": {
     "northStar": "The Quiet Frame",
-    "overview": "Project Center's shell is the category standard for an internal admin console, executed at full craft: a white frame that shows who you are and where you are, then gets out of the way. The reference bar is Google Workspace Admin, Microsoft 365 admin, Linear and Jira. The chrome carries no decoration; the work inside the pages is what people came for, and the frame only holds it in place.\n\nThe frame is built from three flat planes: a white top bar, a white side menu (admins only), and a cool light-grey page ground, separated by single hairlines rather than shadows or colour blocks. CSE blue is spent sparingly: the active menu item, primary actions, the selected language and keyboard focus. Everything else is a neutral grey ramp. The type pair is the app's own, kept deliberately: a condensed Latin sans paired with looped Noto Serif Lao, because looped Lao is the formal convention staff read every day.\n\nRejected on purpose: loud or flashy colour, gradients in the chrome, the old dark drawer and the gold footer.",
+    "overview": "CSE Community's shell is the category standard for an internal admin console, executed at full craft: a white frame that shows who you are and where you are, then gets out of the way. The reference bar is Google Workspace Admin, Microsoft 365 admin, Linear and Jira. The chrome carries no decoration; the work inside the pages is what people came for, and the frame only holds it in place.\n\nThe frame is built from three flat planes: a white top bar, a white side menu (admins only), and a cool light-grey page ground, separated by single hairlines rather than shadows or colour blocks. CSE blue is spent sparingly: the active menu item, primary actions, the selected language and keyboard focus. Everything else is a neutral grey ramp. The type pair is the app's own, kept deliberately: a condensed Latin sans paired with looped Noto Serif Lao, because looped Lao is the formal convention staff read every day.\n\nRejected on purpose: loud or flashy colour, gradients in the chrome, the old dark drawer and the gold footer.",
     "keyCharacteristics": [
       "Three flat planes (bar, menu, page ground) divided by 1px hairlines.",
       "One accent, CSE blue, reserved for \"you are here\", primary action and focus.",

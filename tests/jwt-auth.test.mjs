@@ -81,7 +81,7 @@ const cleared = (response) => response.headers.getSetCookie().some((value) =>
   value.startsWith("community-session=") && /Max-Age=0/.test(value));
 const list = "/proxy?path=/api/user&body=%7B%7D";
 
-test("without a session nothing reaches Project Center", async () => {
+test("without a session nothing reaches CSE Community", async () => {
   const form = new FormData();
   form.append("files", new Blob(["x"]), "a.txt");
   for (const [path, options] of [
@@ -323,7 +323,7 @@ test("only the UI's document folders can be used", async () => {
   }
 });
 
-test("a Project Center failure is not reported as an ended session", async () => {
+test("a CSE Community failure is not reported as an ended session", async () => {
   const cookie = await login();
   upstream["/api/user"] = () => { throw new Error("offline"); };
   assert.equal((await get(cookie, "/api/user")).status, 502);

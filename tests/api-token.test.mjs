@@ -1,4 +1,4 @@
-// Every call the UI server makes to Project Center carries the user's access token, so the
+// Every call the UI server makes to CSE Community carries the user's access token, so the
 // API can run with JWT_CHECK=on. Only login and refresh go without one (they make it).
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -73,7 +73,7 @@ async function login() {
   return response.headers.getSetCookie()[0].split(";")[0];
 }
 
-test("every call to Project Center after login sends the access token", async () => {
+test("every call to CSE Community after login sends the access token", async () => {
   const cookie = await login();
   // like the API: a password change answers with the new session's tokens
   upstream["/api/auth/password/change"] = () => ({
@@ -87,7 +87,7 @@ test("every call to Project Center after login sends the access token", async ()
   const requests = [
     ["/proxy?path=/api/user&body=%7B%7D", {}],
     ["/proxy", { method: "POST", body: { path: "/api/role/user", body: {} } }],
-    // checks the target account through Project Center first (authorize.ts)
+    // checks the target account through CSE Community first (authorize.ts)
     ["/proxy", { method: "PUT", body: { path: "/api/login/password/reset", body: { user_name: "CSE100", new_password: "123456" } } }],
     // own password change goes to /api/auth/password/change
     ["/proxy", { method: "PUT", body: { path: "/api/login/password/change", body: { user_name: "cse153", password: "a", new_password: "b" } } }],
@@ -110,7 +110,7 @@ test("every call to Project Center after login sends the access token", async ()
 });
 
 // Guards the code that isn't covered above (and code added later): wherever the server
-// builds a Project Center address, the token has to go with it.
+// builds a CSE Community address, the token has to go with it.
 async function sourceFiles(dir) {
   const out = [];
   for (const entry of await readdir(new URL(dir, import.meta.url), { withFileTypes: true })) {
@@ -123,7 +123,7 @@ async function sourceFiles(dir) {
   return out;
 }
 
-test("server code never calls Project Center without the access token", async () => {
+test("server code never calls CSE Community without the access token", async () => {
   const files = await sourceFiles("../server/");
   const callers = files.filter((f) => /projectCenterPath|projectCenterUrl\(/.test(f.text) && !f.path.endsWith("utils/projectCenter.ts"));
   assert.ok(callers.length > 0);
@@ -136,12 +136,12 @@ test("server code never calls Project Center without the access token", async ()
       assert.match(file.text, /Authorization: `Bearer \$\{accessToken\}`/);
       continue;
     }
-    assert.match(file.text, /projectCenterHeaders\(event\)/, `${file.path} calls Project Center without projectCenterHeaders(event)`);
+    assert.match(file.text, /projectCenterHeaders\(event\)/, `${file.path} calls CSE Community without projectCenterHeaders(event)`);
     assert.doesNotMatch(file.text, /["']x-api-key["']\s*:/, `${file.path} builds its own headers`);
   }
 });
 
-test("request handlers check the session before they call Project Center", async () => {
+test("request handlers check the session before they call CSE Community", async () => {
   const handlers = (await sourceFiles("../server/api/")).filter((f) =>
     /projectCenterHeaders\(event\)|authorize\(event/.test(f.text));
   assert.ok(handlers.length > 0);
@@ -154,7 +154,7 @@ test("request handlers check the session before they call Project Center", async
   }
 });
 
-test("the browser never gets the Project Center address or api key", async () => {
+test("the browser never gets the CSE Community address or api key", async () => {
   for (const file of await sourceFiles("../app/")) {
     assert.doesNotMatch(file.text, /projectCenterPath|projectCenterApiKey|x-api-key/i, file.path);
   }
@@ -169,7 +169,7 @@ test("a session revoked by an admin ends here too and sends the browser to login
   const revoked = await request("/proxy?path=/api/user&body=%7B%7D", { cookie });
   assert.equal(revoked.status, 401);
 
-  // the UI session is gone, so the next call does not reach Project Center
+  // the UI session is gone, so the next call does not reach CSE Community
   delete upstream["/api/user"];
   const before = calls.length;
   const next = await request("/proxy", { cookie, method: "POST", body: { path: "/api/role/user", body: {} } });

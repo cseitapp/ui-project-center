@@ -16,7 +16,7 @@ export function filePath(...parts: string[]): string {
   return "/" + parts.join("/");
 }
 
-// Fetches a file through the Project Center API with the user's token; call after
+// Fetches a file through the CSE Community API with the user's token; call after
 // isAuth(event). The API answers a file it cannot give with JSON instead of the file.
 export async function downloadFile(event: H3Event, path: string): Promise<Blob> {
   const file: any = await $fetch(config().projectCenterPath + "/api/files/download", {

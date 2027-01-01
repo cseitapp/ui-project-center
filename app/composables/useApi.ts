@@ -1,4 +1,4 @@
-// Every store reaches the Project Center API through these helpers. They go through
+// Every store reaches the CSE Community API through these helpers. They go through
 // $apiFetch (plugins/apiError.ts), which closes the loading overlay and tells the user when
 // a call fails. A failed call rejects with a message string, which is what the pages expect.
 
@@ -28,7 +28,7 @@ const send = async (url: string, options: object): Promise<ResponseModel> => {
   return result;
 };
 
-// The UI server forwards { path, body } to the Project Center API: in the query for GET,
+// The UI server forwards { path, body } to the CSE Community API: in the query for GET,
 // in the request body otherwise
 const request = (method: "GET" | "POST" | "PUT", path: string, body?: unknown) => {
   const payload = { path, body };

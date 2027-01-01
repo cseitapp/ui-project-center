@@ -342,7 +342,7 @@ const loginStore = useLoginStore();
 const utilStore = useUtilStore();
 
 const canEdit = computed(() => loginStore.isAdmin || loginStore.isDev);
-// Project Center itself is never deleted from here
+// CSE Community itself is never deleted from here
 const canDelete = (p: ProjectListModel) => canEdit.value && p.PRO_ID != nuxtApp.$env.projectID;
 const dataList = ref<ProjectListModel[]>([]);
 const stats = ref<Map<string, ProjectStatsModel>>(new Map());

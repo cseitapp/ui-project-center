@@ -3,7 +3,7 @@ import { getAuthSessionStore } from "./authSessionStore";
 import config from "./config";
 import fetchData from "./fetchData";
 
-// Project Center JWTs. They stay in the server session store: the browser only
+// CSE Community JWTs. They stay in the server session store: the browser only
 // holds the sealed session cookie and never sees a token.
 export type AuthTokens = {
   accessToken: string;

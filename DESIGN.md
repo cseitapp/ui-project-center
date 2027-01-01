@@ -1,5 +1,5 @@
 ---
-name: Project Center
+name: CSE Community
 description: CSE's one sign-in for every internal system, and the admin tools that decide who gets which.
 colors:
   cse-blue: "#2b6ba0"
@@ -169,13 +169,13 @@ components:
     padding: "14px 24px"
 ---
 
-# Design System: Project Center
+# Design System: CSE Community
 
 ## Overview
 
 **Creative North Star: "The Quiet Frame"**
 
-Project Center's shell is the category standard for an internal admin console, executed at full craft: a white frame that shows who you are and where you are, then gets out of the way. The reference bar is Google Workspace Admin, Microsoft 365 admin, Linear and Jira. The chrome carries no decoration; the work inside the pages is what people came for, and the frame only holds it in place.
+CSE Community's shell is the category standard for an internal admin console, executed at full craft: a white frame that shows who you are and where you are, then gets out of the way. The reference bar is Google Workspace Admin, Microsoft 365 admin, Linear and Jira. The chrome carries no decoration; the work inside the pages is what people came for, and the frame only holds it in place.
 
 The frame is built from three flat planes: a white top bar, a white side menu (admins only), and a cool light-grey page ground, separated by single hairlines rather than shadows or colour blocks. CSE blue is spent sparingly: the active menu item, primary actions, the selected language and keyboard focus. Everything else is a neutral grey ramp. The type pair is the app's own, kept deliberately: a condensed Latin sans paired with looped Noto Serif Lao, because looped Lao is the formal convention staff read every day.
 
@@ -299,7 +299,7 @@ Inside pages the corners step by size:
 *The system code as data.* Mono 13px, Ink, 1px Hairline border, 6px radius, white fill, 1px 7px padding. In the system list the code is plain mono 13px with no chip.
 
 ### Section list
-*Where you are in a long record.* 200px, sticky. A 12px 600 Ink Subtle label ("On this page"), then one 38px item per section (8px radius, 12px side padding, Ink Subtle text, 10px icon gap) with an optional count pill (12px, Ink Subtle, page-ground fill, 1px Hairline, 10px radius) at the right. Hover and the current item turn white with Ink text; the current item also takes 600 weight, a 1px inset Hairline ring and `aria-current="location"`. Colours change over 150ms. Admins (and developers, except on Project Center itself) get a second labelled group of setup links (Users, Roles, Menus) with a leading Ink Subtle icon and a trailing chevron, separated by a hairline. Below 960px it becomes the horizontal strip described in Layout.
+*Where you are in a long record.* 200px, sticky. A 12px 600 Ink Subtle label ("On this page"), then one 38px item per section (8px radius, 12px side padding, Ink Subtle text, 10px icon gap) with an optional count pill (12px, Ink Subtle, page-ground fill, 1px Hairline, 10px radius) at the right. Hover and the current item turn white with Ink text; the current item also takes 600 weight, a 1px inset Hairline ring and `aria-current="location"`. Colours change over 150ms. Admins (and developers, except on CSE Community itself) get a second labelled group of setup links (Users, Roles, Menus) with a leading Ink Subtle icon and a trailing chevron, separated by a hairline. Below 960px it becomes the horizontal strip described in Layout.
 
 ### Section card
 *One part of a record.* White, 1px Hairline, 10px radius, content clipped. The head is at least 60px, 12px 18px padding, hairline below: Section Title, then a Hint on the same baseline, and an optional action pushed right. Padded content uses 16px 18px. Cells inside a card divide with hairlines, never gaps (the overview row of labelled values, people tiles of at least 280px, document groups of at least 320px whose heads sit on the page ground).

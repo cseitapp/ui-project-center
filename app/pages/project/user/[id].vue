@@ -378,7 +378,7 @@ const systemName = computed(() =>
   en.value ? item.value?.PRO_NAME_EN || item.value?.PRO_NAME_LA : item.value?.PRO_NAME_LA
 );
 const backTo = computed(() => (item.value ? "/project/details/" + item.value.PRO_ID : "/project"));
-// Project Center's own sessions are for ADMIN only (like its roles and menus)
+// CSE Community's own sessions are for ADMIN only (like its roles and menus)
 const canRevoke = computed(
   () => loginStore.isAdmin || (loginStore.isDev && item.value?.PRO_ID != nuxtApp.$env.projectID)
 );

@@ -682,7 +682,7 @@
   "revokeOneWhat": "Session ຂອງ {name} ຈາກ {ip}, ເລີ່ມ {at}",
   "revokeUserWhat": "{n} session ທີ່ກຳລັງໃຊ້ຂອງ {name}",
   "revokeAllWhat": "{n} session ທີ່ກຳລັງໃຊ້ຂອງລະບົບນີ້",
-  "revokeHint": "ຜູ້ໃຊ້ຕ້ອງເຂົ້າລະບົບໃໝ່. Project Center ຢຸດພາຍໃນ 30 ວິນາທີ; ລະບົບອື່ນຍັງຮັບ access token ປັດຈຸບັນຈົນໝົດອາຍຸ (ບໍ່ເກີນ 30 ນາທີ). Session ຂອງທ່ານເອງບໍ່ຖືກປິດ.",
+  "revokeHint": "ຜູ້ໃຊ້ຕ້ອງເຂົ້າລະບົບໃໝ່. CSE Community ຢຸດພາຍໃນ 30 ວິນາທີ; ລະບົບອື່ນຍັງຮັບ access token ປັດຈຸບັນຈົນໝົດອາຍຸ (ບໍ່ເກີນ 30 ນາທີ). Session ຂອງທ່ານເອງບໍ່ຖືກປິດ.",
   "revokeReason": "ເຫດຜົນ",
   "revokeReasonRequired": "ກະລຸນາໃສ່ເຫດຜົນ",
   "revokeConfirm": "ປິດ session",

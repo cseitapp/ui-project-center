@@ -682,7 +682,7 @@
   "revokeOneWhat": "Session of {name} from {ip}, started {at}",
   "revokeUserWhat": "{n} active session of {name} | {n} active sessions of {name}",
   "revokeAllWhat": "{n} active session of this system | {n} active sessions of this system",
-  "revokeHint": "They have to log in again. Project Center stops it within 30 seconds; other systems accept the current access token until it expires (up to 30 minutes). Your own session stays.",
+  "revokeHint": "They have to log in again. CSE Community stops it within 30 seconds; other systems accept the current access token until it expires (up to 30 minutes). Your own session stays.",
   "revokeReason": "Reason",
   "revokeReasonRequired": "Enter a reason",
   "revokeConfirm": "End sessions",

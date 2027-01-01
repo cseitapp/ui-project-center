@@ -23,7 +23,7 @@ export function projectCenterHeaders(event: H3Event) {
   };
 }
 
-// An admin may end this session. Project Center then answers 401 inside a 200, so end
+// An admin may end this session. CSE Community then answers 401 inside a 200, so end
 // it here too and answer 401: the browser goes to login.
 export async function checkRevoked(event: H3Event, result: any) {
   if (result?.ERROR_CODE === "401" && result?.ERROR_DESC === "Session revoked") {

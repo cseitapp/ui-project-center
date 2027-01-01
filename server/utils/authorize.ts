@@ -288,7 +288,7 @@ async function checkRule(event: H3Event, rule: Rule, route: string, body: Record
   }
 }
 
-// Call after isAuth(event). Throws 403, or returns the body to send to Project Center.
+// Call after isAuth(event). Throws 403, or returns the body to send to CSE Community.
 export default async function authorize(
   event: H3Event,
   path: string,

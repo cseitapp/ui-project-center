@@ -17,13 +17,13 @@ Mostly used on a desktop computer during work. Phones are used sometimes, so eve
 
 ## Product Purpose
 
-Project Center is CSE's central place for internal systems: one sign-in that lists every system a person can open, and the admin tools that decide which systems, menus and roles exist and who gets them. Success means staff reach the right system fast, and admins can change access without touching the database.
+CSE Community is CSE's central place for internal systems: one sign-in that lists every system a person can open, and the admin tools that decide which systems, menus and roles exist and who gets them. Success means staff reach the right system fast, and admins can change access without touching the database.
 
 ## Operating Context
 
 - Internal company tool used in the office, on desktop browsers. Phones are a secondary case.
 - The left menu is built per user from their role (menus come from the API, grouped under main menus `TYPE = "M"`), plus fixed Home and Guideline entries.
-- Sign-in uses a JWT. The UI talks to the Project Center API through its own server proxy.
+- Sign-in uses a JWT. The UI talks to the CSE Community API through its own server proxy.
 
 ## Capabilities and Constraints
 

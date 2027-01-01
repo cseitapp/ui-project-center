@@ -293,16 +293,16 @@ const utilStore = useUtilStore();
 
 const item = ref<ProjectListModel>();
 const canEdit = computed(() => loginStore.isAdmin || loginStore.isDev);
-// Settings of Project Center itself stay with ADMIN
+// Settings of CSE Community itself stay with ADMIN
 const canSetup = computed(
   () => loginStore.isAdmin || (loginStore.isDev && item.value?.PRO_ID != nuxtApp.$env.projectID)
 );
 
-// Project Center cannot delete itself; the database also refuses while roles or menus remain
+// CSE Community cannot delete itself; the database also refuses while roles or menus remain
 const canDelete = computed(() => canEdit.value && item.value?.PRO_ID != nuxtApp.$env.projectID);
 const deleteDialog = ref();
 const closeDialog = ref();
-// Closing ends the system's sessions; Project Center itself stays open (the API refuses it too)
+// Closing ends the system's sessions; CSE Community itself stays open (the API refuses it too)
 const canClose = computed(() => canEdit.value && item.value?.PRO_ID != nuxtApp.$env.projectID);
 const closed = computed(() => isClosed(item.value));
 const closedMeta = computed(() =>
