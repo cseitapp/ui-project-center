@@ -211,7 +211,6 @@
   "emailLabel": "Email: ",
   "mobileLabel": "Mobile: ",
   "greeting": "Hello",
-  "userGuide": "User guide",
   "systemRoles": "System roles",
   "addSystemRole": "Add system role",
   "defaultRole": "Default role",
@@ -903,5 +902,11 @@
   "alertConfirm": "Please confirm",
   "loadingText": "Loading...",
   "usedColors": "Colours in use",
-  "baseColors": "Base colours"
+  "baseColors": "Base colours",
+  "guidelineSub": "Manuals and how-to documents for CSE Community. Click a PDF to read it here.",
+  "guidelineLoadFailed": "Could not load the guide files",
+  "guidelineEmptyHint": "Files show up here once the system team uploads a guide.",
+  "previewFile": "View {name}",
+  "uploadedOn": "Uploaded {date}",
+  "openInNewTab": "Open in new tab"
 }

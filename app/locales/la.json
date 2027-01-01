@@ -211,7 +211,6 @@
   "emailLabel": "ອີເມວ: ",
   "mobileLabel": "ເບີໂທ: ",
   "greeting": "ສະບາຍດີ",
-  "userGuide": "ຄູ່ມືນຳໃຊ້ລະບົບ",
   "systemRoles": "ຂໍ້ມູນສິດເຂົ້າໃຊ້ລະບົບ",
   "addSystemRole": "ເພີ່ມສິດເຂົ້າໃຊ້ລະບົບ",
   "defaultRole": "ສິດເລີ່ມຕົ້ນ",
@@ -903,5 +902,11 @@
   "alertConfirm": "ຢືນຢັນ",
   "loadingText": "ກຳລັງໂຫຼດ...",
   "usedColors": "ສີທີ່ໃຊ້ແລ້ວ",
-  "baseColors": "ສີພື້ນຖານ"
+  "baseColors": "ສີພື້ນຖານ",
+  "guidelineSub": "ຄູ່ມື ແລະ ເອກະສານແນະນຳການໃຊ້ CSE Community. ກົດໄຟລ໌ PDF ເພື່ອເບິ່ງໃນໜ້ານີ້.",
+  "guidelineLoadFailed": "ໂຫຼດລາຍການຄູ່ມືບໍ່ສຳເລັດ",
+  "guidelineEmptyHint": "ເມື່ອທີມລະບົບອັບໂຫຼດຄູ່ມືແລ້ວ ໄຟລ໌ຈະສະແດງຢູ່ບ່ອນນີ້.",
+  "previewFile": "ເບິ່ງ {name}",
+  "uploadedOn": "ອັບໂຫຼດ {date}",
+  "openInNewTab": "ເປີດໃນ tab ໃໝ່"
 }
