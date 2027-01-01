@@ -79,6 +79,8 @@ const RULES: Record<string, Rule> = {
   "GET /api/session/tokens": { roles: ADMIN_DEV },
   // ADMIN / DEV, or the people responsible for the system: the API checks (permitAudit)
   "GET /api/audit": {},
+  // Each caller sees only the systems they may (the API scopes GET_USAGE_STATS by the token)
+  "GET /api/usage": {},
 
   "POST /api/project/info": { roles: ADMIN_DEV, actor: "user" },
   "POST /api/project/close": { roles: ADMIN_DEV, actor: "user" },

@@ -980,5 +980,63 @@
     "COLOR": "Color",
     "MENU_DESC": "Description",
     "USER_NAME": "User"
-  }
+  },
+  "usageTitle": "System usage",
+  "usageSub": "People using each system, logins and the busiest hours",
+  "usageSummary": "Usage summary",
+  "usagePeople": "people",
+  "usageActiveToday": "Active today",
+  "usageLoginsPeriod": "Logins",
+  "usageIdleSystems": "Unused systems",
+  "usageIdleNote": "{n} days or more",
+  "usageUsers30": "People, 30 days",
+  "usagePerDay": "Usage per day",
+  "usageMetricLabel": "Measure shown",
+  "usageMetric": {
+    "ACTIVE_USERS": "Active people",
+    "LOGIN_USERS": "People who logged in",
+    "LOGINS": "Logins"
+  },
+  "usageMetricHint": {
+    "ACTIVE_USERS": "People who logged in, refreshed or had a page open that day (each counted once)",
+    "LOGIN_USERS": "People who logged in with a password that day (each counted once)",
+    "LOGINS": "How many times people logged in that day"
+  },
+  "usageShowTable": "Show as table",
+  "usageShowChart": "Show as chart",
+  "usageActiveUnknown": "Dashed days: active people are not known yet, they are counted from the day this was installed. Pick \"People who logged in\" for the days before.",
+  "usageBusyHours": "Busiest hours",
+  "usageBusyHint": "Logins by weekday and hour, the last {n} days",
+  "usageBySystem": "By system",
+  "usageBySystemHint": "Logins in the last {n} days",
+  "usageIdleOnly": "Unused",
+  "usageIdleBadge": "Unused {n} days",
+  "usageLastUsed": "Last used",
+  "usageNever": "Never",
+  "usageNoSystems": "No systems you can see",
+  "usageCellLabel": "{day} {hour}: {n} logins",
+  "usageLoginsN": "{n} login | {n} logins",
+  "usageBusiest": "Busiest: {day} {hour}",
+  "notKnown": "Not known",
+  "less": "Less",
+  "more": "More",
+  "weekday": {
+    "0": "Monday",
+    "1": "Tuesday",
+    "2": "Wednesday",
+    "3": "Thursday",
+    "4": "Friday",
+    "5": "Saturday",
+    "6": "Sunday"
+  },
+  "weekdayShort": {
+    "0": "Mon",
+    "1": "Tue",
+    "2": "Wed",
+    "3": "Thu",
+    "4": "Fri",
+    "5": "Sat",
+    "6": "Sun"
+  },
+  "today": "today"
 }
