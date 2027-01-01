@@ -23,7 +23,11 @@ export interface SessionModel {
   TOKEN_COUNT: number;
   // Minutes since the last login or refresh
   IDLE_MINUTES?: number | null;
-  // Logged in or refreshed within TOTAL.ONLINE_MINUTES (added by the API)
+  // Last heartbeat (a page of the system open), and minutes since; null = never sent one
+  LAST_SEEN_AT?: string | null;
+  SEEN_MINUTES?: number | null;
+  // Set by the API: a heartbeat within TOTAL.ONLINE_SEEN_MINUTES, or for a session that never
+  // sent one, a login or refresh within TOTAL.ONLINE_MINUTES
   ONLINE?: boolean;
 }
 
@@ -48,4 +52,5 @@ export interface SessionTotal {
   ONLINE_USERS?: number | null;
   ONLINE_SESSIONS?: number | null;
   ONLINE_MINUTES?: number;
+  ONLINE_SEEN_MINUTES?: number;
 }

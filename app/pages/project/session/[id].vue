@@ -150,7 +150,10 @@
         </template>
         <template #item.CREATED_AT="{ item }: any"><span class="ss-date">{{ item.CREATED_AT }}</span></template>
         <template #item.LAST_REFRESH_AT="{ item }: any">
-          <span class="ss-date">{{ item.LAST_REFRESH_AT || "—" }}</span>
+          <div class="ss-user">
+            <span class="ss-date">{{ item.LAST_REFRESH_AT || "—" }}</span>
+            <span v-if="item.LAST_SEEN_AT" class="ss-device">{{ $t("lastSeenAt", { at: item.LAST_SEEN_AT }) }}</span>
+          </div>
         </template>
         <template #item.EXPIRE_AT="{ item }: any"><span class="ss-date">{{ item.EXPIRE_AT }}</span></template>
         <template #item.SESSION_STATUS="{ item }: any"><project-session-status :item="item" /></template>
@@ -231,7 +234,7 @@ const txtSearch = ref<string>(route.query.user ? String(route.query.user) : "");
 const page = ref(1);
 const days = ref(30);
 const dayItems = computed(() => [7, 30, 90].map((n) => ({ value: n, title: t("lastNDays", { n }) })));
-// "O" = online now: a login or refresh in the last TOTAL.ONLINE_MINUTES
+// "O" = online now: ONLINE from the API (a recent heartbeat, or a recent login / refresh)
 const filterStatus = ref<"all" | "O" | SessionStatus>(
   ["A", "R", "E", "O"].includes(route.query.status) ? route.query.status : "all"
 );

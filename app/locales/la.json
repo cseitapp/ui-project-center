@@ -924,5 +924,6 @@
   "onlinePeople": "ຄົນອອນລາຍຕອນນີ້",
   "onlineUserCount": "ອອນລາຍ {n} ຄົນ",
   "reasonSessionLimit": "ເກີນຈຳນວນ session ທີ່ອະນຸຍາດ",
-  "ipAndDevice": "IP ແລະ ອຸປະກອນ"
+  "ipAndDevice": "IP ແລະ ອຸປະກອນ",
+  "lastSeenAt": "ເປີດໜ້າລ່າສຸດ {at}"
 }

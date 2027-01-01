@@ -142,3 +142,35 @@ test("logout revokes only Community authentication and preserves unrelated cooki
   ));
   assert.ok(!cookies.some((value) => value.startsWith("theme=")));
 });
+
+test("heartbeat tells the API with the session's token; 401 when the session has ended", async () => {
+  const handler = await jiti.import("../server/api/auth/heartbeat.post.ts", { default: true });
+  const anonymous = await appWith(handler)(new Request("http://localhost/api/auth/heartbeat", { method: "POST" }));
+  assert.equal(anonymous.status, 401);
+
+  const loginResponse = await login({
+    ERROR_CODE: "00",
+    DATA: [{ USER_NAME: "CSE153", ROLE_CODE: "GENERAL", ACCESS_TOKEN: "access-beat", REFRESH_TOKEN: "refresh-beat", EXPIRES_IN: 1800 }],
+  });
+  const cookie = loginResponse.headers.getSetCookie().find((value) =>
+    value.startsWith(`${runtime.authCookieName}=`),
+  ).split(";")[0];
+  const calls = [];
+  let code = "00";
+  globalThis.$fetch = async (url, options) => {
+    calls.push({ url, authorization: options.headers.Authorization });
+    return { ERROR_CODE: code, ERROR_DESC: "", DATA: [] };
+  };
+  const send = () => appWith(handler)(new Request("http://localhost/api/auth/heartbeat", { method: "POST", headers: { cookie } }));
+
+  const ok = await send();
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { ok: true });
+  assert.deepEqual(calls[0], { url: `${runtime.projectCenterPath}/api/auth/heartbeat`, authorization: "Bearer access-beat" });
+
+  code = "11-DB";
+  assert.deepEqual(await (await send()).json(), { ok: false });
+
+  code = "03";
+  assert.equal((await send()).status, 401);
+});
